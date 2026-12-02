@@ -48,6 +48,9 @@ class CancelTx {
      * @param orderItemId 줄 단위 취소면 그 줄, 금액 단위 취소면 null
      * @param line        줄 단위 취소의 계산 결과, 금액 단위 취소면 null
      */
+    /** 줄 취소 진행 표식의 임대 시간. 카드 취소 응답을 기다리는 시간보다 넉넉하게 둔다. */
+    static final java.time.Duration LINE_CANCEL_LEASE = java.time.Duration.ofMinutes(5);
+
     record Plan(long userId, RefundAllocation alloc, boolean fully, Long orderItemId,
                 LineCancelCalculator.Outcome line, LineCancelCalculator.BelowMinimumPolicy policy) {
         Plan(long userId, RefundAllocation alloc, boolean fully) {
@@ -102,7 +105,7 @@ class CancelTx {
      * <p>남은 줄이 낸 금액의 합과 결제 수단별 잔액의 합이 다르면 거절한다. 같은 주문에 다른 취소가 끼어들었거나
      * 금액 단위 부분 취소가 섞여, 줄 기준 계산이 실제로 남은 돈과 맞지 않는다는 뜻이다.
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public Plan planLine(String orderNo, long orderItemId, long authenticatedUserId,
                          LineCancelCalculator.BelowMinimumPolicy policy) {
         Order order = orderRepository.findByOrderNo(orderNo)
@@ -123,6 +126,10 @@ class CancelTx {
                             .formatted(order.remainingPaid(), refundable));
         }
         RefundAllocation alloc = RefundAllocator.allocate(outcome.refund(), paidByPoint, paidByWallet, paidByCard);
+        // 카드 취소(Phase 2) 전에 주문 단위로 줄 취소를 하나로 줄 세운다. 표식을 세운 쪽만 카드 취소로 간다.
+        // 임대가 지나 넘겨받은 경우 앞 요청의 카드 취소가 이미 나갔다면 위 잔액 대조가 먼저 멈춘다.
+        order.claimLineCancel(java.time.Instant.now(), LINE_CANCEL_LEASE);
+        orderRepository.saveAndFlush(order);
         return new Plan(order.getUserId(), alloc, outcome.lastLine(), orderItemId, outcome, policy);
     }
 
@@ -159,6 +166,7 @@ class CancelTx {
             }
             canceledLine = order.applyLineCancel(plan.orderItemId(), fresh);
             fully = fresh.lastLine();
+            order.releaseLineCancel();
         }
 
         if (alloc.fromPoint() > 0) {

@@ -180,34 +180,48 @@ class CouponLineCancelServiceTest {
     }
 
     @Test
-    @DisplayName("겹친 줄 취소(유지 정책): 둘 다 '마지막 줄 아님'으로 계획돼도 뒤에 정산하는 쪽이 주문을 닫는다")
-    void overlappingLineCancelsStillCloseTheOrder() {
+    @DisplayName("겹친 줄 취소: 앞 요청이 진행 중이면 뒤 요청은 카드 취소 전에 거절되고, 앞 요청이 끝나면 받는다")
+    void overlappingLineCancelIsRejectedBeforeCardCancel() {
         Order order = paidCouponOrder();
         cardBalance(order, 37_000);
-        service("keep").cancelLine(order.getOrderNo(), 1L, "변심", 1L);   // A 취소, 남은 B · C
-        cardBalance(order, 37_000 - 18_500);
+        var keep = LineCancelCalculator.BelowMinimumPolicy.KEEP;
 
-        // 두 요청이 서로의 정산 전에 계획을 세운다(카드 취소는 계획 금액으로 나간다)
-        CancelTx.Plan planB = cancelTx.planLine(order.getOrderNo(), 2L, 1L, LineCancelCalculator.BelowMinimumPolicy.KEEP);
-        CancelTx.Plan planC = cancelTx.planLine(order.getOrderNo(), 3L, 1L, LineCancelCalculator.BelowMinimumPolicy.KEEP);
-        assertThat(planB.fully()).isFalse();
-        assertThat(planC.fully()).isFalse();
+        CancelTx.Plan planB = cancelTx.planLine(order.getOrderNo(), 2L, 1L, keep);
+        assertThatThrownBy(() -> cancelTx.planLine(order.getOrderNo(), 3L, 1L, keep))
+                .isInstanceOf(OrderException.class)
+                .satisfies(e -> assertThat(((OrderException) e).code()).isEqualTo("CANCEL_IN_PROGRESS"));
 
-        cancelTx.settle(order.getOrderNo(), planB);
-        CancelResult last = cancelTx.settle(order.getOrderNo(), planC);
-
-        assertThat(last.fullyCanceled()).isTrue();
-        assertThat(order.getStatus()).isEqualTo(OrderStatus.CANCELED);
+        cancelTx.settle(order.getOrderNo(), planB);   // 표식을 내린다
+        cardBalance(order, 37_000 - 9_250);
+        CancelTx.Plan planC = cancelTx.planLine(order.getOrderNo(), 3L, 1L, keep);
+        assertThat(planC.line().refund()).isEqualTo(9_250);
     }
 
     @Test
-    @DisplayName("겹친 줄 취소(회수 정책): 앞의 취소로 문턱이 깨져 환불액이 달라지면 뒤의 정산을 멈추고 상태를 바꾸지 않는다")
-    void overlappingLineCancelsUnderClawbackStopOnRefundChange() {
+    @DisplayName("표식이 임대 시간을 넘기면 넘겨받되, 앞 요청의 카드 취소가 이미 나갔다면 잔액 대조가 카드 취소 전에 멈춘다")
+    void staleClaimIsTakenOverButBalanceCheckStopsStalePlan() {
         Order order = paidCouponOrder();
         cardBalance(order, 37_000);
-        var policy = LineCancelCalculator.BelowMinimumPolicy.CLAWBACK;
-        CancelTx.Plan planB = cancelTx.planLine(order.getOrderNo(), 2L, 1L, policy);   // 남은 30,000: 유지
-        CancelTx.Plan planC = cancelTx.planLine(order.getOrderNo(), 3L, 1L, policy);   // 혼자 보면 남은 30,000: 유지
+        var keep = LineCancelCalculator.BelowMinimumPolicy.KEEP;
+        cancelTx.planLine(order.getOrderNo(), 2L, 1L, keep);   // B 를 계획하고 카드 취소 뒤 앱이 죽었다고 본다
+        ReflectionTestUtils.setField(order, "lineCancelStartedAt",
+                java.time.Instant.now().minus(CancelTx.LINE_CANCEL_LEASE).minusSeconds(1));
+        cardBalance(order, 37_000 - 9_250);   // 카드에서는 B 몫이 이미 빠졌다
+
+        assertThatThrownBy(() -> cancelTx.planLine(order.getOrderNo(), 3L, 1L, keep))
+                .isInstanceOf(OrderException.class)
+                .satisfies(e -> assertThat(((OrderException) e).code()).isEqualTo("CANCEL_STATE_MISMATCH"));
+    }
+
+    @Test
+    @DisplayName("정산이 지금 상태로 다시 계산한 환불액이 계획과 다르면 상태를 바꾸지 않고 멈춘다(표식이 뚫렸을 때의 마지막 방어)")
+    void settleStopsWhenRefundChangedSincePlan() {
+        Order order = paidCouponOrder();
+        cardBalance(order, 37_000);
+        var clawback = LineCancelCalculator.BelowMinimumPolicy.CLAWBACK;
+        CancelTx.Plan planC = cancelTx.planLine(order.getOrderNo(), 3L, 1L, clawback);   // 남은 30,000: 유지
+        order.releaseLineCancel();
+        CancelTx.Plan planB = cancelTx.planLine(order.getOrderNo(), 2L, 1L, clawback);
         cancelTx.settle(order.getOrderNo(), planB);
 
         // 지금 보면 C 를 빼면 남은 20,000 < 30,000 이라 회수해야 하고 환불액은 9,250 - 1,500

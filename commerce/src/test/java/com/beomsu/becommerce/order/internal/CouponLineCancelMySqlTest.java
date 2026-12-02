@@ -117,6 +117,48 @@ class CouponLineCancelMySqlTest extends StockReservationTestSupport {
     }
 
     @Test
+    @DisplayName("같은 주문의 두 줄을 동시에 취소해도 카드 잔액 = 결제액 - 성공한 줄 수 × 9,250 이다(어느 인터리빙에서도)")
+    void concurrentLineCancelsKeepCardBalanceInSync() throws Exception {
+        for (int round = 0; round < 5; round++) {
+            Placed p = paidCouponOrder();
+            long b = itemId(p.orderNo(), p.b());
+            long c = itemId(p.orderNo(), p.c());
+            java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+            try {
+                java.util.List<java.util.concurrent.Future<Boolean>> results = new java.util.ArrayList<>();
+                for (long item : new long[] {b, c}) {
+                    results.add(pool.submit(() -> {
+                        start.await();
+                        try {
+                            cancelService.cancelLine(p.orderNo(), item, "변심", p.userId());
+                            return true;
+                        } catch (OrderException | org.springframework.orm.ObjectOptimisticLockingFailureException e) {
+                            return false;   // 진행 중 거절 또는 표식을 동시에 세우다 진 쪽. 둘 다 카드 취소 전
+                        }
+                    }));
+                }
+                start.countDown();
+                int successes = 0;
+                for (var f : results) {
+                    successes += f.get(30, java.util.concurrent.TimeUnit.SECONDS) ? 1 : 0;
+                }
+                int canceledLines = jdbc.queryForObject("""
+                        SELECT COUNT(*) FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                        WHERE o.order_no = ? AND oi.canceled_at IS NOT NULL""", Integer.class, p.orderNo());
+
+                assertThat(successes).as("round %d: 적어도 하나는 성공", round).isPositive();
+                assertThat(canceledLines).as("round %d: 취소된 줄 수 = 성공 수", round).isEqualTo(successes);
+                assertThat(paymentService.cardBalance(p.orderNo()))
+                        .as("round %d: 카드 잔액 = 37,000 - 성공 수 × 9,250", round)
+                        .isEqualTo(37_000L - successes * 9_250L);
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+    }
+
+    @Test
     @DisplayName("마지막 줄까지 취소하면 환불 합이 결제액과 같고 주문이 닫힌다")
     void cancelingEveryLineRefundsEverything() {
         Placed p = paidCouponOrder();

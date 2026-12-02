@@ -50,6 +50,7 @@ CREATE TABLE orders (
     coupon_platform_share_bps INT         NOT NULL DEFAULT 0,
     coupon_voided             BOOLEAN     NOT NULL DEFAULT FALSE,
     coupon_seq                INT         NOT NULL DEFAULT 0,
+    line_cancel_started_at    DATETIME(6) NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_orders_order_no (order_no),
     KEY idx_orders_user_id (user_id, id),

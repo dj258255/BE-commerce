@@ -74,6 +74,14 @@ public class Order {
     @Column(nullable = false)
     private int couponSeq;
 
+    /**
+     * 줄 단위 취소가 진행 중인지(#509). 계획 단계가 세우고 정산이 내린다. 카드 취소는 계획과 정산 사이에 나가므로,
+     * 같은 주문의 다른 줄 취소가 그 사이에 옛 상태로 계획을 세우지 못하게 막는다. 앱이 죽어 내려가지 못하면
+     * 임대 시간이 지난 뒤 다음 요청이 가져간다.
+     */
+    @Column(name = "line_cancel_started_at")
+    private Instant lineCancelStartedAt;
+
     @Column(nullable = false, length = 3)
     private String currency = "KRW";
 
@@ -295,6 +303,19 @@ public class Order {
     }
 
     /** 줄 취소 결과를 미리 계산한다. 상태는 바꾸지 않는다. */
+    /** 줄 취소 진행 표식을 세운다. 살아 있는 표식이 있으면 거절한다. 동시에 세우면 {@code @Version} 이 한쪽만 통과시킨다. */
+    public void claimLineCancel(Instant now, java.time.Duration lease) {
+        if (lineCancelStartedAt != null && lineCancelStartedAt.plus(lease).isAfter(now)) {
+            throw new OrderException("CANCEL_IN_PROGRESS", "같은 주문의 다른 취소가 진행 중입니다. 잠시 뒤 다시 시도해 주세요.");
+        }
+        this.lineCancelStartedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void releaseLineCancel() {
+        this.lineCancelStartedAt = null;
+    }
+
     public LineCancelCalculator.Outcome previewLineCancel(long orderItemId,
                                                          LineCancelCalculator.BelowMinimumPolicy policy) {
         return LineCancelCalculator.cancel(

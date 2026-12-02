@@ -36,7 +36,8 @@ ALTER TABLE orders
     ADD COLUMN coupon_min_order_amount   BIGINT      NOT NULL DEFAULT 0 COMMENT '주문 시점 쿠폰 문턱',
     ADD COLUMN coupon_platform_share_bps INT         NOT NULL DEFAULT 0 COMMENT '주문 시점 플랫폼 부담 비율',
     ADD COLUMN coupon_voided             BOOLEAN     NOT NULL DEFAULT FALSE COMMENT '줄 취소로 문턱이 깨져 할인을 회수했나',
-    ADD COLUMN coupon_seq                INT         NOT NULL DEFAULT 0 COMMENT '쿠폰 몫이 바뀐 횟수. 정산이 순서를 가린다';
+    ADD COLUMN coupon_seq                INT         NOT NULL DEFAULT 0 COMMENT '쿠폰 몫이 바뀐 횟수. 정산이 순서를 가린다',
+    ADD COLUMN line_cancel_started_at    DATETIME(6) NULL COMMENT '줄 취소 진행 표식. 카드 취소 전에 같은 주문의 줄 취소를 하나로 줄 세운다';
 
 ALTER TABLE order_items
     ADD COLUMN seller_id                BIGINT      NOT NULL DEFAULT 1 COMMENT '주문 시점 판매자 스냅샷',
