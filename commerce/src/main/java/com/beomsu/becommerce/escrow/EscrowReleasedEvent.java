@@ -12,8 +12,9 @@ import java.time.Instant;
  *
  * <p>{@code @Externalized}로 프로세스 밖 소비자를 위해 Kafka로도 외부화한다. 정산이 별도
  * 서비스로 분리되면 이 이벤트가 브로커를 타야 하므로, 결제 이벤트와 동일하게
- * {@code 토픽명::라우팅키} 형식으로 라우팅 키를 {@code orderNo}(파티션 키)로 잡아 같은 주문의
- * 결제·에스크로 이벤트 순서가 파티션 안에서 보존되게 한다. 인프로세스 소비(Outbox +
+ * {@code 토픽명::라우팅키} 형식으로 라우팅 키를 {@code orderNo}(파티션 키)로 잡는다. 같은 토픽 안에서
+ * 같은 주문의 메시지는 한 파티션에 모이지만, 결제 이벤트와는 <b>토픽이 달라 둘 사이 순서는 보장되지 않는다</b>
+ * (ADR-005 정정 절). 소비자는 순서 대신 상태 가드로 막아야 한다. 인프로세스 소비(Outbox +
  * {@code @ApplicationModuleListener})는 그대로 유지되고, 외부화는 브로커가 있을 때만 켠다
  * (application.yml의 {@code spring.modulith.events.externalization.enabled} 게이트).
  */
