@@ -1,4 +1,4 @@
-# PAY-042 — ledger hot-entity 실험
+# PAY-042 ledger hot-entity 실험
 
 ## 목적
 

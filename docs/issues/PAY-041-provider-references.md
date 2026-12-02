@@ -1,4 +1,4 @@
-# PAY-041 — provider별 정산·환불 reference 비교
+# PAY-041 provider별 정산·환불 reference 비교
 
 ## 목적
 
