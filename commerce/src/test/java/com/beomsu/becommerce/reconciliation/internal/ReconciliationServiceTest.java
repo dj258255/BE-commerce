@@ -246,8 +246,7 @@ class ReconciliationServiceTest {
     @Test
     @DisplayName("취소는 원 거래일을 덮어쓰지 않고 취소일에 음수 행으로 쌓인다")
     void cancellationIsAppendedAsNegativeRow() {
-        when(internalRecords.findByOrderNo("ord-1")).thenReturn(Optional.of(
-                InternalRecord.of("ord-1", 10_000, Instant.parse("2026-08-28T05:00:00Z"))));
+        when(internalRecords.existsByOrderNoAndSeq("ord-1", 0)).thenReturn(true);   // 승인 스냅샷
         when(internalRecords.existsByOrderNoAndSeq("ord-1", 1)).thenReturn(false);
 
         service.reflectCancellation(new PaymentCanceledEvent(
@@ -268,8 +267,7 @@ class ReconciliationServiceTest {
     @Test
     @DisplayName("같은 취소가 두 번 소비되면 한 번만 쌓인다")
     void cancellationIsIdempotent() {
-        when(internalRecords.findByOrderNo("ord-1")).thenReturn(Optional.of(
-                InternalRecord.of("ord-1", 10_000, Instant.parse("2026-08-28T05:00:00Z"))));
+        when(internalRecords.existsByOrderNoAndSeq("ord-1", 0)).thenReturn(true);   // 승인 스냅샷
         when(internalRecords.existsByOrderNoAndSeq("ord-1", 1)).thenReturn(true);   // 이미 쌓임
 
         service.reflectCancellation(new PaymentCanceledEvent(
@@ -281,7 +279,7 @@ class ReconciliationServiceTest {
     @Test
     @DisplayName("승인 스냅샷이 아직 없으면 취소를 버리지 않고 예외로 재배달에 맡긴다")
     void cancellationBeforeSnapshotIsRetriedNotDropped() {
-        when(internalRecords.findByOrderNo("ord-x")).thenReturn(Optional.empty());
+        when(internalRecords.existsByOrderNoAndSeq("ord-x", 0)).thenReturn(false);
 
         PaymentCanceledEvent event = new PaymentCanceledEvent(
                 "ord-x", 1L, 1, 3_000, 7_000, false, Instant.now());
