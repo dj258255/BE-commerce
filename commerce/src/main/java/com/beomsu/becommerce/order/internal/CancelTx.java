@@ -49,9 +49,9 @@ class CancelTx {
      * @param line        줄 단위 취소의 계산 결과, 금액 단위 취소면 null
      */
     record Plan(long userId, RefundAllocation alloc, boolean fully, Long orderItemId,
-                LineCancelCalculator.Outcome line) {
+                LineCancelCalculator.Outcome line, LineCancelCalculator.BelowMinimumPolicy policy) {
         Plan(long userId, RefundAllocation alloc, boolean fully) {
-            this(userId, alloc, fully, null, null);
+            this(userId, alloc, fully, null, null, null);
         }
     }
 
@@ -123,7 +123,7 @@ class CancelTx {
                             .formatted(order.remainingPaid(), refundable));
         }
         RefundAllocation alloc = RefundAllocator.allocate(outcome.refund(), paidByPoint, paidByWallet, paidByCard);
-        return new Plan(order.getUserId(), alloc, outcome.lastLine(), orderItemId, outcome);
+        return new Plan(order.getUserId(), alloc, outcome.lastLine(), orderItemId, outcome, policy);
     }
 
     /**
@@ -146,8 +146,19 @@ class CancelTx {
 
         // 줄 취소를 환불보다 먼저 반영한다. 이미 취소된 줄이면 여기서 멈춰 환불(비멱등)이 두 번 나가지 않는다.
         OrderItem canceledLine = null;
+        boolean fully = plan.fully();
         if (plan.orderItemId() != null) {
-            canceledLine = order.applyLineCancel(plan.orderItemId(), plan.line());
+            // 계획(Phase 1)과 지금 사이에 같은 주문의 다른 줄 취소가 끝났을 수 있다. 계획 때의 결과를 그대로 쓰면
+            // 마지막 줄 판정과 할인 회수가 옛 상태 기준이 된다. 지금 상태로 다시 계산해 그 결과를 반영한다.
+            LineCancelCalculator.Outcome fresh = order.previewLineCancel(plan.orderItemId(), plan.policy());
+            if (fresh.refund() != plan.line().refund()) {
+                // 카드 취소는 계획 금액으로 이미 나갔다. 다른 금액으로 내부 상태를 확정하지 않고 멈춘다(ADR-089 남은 위험).
+                throw new OrderException("CANCEL_STATE_MISMATCH",
+                        "같은 주문의 다른 취소와 겹쳐 환불액이 바뀌었습니다(계획 %d, 지금 %d)."
+                                .formatted(plan.line().refund(), fresh.refund()));
+            }
+            canceledLine = order.applyLineCancel(plan.orderItemId(), fresh);
+            fully = fresh.lastLine();
         }
 
         if (alloc.fromPoint() > 0) {
@@ -167,7 +178,7 @@ class CancelTx {
             stockDeductionService.restore(canceledLine.getProductId(), canceledLine.getQuantity());
         }
 
-        boolean closes = plan.fully() && order.getStatus() == OrderStatus.PAID;
+        boolean closes = fully && order.getStatus() == OrderStatus.PAID;
         if (closes) {
             // 전액 취소: 차감했던 재고를 복원하고 주문을 CANCELED로 전이한다. 앞서 줄 단위로 취소해 이미
             // 되돌린 줄은 건너뛴다.
@@ -195,6 +206,6 @@ class CancelTx {
         }
 
         return new CancelResult(orderNo, order.getStatus(),
-                alloc.fromPoint(), alloc.fromWallet(), alloc.fromCard(), plan.fully());
+                alloc.fromPoint(), alloc.fromWallet(), alloc.fromCard(), fully);
     }
 }

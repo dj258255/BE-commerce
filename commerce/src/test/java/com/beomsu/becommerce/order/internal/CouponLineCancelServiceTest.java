@@ -180,6 +180,45 @@ class CouponLineCancelServiceTest {
     }
 
     @Test
+    @DisplayName("겹친 줄 취소(유지 정책): 둘 다 '마지막 줄 아님'으로 계획돼도 뒤에 정산하는 쪽이 주문을 닫는다")
+    void overlappingLineCancelsStillCloseTheOrder() {
+        Order order = paidCouponOrder();
+        cardBalance(order, 37_000);
+        service("keep").cancelLine(order.getOrderNo(), 1L, "변심", 1L);   // A 취소, 남은 B · C
+        cardBalance(order, 37_000 - 18_500);
+
+        // 두 요청이 서로의 정산 전에 계획을 세운다(카드 취소는 계획 금액으로 나간다)
+        CancelTx.Plan planB = cancelTx.planLine(order.getOrderNo(), 2L, 1L, LineCancelCalculator.BelowMinimumPolicy.KEEP);
+        CancelTx.Plan planC = cancelTx.planLine(order.getOrderNo(), 3L, 1L, LineCancelCalculator.BelowMinimumPolicy.KEEP);
+        assertThat(planB.fully()).isFalse();
+        assertThat(planC.fully()).isFalse();
+
+        cancelTx.settle(order.getOrderNo(), planB);
+        CancelResult last = cancelTx.settle(order.getOrderNo(), planC);
+
+        assertThat(last.fullyCanceled()).isTrue();
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.CANCELED);
+    }
+
+    @Test
+    @DisplayName("겹친 줄 취소(회수 정책): 앞의 취소로 문턱이 깨져 환불액이 달라지면 뒤의 정산을 멈추고 상태를 바꾸지 않는다")
+    void overlappingLineCancelsUnderClawbackStopOnRefundChange() {
+        Order order = paidCouponOrder();
+        cardBalance(order, 37_000);
+        var policy = LineCancelCalculator.BelowMinimumPolicy.CLAWBACK;
+        CancelTx.Plan planB = cancelTx.planLine(order.getOrderNo(), 2L, 1L, policy);   // 남은 30,000: 유지
+        CancelTx.Plan planC = cancelTx.planLine(order.getOrderNo(), 3L, 1L, policy);   // 혼자 보면 남은 30,000: 유지
+        cancelTx.settle(order.getOrderNo(), planB);
+
+        // 지금 보면 C 를 빼면 남은 20,000 < 30,000 이라 회수해야 하고 환불액은 9,250 - 1,500
+        assertThatThrownBy(() -> cancelTx.settle(order.getOrderNo(), planC))
+                .isInstanceOf(OrderException.class)
+                .satisfies(e -> assertThat(((OrderException) e).code()).isEqualTo("CANCEL_STATE_MISMATCH"));
+        assertThat(order.getItems().get(2).isCanceled()).isFalse();
+        assertThat(order.isCouponVoided()).isFalse();
+    }
+
+    @Test
     @DisplayName("한 주문에 판매자를 섞을 수 없다")
     void rejectsMixedSellers() {
         assertThatThrownBy(() -> Order.create(1L, List.of(
