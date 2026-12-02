@@ -3,7 +3,8 @@ package com.beomsu.becommerce.order.internal;
 import com.beomsu.becommerce.payment.PaymentCanceledEvent;
 import com.beomsu.becommerce.payment.PaymentService;
 import com.beomsu.becommerce.shared.Money;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -22,11 +23,25 @@ import org.springframework.stereotype.Service;
  * 클래스 레벨 {@code @Transactional}을 두지 않는다.
  */
 @Service
-@RequiredArgsConstructor
 public class CancelService {
 
     private final CancelTx cancelTx;
     private final PaymentService paymentService;
+    /** 줄 취소로 쿠폰 문턱이 깨질 때 할인을 유지할지 회수할지(ADR-089). 기본은 유지. */
+    private final LineCancelCalculator.BelowMinimumPolicy belowMinimumPolicy;
+
+    CancelService(CancelTx cancelTx, PaymentService paymentService) {
+        this(cancelTx, paymentService, "keep");
+    }
+
+    @Autowired
+    CancelService(CancelTx cancelTx, PaymentService paymentService,
+                  @Value("${app.coupon.below-minimum-on-line-cancel:keep}") String belowMinimumPolicy) {
+        this.cancelTx = cancelTx;
+        this.paymentService = paymentService;
+        this.belowMinimumPolicy = LineCancelCalculator.BelowMinimumPolicy.valueOf(
+                belowMinimumPolicy.trim().toUpperCase(java.util.Locale.ROOT));
+    }
 
     /**
      * 주문 취소(전액/부분).
@@ -45,6 +60,20 @@ public class CancelService {
         }
 
         // Phase 3 (tx) — 내부 자원 환불·적립 회수·재고 복원·주문 상태 확정.
+        return cancelTx.settle(orderNo, plan);
+    }
+
+    /**
+     * 주문의 한 줄(상품)을 취소한다. 쿠폰 주문의 부분 취소는 이 길만 쓴다(ADR-089).
+     *
+     * <p>환불액은 그 줄의 안분 후 결제액이다. 쿠폰 문턱이 깨지면 설정에 따라 할인을 유지하거나 회수한다.
+     * 마지막 남은 줄이면 주문 전체 취소가 된다. 나머지는 금액 단위 취소와 같은 3단계 사가다.
+     */
+    public CancelResult cancelLine(String orderNo, long orderItemId, String reason, long authenticatedUserId) {
+        CancelTx.Plan plan = cancelTx.planLine(orderNo, orderItemId, authenticatedUserId, belowMinimumPolicy);
+        if (plan.alloc().fromCard() > 0) {
+            paymentService.cancelByOrderNo(orderNo, Money.krw(plan.alloc().fromCard()), reason);
+        }
         return cancelTx.settle(orderNo, plan);
     }
 }

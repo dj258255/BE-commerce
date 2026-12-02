@@ -26,6 +26,7 @@ CREATE TABLE products (
     category_code VARCHAR(40)  NULL,
     brand         VARCHAR(120) NULL,
     created_at    DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    seller_id     BIGINT       NOT NULL DEFAULT 1,
     PRIMARY KEY (product_id),
     KEY idx_products_category (category_code)
 ) ENGINE=InnoDB;
@@ -41,6 +42,14 @@ CREATE TABLE orders (
     created_at   DATETIME(6) NOT NULL,
     updated_at   DATETIME(6) NOT NULL,
     expires_at   DATETIME(6) NOT NULL,
+    -- 판매자와 주문 시점 쿠폰 조건 스냅샷(원본 V84). 쿠폰이 없으면 coupon_code 는 NULL, 나머지는 0
+    seller_id                 BIGINT      NOT NULL DEFAULT 1,
+    coupon_code               VARCHAR(40) NULL,
+    coupon_discount           BIGINT      NOT NULL DEFAULT 0,
+    coupon_min_order_amount   BIGINT      NOT NULL DEFAULT 0,
+    coupon_platform_share_bps INT         NOT NULL DEFAULT 0,
+    coupon_voided             BOOLEAN     NOT NULL DEFAULT FALSE,
+    coupon_seq                INT         NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
     UNIQUE KEY uk_orders_order_no (order_no),
     KEY idx_orders_user_id (user_id, id),
@@ -55,6 +64,11 @@ CREATE TABLE order_items (
     product_name VARCHAR(200) NOT NULL,
     unit_price   BIGINT       NOT NULL,
     quantity     INT          NOT NULL,
+    -- 줄에 안분된 할인과 그중 플랫폼 부담분, 줄 단위 취소 시각(원본 V84)
+    seller_id                BIGINT      NOT NULL DEFAULT 1,
+    coupon_discount          BIGINT      NOT NULL DEFAULT 0,
+    platform_funded_discount BIGINT      NOT NULL DEFAULT 0,
+    canceled_at              DATETIME(6) NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id)
 ) ENGINE=InnoDB;

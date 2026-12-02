@@ -41,9 +41,38 @@ public class Order {
     @Column(nullable = false)
     private long userId;
 
-    /** 최종 결제 예정 금액 = order_items 소계의 합. 금액 위변조 검증의 기준값. */
+    /**
+     * 최종 결제 예정 금액 = order_items 소계의 합 - 쿠폰 할인. 금액 위변조 검증의 기준값.
+     * 쿠폰이 없으면 소계의 합과 같다.
+     */
     @Column(nullable = false)
     private long totalAmount;
+
+    /** 이 주문의 판매자. 한 주문은 한 판매자만 담는다(정산 항목이 결제 한 건당 한 행이라서). */
+    @Column(name = "seller_id", nullable = false)
+    private long sellerId = OrderItem.PLATFORM_SELLER_ID;
+
+    // ---- 쿠폰 조건 스냅샷(ADR-089). 취소하는 날 쿠폰 설정이 바뀌어도 이 값으로 환불과 정산을 계산한다 ----
+
+    @Column(length = 40)
+    private String couponCode;
+
+    @Column(nullable = false)
+    private long couponDiscount;
+
+    @Column(nullable = false)
+    private long couponMinOrderAmount;
+
+    @Column(nullable = false)
+    private int couponPlatformShareBps;
+
+    /** 줄 취소로 문턱이 깨져 남은 줄의 할인을 회수했나(CLAWBACK 정책). 회수 뒤 남은 줄은 정가로 산 것이다. */
+    @Column(nullable = false)
+    private boolean couponVoided;
+
+    /** 쿠폰 몫(남은 플랫폼 부담분)이 바뀐 횟수. 정산이 늦게 온 옛 변경을 가린다. */
+    @Column(nullable = false)
+    private int couponSeq;
 
     @Column(nullable = false, length = 3)
     private String currency = "KRW";
@@ -83,14 +112,56 @@ public class Order {
      * 재고는 여기서 차감하지 않는다(ADR-003: 승인 성공 시 차감).
      */
     public static Order create(long userId, List<OrderItem> items) {
+        return create(userId, items, null);
+    }
+
+    /**
+     * 쿠폰을 붙여 주문을 만든다. {@code coupon} 이 null 이면 쿠폰 없는 주문이다.
+     *
+     * <p>할인은 줄 금액 비율로 안분하고({@link CouponAllocator}), 줄마다 플랫폼 몫과 판매자 몫으로 나눈다
+     * ({@link CouponFunding}). 결제 예정 금액은 소계의 합에서 할인을 뺀 값이다.
+     */
+    public static Order create(long userId, List<OrderItem> items, CouponTerms coupon) {
         if (items == null || items.isEmpty()) {
             throw new OrderException("INVALID_REQUEST", "주문 항목이 비어 있습니다.");
         }
+        long seller = items.get(0).getSellerId();
+        if (items.stream().anyMatch(i -> i.getSellerId() != seller)) {
+            throw new OrderException("SELLER_MIXED",
+                    "한 주문에는 한 판매자의 상품만 담을 수 있습니다. 판매자별로 나눠 주문해 주세요.");
+        }
         Order order = new Order(userId);
+        order.sellerId = seller;
         for (OrderItem item : items) {
             order.addItem(item);
         }
+        if (coupon != null) {
+            order.applyCoupon(coupon);
+        }
         return order;
+    }
+
+    private void applyCoupon(CouponTerms coupon) {
+        long gross = this.totalAmount;
+        if (gross < coupon.minOrderAmount()) {
+            throw new OrderException("COUPON_MIN_ORDER_NOT_MET",
+                    "쿠폰은 %d원 이상 주문에 쓸 수 있습니다(현재 %d원).".formatted(coupon.minOrderAmount(), gross));
+        }
+        if (coupon.discountAmount() >= gross) {
+            // 결제액이 0 이 되면 결제(승인) 사건이 없어 정산 항목이 생기지 않는다. 플랫폼 부담분을 줄 곳이 사라진다.
+            throw new OrderException("COUPON_EXCEEDS_ORDER", "쿠폰 할인이 주문 금액보다 작아야 합니다.");
+        }
+        long[] subtotals = items.stream().mapToLong(OrderItem::subtotal).toArray();
+        long[] discounts = CouponAllocator.allocate(coupon.discountAmount(), subtotals);
+        for (int i = 0; i < items.size(); i++) {
+            items.get(i).applyCoupon(discounts[i],
+                    CouponFunding.platformShare(discounts[i], coupon.platformShareBps()));
+        }
+        this.couponCode = coupon.code();
+        this.couponDiscount = coupon.discountAmount();
+        this.couponMinOrderAmount = coupon.minOrderAmount();
+        this.couponPlatformShareBps = coupon.platformShareBps();
+        this.totalAmount = gross - coupon.discountAmount();
     }
 
     private void addItem(OrderItem item) {
@@ -185,6 +256,81 @@ public class Order {
      */
     public void markCancelAttempted() {
         this.updatedAt = Instant.now();
+    }
+
+    public boolean hasCoupon() {
+        return couponCode != null;
+    }
+
+    /**
+     * 남은(취소되지 않은) 줄의 플랫폼 부담분 합계. 판매자가 고객 결제액 외에 플랫폼에서 받아야 할 돈이다.
+     * 할인을 회수했으면 남은 줄은 정가로 낸 것이라 0 이다.
+     */
+    public long platformSubsidy() {
+        if (couponVoided) {
+            return 0L;
+        }
+        long sum = 0;
+        for (OrderItem item : items) {
+            if (!item.isCanceled()) {
+                sum = Math.addExact(sum, item.getPlatformFundedDiscount());
+            }
+        }
+        return sum;
+    }
+
+    /** 남은 줄이 지금까지 낸 금액의 합. 결제 수단별 잔액의 합과 같아야 한다. */
+    public long remainingPaid() {
+        long sum = 0;
+        for (OrderItem item : items) {
+            if (!item.isCanceled()) {
+                sum = Math.addExact(sum, item.subtotal() - (couponVoided ? 0 : item.getCouponDiscount()));
+            }
+        }
+        return sum;
+    }
+
+    public boolean hasCanceledLine() {
+        return items.stream().anyMatch(OrderItem::isCanceled);
+    }
+
+    /** 줄 취소 결과를 미리 계산한다. 상태는 바꾸지 않는다. */
+    public LineCancelCalculator.Outcome previewLineCancel(long orderItemId,
+                                                         LineCancelCalculator.BelowMinimumPolicy policy) {
+        return LineCancelCalculator.cancel(
+                items.stream().map(OrderItem::asCalculatorLine).toList(),
+                indexOf(orderItemId), couponMinOrderAmount, couponVoided, policy);
+    }
+
+    /**
+     * 줄 취소를 반영한다. 쿠폰 주문이면 쿠폰 몫이 바뀐 것이므로 순번을 올린다.
+     *
+     * @return 취소한 줄
+     */
+    public OrderItem applyLineCancel(long orderItemId, LineCancelCalculator.Outcome outcome) {
+        OrderItem item = items.get(indexOf(orderItemId));
+        if (item.isCanceled()) {
+            throw new OrderException("LINE_ALREADY_CANCELED", "이미 취소된 줄입니다.");
+        }
+        item.markCanceled(Instant.now());
+        if (outcome.voidsCoupon()) {
+            this.couponVoided = true;
+        }
+        if (hasCoupon()) {
+            this.couponSeq += 1;
+        }
+        this.updatedAt = Instant.now();
+        return item;
+    }
+
+    private int indexOf(long orderItemId) {
+        for (int i = 0; i < items.size(); i++) {
+            Long id = items.get(i).getId();
+            if (id != null && id == orderItemId) {
+                return i;
+            }
+        }
+        throw new OrderException("ORDER_ITEM_NOT_FOUND", "주문에 없는 항목입니다: " + orderItemId);
     }
 
     public Money totalAsMoney() {

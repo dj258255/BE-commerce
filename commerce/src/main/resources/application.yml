@@ -437,6 +437,11 @@ app:
       interval-ms: 3600000
   # 일 단위 정산 배치 스케줄러 → SettlementService.settle(전일). 하루 마감이라 기본 24시간 주기.
   # 수수료율은 bps(270=2.7%), 지급예정일은 정산일 + N영업일(주말 skip). 스케줄러는 기본 off(게이트).
+  coupon:
+    # 줄 취소로 남은 상품 합계가 쿠폰 문턱보다 낮아질 때(ADR-089).
+    #   keep(기본)     할인을 그대로 둔다. 환불 = 그 줄의 안분 후 결제액. 환불이 낸 돈을 넘지 않는다.
+    #   clawback       남은 줄의 할인을 환불에서 뺀다. 음수가 되면 부분 취소를 거절하고 전체 취소만 받는다.
+    below-minimum-on-line-cancel: ${APP_COUPON_BELOW_MINIMUM_ON_LINE_CANCEL:keep}
   settlement:
     enabled: ${APP_SETTLEMENT_ENABLED:false}
     interval-ms: 86400000

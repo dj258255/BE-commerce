@@ -39,6 +39,7 @@ public class CheckoutService {
     private final ProductRepository productRepository;
     private final QueueService queueService;
     private final StockReservationService stockReservationService;
+    private final CouponRepository couponRepository;
     private final List<Long> gateProductIds;
     private final String gateEventId;
 
@@ -49,6 +50,7 @@ public class CheckoutService {
                            ProductRepository productRepository,
                            QueueService queueService,
                            StockReservationService stockReservationService,
+                           CouponRepository couponRepository,
                            @Value("${app.queue.gate.product-ids:}") List<Long> gateProductIds,
                            @Value("${app.queue.gate.event-id:drop}") String gateEventId) {
         this.paymentService = paymentService;
@@ -58,6 +60,7 @@ public class CheckoutService {
         this.productRepository = productRepository;
         this.queueService = queueService;
         this.stockReservationService = stockReservationService;
+        this.couponRepository = couponRepository;
         this.gateProductIds = gateProductIds;
         this.gateEventId = gateEventId;
     }
@@ -70,6 +73,17 @@ public class CheckoutService {
      */
     @Transactional
     public CreateOrderResult createOrder(long userId, List<OrderLine> lines) {
+        return createOrder(userId, lines, null);
+    }
+
+    /**
+     * 쿠폰을 붙여 주문을 만든다. {@code couponCode} 가 null 이거나 비었으면 쿠폰 없는 주문이다.
+     *
+     * <p>쿠폰의 현재 조건을 주문에 복사해 둔다({@link CouponTerms}). 그 뒤로 쿠폰 설정이 바뀌어도
+     * 이 주문의 환불과 정산은 복사해 둔 값을 따른다(ADR-089).
+     */
+    @Transactional
+    public CreateOrderResult createOrder(long userId, List<OrderLine> lines, String couponCode) {
         // 대기열 게이트(옵트인): 이벤트 상품만 서버가 대기열 입장을 강제한다(권고→강제).
         // 게이트 목록이 비어 있으면(기본) 이 블록은 스트림 한 번 안 돌고 건너뛴다 — 대상 없으면 무비용,
         // 기존 주문 경로는 100% 불변. 주문 생성이 서버 최초 쓰기 지점이라 여기서 막아야
@@ -84,10 +98,16 @@ public class CheckoutService {
                     Product product = productRepository.findById(l.productId())
                             .orElseThrow(() -> OrderException.productNotFound(l.productId()));
                     return OrderItem.of(product.getProductId(), product.getName(),
-                            product.getPrice(), l.quantity());
+                            product.getPrice(), l.quantity(), product.getSellerId());
                 })
                 .toList();
-        return buildAndSaveOrder(userId, items);
+        CouponTerms coupon = null;
+        if (couponCode != null && !couponCode.isBlank()) {
+            coupon = couponRepository.findByCodeAndActiveTrue(couponCode.trim())
+                    .orElseThrow(() -> new OrderException("COUPON_NOT_FOUND", "쓸 수 없는 쿠폰입니다."))
+                    .terms();
+        }
+        return buildAndSaveOrder(userId, items, coupon);
     }
 
     /**
@@ -106,12 +126,13 @@ public class CheckoutService {
     public CreateOrderResult createSpecialPriceOrder(long userId, long productId, long unitPrice) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> OrderException.productNotFound(productId));
-        OrderItem item = OrderItem.of(product.getProductId(), product.getName(), unitPrice, 1);
-        return buildAndSaveOrder(userId, List.of(item));
+        OrderItem item = OrderItem.of(product.getProductId(), product.getName(), unitPrice, 1,
+                product.getSellerId());
+        return buildAndSaveOrder(userId, List.of(item), null);
     }
 
     /** 재고를 언제 잡을지(#374). 기본(NONE)은 여기서 아무것도 하지 않는다(ADR-003: 승인 뒤 차감). */
-    private CreateOrderResult buildAndSaveOrder(long userId, List<OrderItem> items) {
+    private CreateOrderResult buildAndSaveOrder(long userId, List<OrderItem> items, CouponTerms coupon) {
         List<StockReservationService.Line> stockLines = items.stream()
                 .map(i -> new StockReservationService.Line(i.getProductId(), i.getQuantity()))
                 .toList();
@@ -119,7 +140,7 @@ public class CheckoutService {
         if (strategy == StockReservationService.Strategy.CHECK) {
             stockReservationService.checkAvailable(stockLines);   // 여유만 본다. 잡지 않는다
         }
-        Order order = Order.create(userId, items);
+        Order order = Order.create(userId, items, coupon);
         if (strategy == StockReservationService.Strategy.AT_ORDER) {
             // 먼저 flush 한다. 예약의 조건부 UPDATE 가 영속성 컨텍스트를 비워도 주문 INSERT 가 남게.
             // 모자라면 OUT_OF_STOCK 이 이 트랜잭션을 롤백해 주문도 만들어지지 않는다

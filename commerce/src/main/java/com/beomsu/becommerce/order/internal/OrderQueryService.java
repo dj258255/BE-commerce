@@ -37,7 +37,7 @@ public class OrderQueryService {
         String paymentStatus = paymentService.paymentStatusByOrderNo(orderNo).orElse(null);
         List<OrderItemView> items = order.getItems().stream()
                 .map(i -> new OrderItemView(i.getProductId(), i.getProductName(),
-                        i.getUnitPrice(), i.getQuantity()))
+                        i.getUnitPrice(), i.getQuantity(), i.getId(), i.getCouponDiscount(), i.isCanceled()))
                 .toList();
         return new OrderDetailView(order.getOrderNo(), order.getStatus().name(),
                 order.getTotalAmount(), items, paymentStatus,

@@ -79,7 +79,8 @@ class CheckoutServiceTest {
         CheckoutTx checkoutTx = new CheckoutTx(paymentService, orderRepository,
                 stockDeductionService, pointService, walletService, compensationService, reservation);
         return new CheckoutService(paymentService, checkoutTx, recoveryService,
-                orderRepository, productRepository, queueService, reservation, gateProductIds, GATE_EVENT);
+                orderRepository, productRepository, queueService, reservation,
+                org.mockito.Mockito.mock(CouponRepository.class), gateProductIds, GATE_EVENT);
     }
 
     private Order orderOf(long productId, int quantity) {
