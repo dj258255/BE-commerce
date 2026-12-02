@@ -37,6 +37,14 @@
 | 409 | `PAYMENT_RESULT_PENDING` | 앞선 결제의 결과를 아직 모름. 잠시 후 재시도. 여기서 새 승인을 내보내면 이중결제 |
 | 409 | `STOCK_CONCURRENCY` / `WALLET_CONCURRENCY` | 재고·잔액 경합(조건부 UPDATE 실패). 재시도 안내 |
 | 409 | `DUPLICATE_REQUEST` | 같은 요청이 동시에 들어와 유니크 제약에 부딪힘(예: 찜 동시 추가). 결과는 이미 의도한 대로이므로 다시 조회 |
+| 409 | `CANCEL_IN_PROGRESS` | 같은 주문의 다른 줄 취소가 진행 중(진행 표식 임대 5분). 잠시 후 주문을 다시 조회 |
+| 409 | `CANCEL_STATE_MISMATCH` | 취소를 계획한 뒤 결제 잔액이나 환불액이 바뀜. 주문을 다시 조회하고 판단 |
+| 409 | `LINE_ALREADY_CANCELED` | 이미 취소된 줄 |
+| 409 | `COUPON_REFUND_NEGATIVE` | 할인 회수 정책에서 이 줄을 취소하면 환불이 음수. 전액 취소로만 끝낼 수 있음 |
+| 404 | `COUPON_NOT_FOUND` | 쿠폰 코드 없음 |
+| 400 | `COUPON_MIN_ORDER_NOT_MET` / `COUPON_EXCEEDS_ORDER` | 쿠폰 최소 주문 금액 미달 / 쿠폰액이 주문 금액보다 큼 |
+| 400 | `SELLER_MIXED` | 쿠폰 주문에 판매자가 섞임 |
+| 400 | `LINE_CANCEL_ONLY` | 쿠폰 주문의 금액 단위 부분 취소. 줄 취소를 쓰거나 전액 취소 |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | 같은 멱등키에 다른 요청 본문(토스페이먼츠와 동일 시맨틱) |
 
 > PG 오류는 별도 HTTP 코드로 나가지 않는다.
@@ -59,7 +67,7 @@
 // Request
 {
   "items": [ { "productId": 1, "quantity": 2 } ],
-  "pointAmount": 0
+  "couponCode": "PLATFORM3000"      // 생략 가능. 포인트 · 월렛 금액은 승인 요청에서 받는다
 }
 
 // Response 201
@@ -73,8 +81,41 @@
 
 - 이 시점에 서버가 `totalAmount`를 확정 저장한다.
   → 이후 금액 위변조 검증의 기준값
+- 쿠폰을 쓰면 쿠폰 조건(할인액, 최소 주문 금액, 플랫폼 부담 비율)을 주문에 복사한다(ADR-089).
+  → 할인은 최대 나머지 방식으로 줄마다 나누고 그중 플랫폼 몫도 줄에 적는다
+  → 취소와 정산은 이 기록만 읽고 지금의 쿠폰 설정을 다시 읽지 않는다
 - 재고는 여기서 차감하지 않는다.
   → 승인 시점 차감. 선점 방식과의 트레이드오프는 ADR 참조
+
+### `POST /api/v1/orders/{orderNo}/cancel`: 주문 취소 (전액/부분)
+
+```json
+// Request (헤더 Idempotency-Key 필수)
+{ "cancelAmount": 5000, "reason": "고객 요청" }
+
+// Response 200
+{ "orderNo": "01J9...", "orderStatus": "PAID", "refundedPoint": 0, "refundedWallet": 0, "refundedCard": 5000, "fullyCanceled": false }
+```
+
+- 환불 순서는 포인트 → 월렛 → 카드(ADR-087).
+- 쿠폰 주문은 금액 단위 부분 취소를 받지 않는다(`LINE_CANCEL_ONLY`). 전액 취소는 받는다.
+
+### `POST /api/v1/orders/{orderNo}/items/{orderItemId}/cancel`: 줄 취소
+
+```json
+// Request (헤더 Idempotency-Key 필수). 금액은 받지 않는다
+{ "reason": "변심" }
+
+// Response 200: 위 주문 취소와 같은 형식
+```
+
+- 환불액은 서버가 정한다: 그 줄 금액 − 줄에 나눠진 쿠폰 할인.
+- 남은 주문이 쿠폰 최소 주문 금액 아래로 내려가면 `app.coupon.below-minimum-on-line-cancel`을 따른다.
+  → `keep`(기본): 할인 유지
+  → `clawback`: 남은 할인을 환불에서 뺀다. 환불이 음수가 되면 `COUPON_REFUND_NEGATIVE`
+- 같은 주문의 줄 취소는 카드 취소 전에 진행 표식을 세워 한 번에 하나만 진행한다(`CANCEL_IN_PROGRESS`).
+- 마지막 줄을 취소하면 주문이 `CANCELED`가 된다.
+- 플랫폼 부담분이 바뀌면 `OrderCouponSubsidyChangedEvent`로 정산에 알린다.
 
 ### `GET /api/v1/orders/{orderNo}`: 주문 조회 (결제 상태 포함)
 
