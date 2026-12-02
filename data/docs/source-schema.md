@@ -8,7 +8,7 @@
 - 그래서 고정 커밋 대신 `commerce/src/test/java/com/beomsu/becommerce/DataSchemaContractMySqlTest.java`가 PR마다 사본을 실제 마이그레이션 전체와 열 단위(이름 · 타입 · NULL 허용)로 대조한다.
 - 원본에만 있는 열은 아래 "뺀 열" 표와 테스트의 `OMITTED`에 함께 적혀 있어야 통과한다.
 - 2026-11-27 첫 대조에서 문서에 "등"으로만 적혀 있던 `products` 열 넷과 목록에서 빠진 `settlements.payout_reconciled_at`이 걸려 이름으로 적었다.
-- V83이 `settlement_items`에 회수 기준 잔액 열을, V84가 `products` · `orders` · `order_items`에 판매자와 쿠폰 스냅샷 열을 더했고 사본도 같이 바꿨다.
+- V83 · V85가 `settlement_items`에 회수 기준 잔액과 플랫폼 부담분 열을, V84가 `products` · `orders` · `order_items`에 판매자와 쿠폰 스냅샷 열을 더했고 사본도 같이 바꿨다.
 
 ## 가져온 표
 
@@ -21,7 +21,7 @@
 | `payments` | 결제 한 건 | V1, V19, V32, V46, V67 |
 | `payment_history` | 결제 상태 전이 한 번 | V1 |
 | `internal_records` | 승인(seq 0) 또는 취소(seq 1..N) 한 번 | V1, V21, V25 |
-| `settlement_items` | 정산 대상 결제 한 건 | V1, V9, V27, V28, V37, V49, V72, V83 |
+| `settlement_items` | 정산 대상 결제 한 건 | V1, V9, V27, V28, V37, V49, V72, V83, V85 |
 | `settlements` | 판매자·통화·날짜별 정산 | V1, V11, V30, V37, V40, V49, V52, V65 |
 
 ## 뺀 열

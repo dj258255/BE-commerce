@@ -42,7 +42,7 @@ class SettlementFairnessTest {
             }
         };
         service = new SettlementService(itemRepository, mock(SettlementRepository.class),
-                mock(SettlementAdjustmentRepository.class), new SimpleMeterRegistry(), gate,
+                mock(SettlementAdjustmentRepository.class), new SimpleMeterRegistry(), gate, mock(com.beomsu.becommerce.order.OrderSettlementFacts.class),
                 270L, 2, false, maxPages);
         ReflectionTestUtils.setField(service, "readChunkSize", PAGE);
     }

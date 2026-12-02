@@ -83,6 +83,21 @@ public class SettlementItem {
     private Long clawbackBaseline;
 
     /**
+     * 플랫폼이 부담한 쿠폰 할인(#510). 고객이 내지 않았지만 판매자가 받아야 할 돈이라 지급 기준액에 더한다.
+     * 주문이 알린 절대값을 {@link #lastCouponSeq} 순번으로 가려 반영한다. 0 이면 쿠폰이 없거나 판매자 부담이다.
+     */
+    @Column(name = "platform_subsidy", nullable = false)
+    private long platformSubsidy;
+
+    /** 마지막으로 반영한 주문의 쿠폰 몫 변경 순번. 재배달 · 역순 도착을 가린다. */
+    @Column(name = "last_coupon_seq", nullable = false)
+    private int lastCouponSeq;
+
+    /** 정산 뒤 마지막으로 회수를 반영한 플랫폼 부담분. {@link #clawbackBaseline} 과 같은 이유로 따로 둔다. */
+    @Column(name = "subsidy_clawback_baseline")
+    private Long subsidyClawbackBaseline;
+
+    /**
      * 낙관적 락 버전. 배치의 {@link #markSettled}(CONFIRMED→SETTLED)와 취소 반영의 {@link #cancel}·
      * {@link #applySettleableBalance}(→CANCELED/금액 변경)이 같은 항목을 동시에 쓰면 한쪽 변경이
      * 사라진다(lost update). 늦게 커밋하는 쪽이 예외로 실패하게 해 그 유실을 막는다(ADR-073:59).
@@ -101,9 +116,60 @@ public class SettlementItem {
     /** @param sellerId 정산을 받을 판매자. 플랫폼 직판이면 플랫폼 판매자 id 다 */
     public static SettlementItem of(long paymentId, String orderNo, long amount,
                                     LocalDate confirmedDate, long sellerId) {
+        return of(paymentId, orderNo, amount, confirmedDate, sellerId, 0L, 0);
+    }
+
+    /**
+     * @param platformSubsidy 적재 시점의 플랫폼 부담분
+     * @param couponSeq       그 값을 계산한 주문의 쿠폰 몫 변경 순번
+     */
+    public static SettlementItem of(long paymentId, String orderNo, long amount, LocalDate confirmedDate,
+                                    long sellerId, long platformSubsidy, int couponSeq) {
+        if (platformSubsidy < 0) {
+            throw new IllegalArgumentException("플랫폼 부담분은 0 이상이어야 합니다: " + platformSubsidy);
+        }
         SettlementItem item = new SettlementItem(paymentId, orderNo, amount, confirmedDate);
         item.sellerId = sellerId;
+        item.platformSubsidy = platformSubsidy;
+        item.lastCouponSeq = couponSeq;
         return item;
+    }
+
+    /** 판매자 지급 기준액 = 고객이 남겨 둔 결제액 + 플랫폼 부담분. 수수료도 이 금액에 붙는다. */
+    public long payoutBasis() {
+        return Math.addExact(amount, platformSubsidy);
+    }
+
+    /**
+     * 정산 전 항목의 플랫폼 부담분을 주문이 알린 절대값으로 바꾼다. 옛 순번이면 무시한다(멱등 · 역순 방어).
+     */
+    public void applyPlatformSubsidy(int couponSeq, long platformSubsidy) {
+        if (this.status == SettlementItemStatus.SETTLED) {
+            throw new IllegalStateException("정산된 항목은 회수로 처리합니다: " + orderNo);
+        }
+        if (couponSeq <= lastCouponSeq) {
+            return;
+        }
+        this.lastCouponSeq = couponSeq;
+        this.platformSubsidy = Math.max(0L, platformSubsidy);
+    }
+
+    /**
+     * 정산 뒤 플랫폼 부담분이 줄었을 때 새로 줄어든 만큼만 돌려준다. 옛 순번이면 0.
+     * 지급에 쓰인 {@link #platformSubsidy} 는 고치지 않는다.
+     */
+    public long takePostSettleSubsidyDecrease(int couponSeq, long platformSubsidy) {
+        if (this.status != SettlementItemStatus.SETTLED) {
+            throw new IllegalStateException("정산 전 항목은 부담분을 바로 고칩니다: " + orderNo);
+        }
+        if (couponSeq <= lastCouponSeq) {
+            return 0L;
+        }
+        long baseline = (subsidyClawbackBaseline != null) ? subsidyClawbackBaseline : this.platformSubsidy;
+        long after = Math.max(0L, platformSubsidy);
+        this.lastCouponSeq = couponSeq;
+        this.subsidyClawbackBaseline = Math.min(baseline, after);
+        return Math.max(0L, baseline - after);
     }
 
     /**
