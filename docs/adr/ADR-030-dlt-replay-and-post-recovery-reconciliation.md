@@ -69,7 +69,8 @@ A·B·C 에서 반복된 패턴이 여기서 또 나왔다.
 
 ## 한계
 
-- main 의 격리 경로는 notification DLQ 하나다
+- main 의 앱 안 격리 경로는 notification DLQ 하나다
+  → 프로세스 밖 데모 소비자 `consumer-app`은 재시도 2회 뒤 `payment.confirmed.DLT` · `payment.canceled.DLT`로 보낸다(`DeadLetterConfig`). 이 토픽을 다시 읽는 코드는 없다
   → ADR-024 가 고른 DLT(`payment.confirmed-dlt`, `payment.canceled-dlt`)는 `msa-extraction` 브랜치에 있다
   → main 에는 그 토픽을 소비하는 코드가 없다
   → 그 경로의 재처리·검증은 브랜치 소재다
