@@ -511,7 +511,7 @@ class SettlementServiceTest {
     }
 
     @Test
-    @DisplayName("SETTLED 후 취소: 항목 미변경 + postsettle 카운터 증가(사후 조정 대상)")
+    @DisplayName("SETTLED 후 취소: 지급 금액은 그대로 두고 회수 기준만 남긴다 + postsettle 카운터 증가")
     void reflectCancellationAfterSettledCountsOnly() {
         SettlementItem item = confirmedItem(100L, "order-1", 10_000);
         item.markSettled(1L); // CONFIRMED → SETTLED
@@ -521,8 +521,9 @@ class SettlementServiceTest {
         service.reflectCancellation(event);
 
         assertThat(item.getStatus()).isEqualTo(SettlementItemStatus.SETTLED); // 미변경
-        assertThat(item.getAmount()).isEqualTo(10_000);                       // 미변경
-        verify(itemRepository, never()).saveAndFlush(any());
+        assertThat(item.getAmount()).isEqualTo(10_000);                       // 지급된 금액은 미변경
+        assertThat(item.getClawbackBaseline()).isEqualTo(0L);                  // 회수 기준은 잔액 0
+        verify(itemRepository).saveAndFlush(item);
         assertThat(meterRegistry.counter("settlement.postsettle.cancel").count()).isEqualTo(1.0);
     }
 
@@ -561,5 +562,70 @@ class SettlementServiceTest {
 
         assertThat(item.getStatus()).isEqualTo(SettlementItemStatus.CANCELED);
         verify(itemRepository, never()).saveAndFlush(any());
+    }
+
+    // ---- #507 정산 뒤 여러 번의 부분 취소 ----
+
+    private java.util.List<Long> captureClawbacks() {
+        java.util.List<Long> saved = new java.util.ArrayList<>();
+        java.util.Set<Integer> seqs = new java.util.HashSet<>();
+        when(adjustmentRepository.existsByOrderNoAndCancelSeq(eq("order-1"), anyInt()))
+                .thenAnswer(inv -> seqs.contains(inv.<Integer>getArgument(1)));
+        when(adjustmentRepository.save(any())).thenAnswer(inv -> {
+            SettlementAdjustment a = inv.getArgument(0);
+            seqs.add(a.getCancelSeq());
+            saved.add(a.getAdjustmentAmount());
+            return a;
+        });
+        return saved;
+    }
+
+    private SettlementItem settledItem() {
+        SettlementItem item = confirmedItem(100L, "order-1", 10_000);
+        item.markSettled(1L);
+        when(itemRepository.findByPaymentId(100L)).thenReturn(Optional.of(item));
+        return item;
+    }
+
+    private static PaymentCanceledEvent partial(int seq, long cancel, long balance) {
+        return new PaymentCanceledEvent("order-1", 100L, seq, cancel, balance, false, Instant.now());
+    }
+
+    @Test
+    @DisplayName("정산 뒤 부분 취소가 두 번 오면 각각 새로 줄어든 만큼만 회수한다 — 합계가 실제 감소액(6,000)과 같다")
+    void twoPostSettleCancelsClawBackOnlyTheNewDecrease() {
+        SettlementItem item = settledItem();
+        java.util.List<Long> clawbacks = captureClawbacks();
+
+        service.reflectCancellation(partial(1, 3_000, 7_000));
+        service.reflectCancellation(partial(2, 3_000, 4_000));
+
+        // 고치기 전에는 -3,000, -6,000 (합계 -9,000) 이었다
+        assertThat(clawbacks).containsExactly(-3_000L, -3_000L);
+        assertThat(item.getAmount()).isEqualTo(10_000);   // 지급 대상이 된 금액은 증거로 남긴다
+    }
+
+    @Test
+    @DisplayName("뒤의 취소가 먼저 오면 그 잔액까지 한 번에 회수하고, 늦게 온 앞 취소는 아무것도 회수하지 않는다")
+    void reversedPostSettleCancelsStillSumToTheRealDecrease() {
+        settledItem();
+        java.util.List<Long> clawbacks = captureClawbacks();
+
+        service.reflectCancellation(partial(2, 3_000, 4_000));
+        service.reflectCancellation(partial(1, 3_000, 7_000));
+
+        assertThat(clawbacks).containsExactly(-6_000L);
+    }
+
+    @Test
+    @DisplayName("같은 정산 뒤 취소가 재배달돼도 회수는 한 번이다")
+    void redeliveredPostSettleCancelIsClawedBackOnce() {
+        settledItem();
+        java.util.List<Long> clawbacks = captureClawbacks();
+
+        service.reflectCancellation(partial(1, 3_000, 7_000));
+        service.reflectCancellation(partial(1, 3_000, 7_000));
+
+        assertThat(clawbacks).containsExactly(-3_000L);
     }
 }

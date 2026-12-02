@@ -326,16 +326,20 @@ public class SettlementService {
     /**
      * 정산된 뒤 온 취소를 회수 대기로 남긴다.
      *
-     * <p>{@code (orderNo, cancelSeq)} 유니크가 중복 배달을 막는다. 조정을 만들지 못해도
-     * 취소 처리 자체를 실패시키지 않는다 — 다만 <b>조용히 넘기지는 않는다</b>.
+     * <p>회수액은 <b>마지막으로 회수를 반영한 잔액에서 이번 잔액까지 줄어든 만큼</b>이다
+     * ({@link SettlementItem#takePostSettleDecrease}). 지급 대상이 된 원래 금액에서 매번 빼면 두 번째
+     * 취소가 첫 회수분을 다시 회수한다(#507). 항목의 순번 가드가 재배달과 역순 도착을 막고,
+     * {@code (orderNo, cancelSeq)} 유니크가 마지막 방어선이다.
      */
     private void recordClawback(PaymentCanceledEvent event, SettlementItem item) {
-        long recoverable = item.getAmount() - Math.max(0L, event.settleableBalance());
-        if (recoverable <= 0) {
-            return;   // 회수할 게 없다
-        }
         if (adjustmentRepository.existsByOrderNoAndCancelSeq(event.orderNo(), event.cancelSeq())) {
             return;   // 멱등
+        }
+        long recoverable = item.takePostSettleDecrease(event.cancelSeq(), event.settleableBalance());
+        // 회수할 게 없어도 순번은 반영됐을 수 있다(옛 취소보다 뒤의 순번). 기준을 남기려고 저장한다.
+        itemRepository.saveAndFlush(item);
+        if (recoverable <= 0) {
+            return;   // 회수할 게 없다
         }
         adjustmentRepository.save(SettlementAdjustment.pendingClawback(
                 event.orderNo(), event.paymentId(), item.getSettlementId(),
