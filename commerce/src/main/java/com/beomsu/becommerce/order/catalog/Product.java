@@ -70,6 +70,10 @@ public class Product {
     @Column(nullable = false)
     private boolean featured;
 
+    /** 파는 쪽. 지금까지의 상품은 전부 플랫폼 직판(1)이다(V84). */
+    @Column(name = "seller_id", nullable = false)
+    private long sellerId = 1L;
+
     @Column(nullable = false)
     private Instant createdAt;
 

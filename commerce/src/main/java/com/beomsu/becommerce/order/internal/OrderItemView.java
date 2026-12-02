@@ -5,5 +5,6 @@ package com.beomsu.becommerce.order.internal;
  *
  * <p>{@code OrderItem} 엔티티를 그대로 노출하지 않고, 조회에 필요한 필드만 담아 반환한다.
  */
-public record OrderItemView(long productId, String productName, long unitPrice, int quantity) {
+public record OrderItemView(long productId, String productName, long unitPrice, int quantity,
+                            Long itemId, long couponDiscount, boolean canceled) {
 }

@@ -5,6 +5,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
+
 /**
  * 주문 항목 — 주문 시점의 상품 정보를 <b>스냅샷</b>으로 고정한다.
  *
@@ -40,6 +42,25 @@ public class OrderItem {
     @Column(nullable = false)
     private int quantity;
 
+    /** 플랫폼 직판의 판매자 id(V49). order 모듈은 seller 모듈을 모르므로 같은 값을 여기 둔다. */
+    public static final long PLATFORM_SELLER_ID = 1L;
+
+    /** ★ 스냅샷: 주문 시점 판매자. 정산이 누구에게 줄지를 이 값으로 정한다. */
+    @Column(name = "seller_id", nullable = false)
+    private long sellerId = PLATFORM_SELLER_ID;
+
+    /** 이 줄에 안분된 쿠폰 할인(ADR-089). 쿠폰이 없으면 0. */
+    @Column(nullable = false)
+    private long couponDiscount;
+
+    /** 그중 플랫폼 부담분. 판매자 부담분은 {@code couponDiscount - platformFundedDiscount}. */
+    @Column(nullable = false)
+    private long platformFundedDiscount;
+
+    /** 줄 단위 취소 시각. 취소되지 않았으면 null. */
+    @Column
+    private Instant canceledAt;
+
     private OrderItem(long productId, String productName, long unitPrice, int quantity) {
         if (quantity <= 0) {
             throw new OrderException("INVALID_REQUEST", "수량은 1 이상이어야 합니다: " + quantity);
@@ -55,6 +76,42 @@ public class OrderItem {
 
     public static OrderItem of(long productId, String productName, long unitPrice, int quantity) {
         return new OrderItem(productId, productName, unitPrice, quantity);
+    }
+
+    /** 판매자를 함께 스냅샷한다. */
+    public static OrderItem of(long productId, String productName, long unitPrice, int quantity, long sellerId) {
+        OrderItem item = new OrderItem(productId, productName, unitPrice, quantity);
+        item.sellerId = sellerId;
+        return item;
+    }
+
+    /** 쿠폰 안분 결과를 적는다. Order 애그리거트가 주문 생성 때 한 번만 부른다. */
+    void applyCoupon(long discount, long platformFunded) {
+        if (discount < 0 || platformFunded < 0 || platformFunded > discount || discount > subtotal()) {
+            throw new IllegalStateException("쿠폰 안분이 줄 불변식을 깨뜨립니다: 할인 %d, 플랫폼 %d, 소계 %d"
+                    .formatted(discount, platformFunded, subtotal()));
+        }
+        this.couponDiscount = discount;
+        this.platformFundedDiscount = platformFunded;
+    }
+
+    /** 판매자 부담분. */
+    public long sellerFundedDiscount() {
+        return couponDiscount - platformFundedDiscount;
+    }
+
+    public boolean isCanceled() {
+        return canceledAt != null;
+    }
+
+    void markCanceled(Instant at) {
+        if (this.canceledAt == null) {
+            this.canceledAt = at;
+        }
+    }
+
+    LineCancelCalculator.Line asCalculatorLine() {
+        return new LineCancelCalculator.Line(subtotal(), couponDiscount, platformFundedDiscount, isCanceled());
     }
 
     /** 소유 주문을 귀속시킨다(양방향 연관관계 설정). Order 애그리거트 내부에서만 호출한다. */
