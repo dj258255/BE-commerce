@@ -49,7 +49,8 @@ public class GlobalExceptionHandler {
                  "FORCE_CANCEL_NOT_FOUND", "FRAUD_REVIEW_NOT_FOUND",
                  "SETTLEMENT_NOT_FOUND", "SUBSCRIPTION_NOT_FOUND",
                  "MEMBER_NOT_FOUND", "DISPUTE_NOT_FOUND", "REVIEW_NOT_FOUND",
-                 "SHORT_VIDEO_NOT_FOUND", "LIVE_BROADCAST_NOT_FOUND" -> HttpStatus.NOT_FOUND; // 404
+                 "SHORT_VIDEO_NOT_FOUND", "LIVE_BROADCAST_NOT_FOUND",
+                 "COUPON_NOT_FOUND" -> HttpStatus.NOT_FOUND; // 404
             case "ORDER_ALREADY_PAID", "PAYMENT_RESULT_PENDING",
                  "INVALID_STATE_TRANSITION", "CANCEL_AMOUNT_EXCEEDED", "OUT_OF_STOCK",
                  "INVALID_FRAUD_REVIEW_STATE", "SUBSCRIPTION_NOT_ACTIVE",
@@ -66,7 +67,12 @@ public class GlobalExceptionHandler {
                  // 고정 해제·가격 변경인데 지금 고정된 상품이 없음(R8), 방송 중(LIVE)이 아닐 때 고정 시도.
                  "NOTHING_PINNED", "BROADCAST_NOT_LIVE",
                  // 방송 특가 한정 수량 Redis 선점 실패(R12) — 결제 호출 없이 바로 거절한다.
-                 "LIMITED_QUANTITY_SOLD_OUT" -> HttpStatus.CONFLICT; // 409
+                 "LIMITED_QUANTITY_SOLD_OUT",
+                 // 줄 취소(ADR-089): 같은 주문의 다른 줄 취소가 진행 중이거나, 계획한 뒤 잔액 · 환불액이 바뀌었거나,
+                 // 이미 취소된 줄이거나, 할인 회수 정책에서 환불이 음수가 되는 취소. 요청을 고칠 일이 아니라
+                 // 주문을 다시 조회하고 판단할 일이라 400이 아닌 409다.
+                 "CANCEL_IN_PROGRESS", "CANCEL_STATE_MISMATCH", "LINE_ALREADY_CANCELED",
+                 "COUPON_REFUND_NEGATIVE" -> HttpStatus.CONFLICT; // 409
             case "IDEMPOTENCY_KEY_REUSED" -> HttpStatus.UNPROCESSABLE_ENTITY;                // 422
             // 대기열 게이트: 요청 자체는 유효하나 지금은 받아줄 수 없다(줄 서면 됨) → 403(권한 문제)이
             // 아니라 429가 의미에 맞다. 클라이언트는 enter → status 폴링 후 재시도하면 된다.

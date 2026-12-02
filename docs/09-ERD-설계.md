@@ -100,6 +100,38 @@ CREATE TABLE order_items (
   - velog @roycewon의 ProductSnapshot, 배민 정산의 Snapshot 엔티티와 같은 원리
 - 주문 상태와 결제 상태는 별개의 상태머신이다. 주문은 비즈니스 관점(배송·확정), 결제는 자금 관점
 
+### 1-1. 쿠폰과 줄 단위 스냅샷 (V84, ADR-089)
+
+```sql
+CREATE TABLE coupons (
+    id                 BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    code               VARCHAR(40) NOT NULL,
+    discount_amount    BIGINT      NOT NULL,   -- 정액 할인(원)
+    min_order_amount   BIGINT      NOT NULL,   -- 쿠폰 문턱
+    platform_share_bps INT         NOT NULL,   -- 플랫폼 부담 비율. 10000 = 플랫폼 전액, 0 = 판매자 전액
+    active             BOOLEAN     NOT NULL DEFAULT TRUE,
+    created_at         DATETIME(6) NOT NULL,
+    CONSTRAINT uk_coupons_code UNIQUE (code)
+);
+
+-- orders 에 더한 열
+--   seller_id, coupon_code, coupon_discount, coupon_min_order_amount, coupon_platform_share_bps,
+--   coupon_voided(문턱이 깨져 할인 회수), coupon_seq(쿠폰 몫 변경 순번), line_cancel_started_at(줄 취소 진행 표식)
+-- order_items 에 더한 열
+--   seller_id, coupon_discount(줄에 나눈 할인), platform_funded_discount(그중 플랫폼 몫), canceled_at
+-- products 에 더한 열
+--   seller_id (1 = 플랫폼 직판)
+```
+
+설계 결정
+- `coupons`는 지금 발급할 수 있는 조건이고 `orders.coupon_*`는 이 주문이 받은 조건이다
+  - 취소와 정산은 주문 쪽만 읽는다. 쿠폰 설정이 바뀌어도 과거 거래가 다시 계산되지 않는다
+- 할인은 줄마다 적는다. 판매자 몫 = `coupon_discount` − `platform_funded_discount`
+  - 줄을 취소하면 그 줄 몫만 빠져야 하므로 합계 한 칸으로는 모자란다
+- 한 주문은 한 판매자만 담는다. 정산 항목이 결제 한 건당 한 행이라 판매자를 섞으면 나눌 수 없다
+- `coupon_seq`는 플랫폼 부담분이 바뀔 때마다 오르고 정산은 이 순번으로 재배달과 역순 도착을 가린다
+- `line_cancel_started_at`은 카드 취소 전에 세우는 표식이다. 임대 5분 안에 같은 주문의 다른 줄 취소는 거절한다
+
 ## 2. 결제 (payments / payment_history / ~~payment_cancels~~)
 
 - `payment_cancels`는 만들지 않았다
@@ -399,6 +431,10 @@ CREATE TABLE settlement_details (   -- 실제 이름: settlement_items
   - V42가 생성 컬럼으로 덮었고 V49가 플랫폼에 판매자 행을 줘서 NULL 자체를 없앴다
 - 집계 기간은 `start ≤ approved_at < end` 반개구간(배민 정산 방식으로 경계 중복/누락 방지)
 - `fee_rate` 스냅샷: 수수료율 변경 이력과 무관하게 "그 거래에 적용된 요율"을 고정한다
+- 실제 `settlement_items`의 쿠폰 관련 열(V85, ADR-089)
+  - `platform_subsidy`: 플랫폼 부담 쿠폰분. 지급 기준액 = `amount` + `platform_subsidy`
+  - `last_coupon_seq`: 마지막으로 반영한 주문의 `coupon_seq`
+  - `subsidy_clawback_baseline`: 정산 뒤 마지막으로 회수를 반영한 부담분. `clawback_baseline`(V83)과 같은 이유로 따로 둔다
 
 ## 8. 대사 (pg_transactions / reconciliation_results)
 
@@ -573,7 +609,7 @@ CREATE TABLE stock (
 | `sellers` | 판매자. 정산 지급 대상 | `uk_seller_business_number (business_number)` | V36 |
 | `seller_screenings` | 제재 명단 대조 이력 | 유니크 키 없음. 판정마다 한 행씩 쌓는다 | V36 |
 | `escrow_holds` | 구매확정 전까지 지급을 붙잡는다 | `uk_escrow_order (order_no)` | V5 |
-| `settlement_adjustments` | 이미 정산된 뒤 온 취소의 회수 항목 | `uk_settlement_adjustment_order_seq (order_no, cancel_seq)` | V28 |
+| `settlement_adjustments` | 이미 정산된 뒤 온 취소와 플랫폼 부담분 감소의 회수 항목 | `uk_settlement_adjustment_order_kind_seq (order_no, kind, cancel_seq)` | V28, V85 |
 | `fraud_reviews` | 이상거래 사람 심사 큐 | 유니크 키 없음. 상태 전이는 `PENDING` 에서만 출발 | V8 |
 | `virtual_accounts` | 가상계좌 입금 대기 | 유니크 키 없음. `version` 낙관적 락만 있다 | V3 |
 | `cash_receipts` | 현금영수증 발급 이력 | 유니크 키 없음. 같은 주문에 재발급 줄이 쌓인다 | V3 |
@@ -646,7 +682,8 @@ CREATE TABLE settlement_adjustments (
     applied_settlement_id  BIGINT       NULL,
     created_at             DATETIME(6)  NOT NULL,
     applied_at             DATETIME(6)  NULL,
-    CONSTRAINT uk_settlement_adjustment_order_seq UNIQUE (order_no, cancel_seq),
+    kind                   VARCHAR(20)  NOT NULL DEFAULT 'CANCEL', -- V85. CANCEL = 결제 취소, COUPON_SUBSIDY = 플랫폼 부담분 감소
+    CONSTRAINT uk_settlement_adjustment_order_kind_seq UNIQUE (order_no, kind, cancel_seq),  -- V85 전: (order_no, cancel_seq)
     KEY idx_settlement_adjustment_status (status)
 );
 
