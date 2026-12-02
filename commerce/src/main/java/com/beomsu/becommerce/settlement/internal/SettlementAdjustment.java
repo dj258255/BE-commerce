@@ -34,8 +34,8 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "settlement_adjustments",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_settlement_adjustment_order_seq",
-                columnNames = {"order_no", "cancel_seq"}))
+                name = "uk_settlement_adjustment_order_kind_seq",
+                columnNames = {"order_no", "kind", "cancel_seq"}))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class SettlementAdjustment {
@@ -57,6 +57,16 @@ public class SettlementAdjustment {
     /** 결제 도메인이 부여한 취소 순번. 멱등 키의 절반이다. */
     @Column(nullable = false)
     private int cancelSeq;
+
+    /**
+     * 무엇을 회수하나(#510). 결제 취소(CANCEL)는 결제의 취소 순번, 쿠폰 부담분(COUPON_SUBSIDY)은 주문의 쿠폰 몫
+     * 변경 순번을 {@code cancelSeq} 에 쓴다. 두 순번은 서로 다른 줄이라 유니크 키에 종류를 함께 넣는다.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Kind kind;
+
+    public enum Kind { CANCEL, COUPON_SUBSIDY }
 
     /** 회수할 금액. <b>음수로 저장한다</b> — 차기 정산에서 그대로 더하면 된다. */
     @Column(nullable = false)
@@ -84,6 +94,7 @@ public class SettlementAdjustment {
         this.cancelSeq = cancelSeq;
         this.adjustmentAmount = adjustmentAmount;
         this.status = SettlementAdjustmentStatus.PENDING;
+        this.kind = Kind.CANCEL;
         this.createdAt = Instant.now();
     }
 
@@ -103,6 +114,14 @@ public class SettlementAdjustment {
     }
 
     /** 차기 정산에 반영됐다. */
+    /** 정산 뒤 줄어든 플랫폼 부담분 회수. {@code couponSeq} 는 주문의 쿠폰 몫 변경 순번이다. */
+    static SettlementAdjustment pendingSubsidyClawback(String orderNo, Long paymentId, Long originalSettlementId,
+                                                       int couponSeq, long recoverable) {
+        SettlementAdjustment a = pendingClawback(orderNo, paymentId, originalSettlementId, couponSeq, recoverable);
+        a.kind = Kind.COUPON_SUBSIDY;
+        return a;
+    }
+
     void applyTo(Long settlementId, LocalDate ignoredSettlementDate) {
         if (status != SettlementAdjustmentStatus.PENDING) {
             return;   // 멱등

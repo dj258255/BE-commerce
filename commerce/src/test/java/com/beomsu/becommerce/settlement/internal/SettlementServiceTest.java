@@ -43,6 +43,7 @@ class SettlementServiceTest {
     private SettlementService service;
     /** 판매자 지급 게이트는 기본 통과. 전환 스위치를 켠 인스턴스를 따로 만들 때도 쓴다. */
     private com.beomsu.becommerce.seller.SellerPayoutGate alwaysAllow;
+    private com.beomsu.becommerce.order.OrderSettlementFacts orderFacts;
 
     private static final Instant APPROVED_AT = Instant.parse("2026-07-05T09:00:00Z");
     private static final LocalDate DATE =
@@ -58,6 +59,7 @@ class SettlementServiceTest {
         // feeBps=270(2.7%), payoutDays=2 — application.yml 기본값과 동일하게 주입.
         // 판매자 지급 게이트는 기본 통과로 둔다. 이 테스트가 보는 것은 집계와 금액이지
         // 심사가 아니다. 심사가 막는 경로는 SettlementPayoutHoldTest 가 따로 본다.
+        orderFacts = mock(com.beomsu.becommerce.order.OrderSettlementFacts.class);
         alwaysAllow = new com.beomsu.becommerce.seller.SellerPayoutGate(null) {
             @Override
             public Decision check(long sellerId) {
@@ -65,7 +67,7 @@ class SettlementServiceTest {
             }
         };
         service = new SettlementService(itemRepository, settlementRepository,
-                adjustmentRepository, meterRegistry, alwaysAllow, 270L, 2, false, 20);
+                adjustmentRepository, meterRegistry, alwaysAllow, orderFacts, 270L, 2, false, 20);
     }
 
     /** CONFIRMED 상태의 항목을 만든다(승인·구매확정이 같은 날 DATE인 경우 — confirmedDate=DATE). */
@@ -250,7 +252,7 @@ class SettlementServiceTest {
         // 상한 2장짜리 인스턴스. 매 장이 꽉 차서 끝이 안 보이는 상황이다.
         // 빌 때까지 도는 구조로 만들면 영영 안 끝나는 건 하나가 배치를 붙잡는다.
         SettlementService capped = new SettlementService(itemRepository, settlementRepository,
-                adjustmentRepository, meterRegistry, alwaysAllow, 270L, 2, false, 2);
+                adjustmentRepository, meterRegistry, alwaysAllow, orderFacts, 270L, 2, false, 2);
         when(settlementRepository.existsBySettlementDateAndCurrencyAndSellerId(
                 eq(DATE), eq("KRW"), anyLong())).thenReturn(false);
         when(itemRepository.findByStatusAndConfirmedDateLessThanEqual(
@@ -321,7 +323,7 @@ class SettlementServiceTest {
         // 플래그는 예외/정상반환을 가르지 않는다. 보류(예외 → 미완료 → 재전달)는 두 값에서 같고,
         // 로그만 warn/error 로 갈린다.
         SettlementService strict = new SettlementService(itemRepository, settlementRepository,
-                adjustmentRepository, meterRegistry, alwaysAllow, 270L, 2, true, 20);
+                adjustmentRepository, meterRegistry, alwaysAllow, orderFacts, 270L, 2, true, 20);
         when(itemRepository.findByOrderNo("order-cutover")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> strict.confirmSettlement("order-cutover", DATE))
@@ -569,7 +571,7 @@ class SettlementServiceTest {
     private java.util.List<Long> captureClawbacks() {
         java.util.List<Long> saved = new java.util.ArrayList<>();
         java.util.Set<Integer> seqs = new java.util.HashSet<>();
-        when(adjustmentRepository.existsByOrderNoAndCancelSeq(eq("order-1"), anyInt()))
+        when(adjustmentRepository.existsByOrderNoAndKindAndCancelSeq(eq("order-1"), eq(SettlementAdjustment.Kind.CANCEL), anyInt()))
                 .thenAnswer(inv -> seqs.contains(inv.<Integer>getArgument(1)));
         when(adjustmentRepository.save(any())).thenAnswer(inv -> {
             SettlementAdjustment a = inv.getArgument(0);

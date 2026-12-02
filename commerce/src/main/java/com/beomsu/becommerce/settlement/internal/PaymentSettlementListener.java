@@ -1,6 +1,7 @@
 package com.beomsu.becommerce.settlement.internal;
 
 import com.beomsu.becommerce.escrow.EscrowReleasedEvent;
+import com.beomsu.becommerce.order.OrderCouponSubsidyChangedEvent;
 import com.beomsu.becommerce.payment.PaymentCanceledEvent;
 import com.beomsu.becommerce.payment.PaymentConfirmedEvent;
 import lombok.RequiredArgsConstructor;
@@ -45,5 +46,11 @@ class PaymentSettlementListener {
     @ApplicationModuleListener
     void onCanceled(PaymentCanceledEvent event) {
         settlementService.reflectCancellation(event);
+    }
+
+    /** 쿠폰 주문의 줄 취소로 플랫폼 부담분이 바뀌었다(#510). 결제 쪽에는 이 돈의 흔적이 없어 주문이 직접 알린다. */
+    @ApplicationModuleListener
+    void onCouponSubsidyChanged(OrderCouponSubsidyChangedEvent event) {
+        settlementService.reflectCouponSubsidy(event);
     }
 }
