@@ -80,7 +80,8 @@ public class ReconciliationService {
      */
     @Transactional
     public void reflectCancellation(PaymentCanceledEvent event) {
-        if (internalRecords.findByOrderNo(event.orderNo()).isEmpty()) {
+        // 승인 스냅샷은 seq 0 한 행이다. 주문번호로만 찾으면 첫 취소 뒤에는 행이 둘 이상이라 단건 조회가 깨진다(#525).
+        if (!internalRecords.existsByOrderNoAndSeq(event.orderNo(), 0)) {
             throw new ReconciliationException("RECON_SNAPSHOT_NOT_READY",
                     "승인 스냅샷이 아직 없어 취소를 반영할 수 없습니다. 재배달 대기: " + event.orderNo());
         }

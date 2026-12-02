@@ -45,6 +45,30 @@ public class CancelController {
     }
 
     /**
+     * 주문의 한 줄(상품)을 취소한다. 쿠폰을 쓴 주문의 부분 취소는 이 길만 쓴다(ADR-089).
+     * 멱등 키의 경로에 주문 번호와 줄을 넣는다. 본문에는 사유만 있어서, 경로를 고정하면 같은 키로 다른 줄을
+     * 취소한 요청이 앞 줄의 결과를 그대로 돌려받는다.
+     */
+    @PostMapping("/{orderNo}/items/{orderItemId}/cancel")
+    public ResponseEntity<CancelResult> cancelLine(
+            @PathVariable String orderNo,
+            @PathVariable long orderItemId,
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @RequestBody LineCancelRequest request,
+            Principal principal) {
+        long userId = Long.parseLong(principal.getName());
+        CancelResult result = idempotencyService.execute(
+                idempotencyKey, "/api/v1/orders/" + orderNo + "/items/" + orderItemId + "/cancel",
+                "POST", request, CancelResult.class,
+                () -> cancelService.cancelLine(orderNo, orderItemId, request.reason(), userId));
+        return ResponseEntity.ok(result);
+    }
+
+    /** 줄 취소 요청. 금액은 받지 않는다 — 환불액은 서버가 주문 시점 안분으로 정한다. */
+    public record LineCancelRequest(String reason) {
+    }
+
+    /**
      * 주문 취소 요청.
      *
      * @param cancelAmount 취소할 금액(전액/부분)
