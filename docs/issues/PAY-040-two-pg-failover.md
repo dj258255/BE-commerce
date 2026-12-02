@@ -1,4 +1,4 @@
-# PAY-040 — 두 PG failover 계약 테스트
+# PAY-040 두 PG failover 계약 테스트
 
 ## 목적
 
