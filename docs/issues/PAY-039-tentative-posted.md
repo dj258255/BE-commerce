@@ -1,4 +1,4 @@
-# PAY-039 — tentative/posted 대사 모델 검토
+# PAY-039 tentative/posted 대사 모델 검토
 
 ## 목적
 
