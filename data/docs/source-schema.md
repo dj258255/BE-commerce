@@ -15,7 +15,7 @@
 | `payments` | 결제 한 건 | V1, V19, V32, V46, V67 |
 | `payment_history` | 결제 상태 전이 한 번 | V1 |
 | `internal_records` | 승인(seq 0) 또는 취소(seq 1..N) 한 번 | V1, V21, V25 |
-| `settlement_items` | 정산 대상 결제 한 건 | V1, V9, V27, V28, V37, V49, V72 |
+| `settlement_items` | 정산 대상 결제 한 건 | V1, V9, V27, V28, V37, V49, V72, V83 |
 | `settlements` | 판매자·통화·날짜별 정산 | V1, V11, V30, V37, V40, V49, V52, V65 |
 
 ## 뺀 열

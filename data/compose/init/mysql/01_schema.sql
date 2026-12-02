@@ -120,6 +120,7 @@ CREATE TABLE settlement_items (
     last_cancel_seq INT         NOT NULL DEFAULT -1,
     settlement_id   BIGINT      NULL,
     version         BIGINT      NOT NULL DEFAULT 0,
+    clawback_baseline BIGINT    NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_settlement_item_payment (payment_id),
     KEY idx_settlement_items_order_no (order_no),
