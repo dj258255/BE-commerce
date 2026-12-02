@@ -37,7 +37,7 @@ public class ActivityIngestService {
     public ActivityIngestService(UserActivityRepository activityRepository,
                                  ApplicationEventPublisher events,
                                  ContextApplier contextApplier,
-                                 @Value("${app.personalization.transport:KAFKA}") ContextTransport transport) {
+                                 @Value("${app.personalization.transport:IN_PROCESS}") ContextTransport transport) {
         this.activityRepository = activityRepository;
         this.events = events;
         this.contextApplier = contextApplier;

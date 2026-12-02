@@ -138,7 +138,7 @@ PG 장애 격리, 결과 모르는 결제의 확정, 결제 정합성
 | [050](ADR-050-post-filter-over-constrained-generation.md) | 제약은 생성 뒤에 거른다: 생성 중 차단은 이득이 안 나왔고 대가는 6배였다 | 기각 |
 | [052](ADR-052-home-pagination-cursor.md) | 홈 다음 쪽은 커서가 보여 준 것을 들고 다니고, 순서는 요청 시점의 세션이 정한다 | 채택 |
 | [053](ADR-053-genpage-mini-not-default.md) | 작은 GenPage 모델을 만들어 서빙까지 붙이고, 기본값으로는 켜지 않는다 | 기각 |
-| [054](ADR-054-genpage-validation-tuning.md) | GenPage 를 검증 기간으로 다시 튜닝했고, 결론은 그대로다 | 기각 |
+| [054](ADR-054-genpage-validation-tuning.md) | GenPage 를 검증 기간으로 다시 튜닝했고, 결론은 그대로다 | 대체됨(ADR-053) |
 | [060](ADR-060-genpage-serves-purchases.md) | GenPage 추천 행은 구매 이력으로 서빙하고, 재구매 우선 혼합을 A/B 후보로 둔다 | 채택 |
 | [061](ADR-061-ab-assignment-and-attribution.md) | A/B 배정은 해시로 고정하고, 노출은 홈 기록에 얹고, 귀속은 노출된 상품으로 한정한다 | 채택 |
 | [065](ADR-065-admission-by-observed-throughput.md) | 과부하 게이트는 관측한 처리량으로 대기를 추정하고, 기본 정책을 ADMISSION 으로 맞춘다 | 채택 |

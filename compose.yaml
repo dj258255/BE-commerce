@@ -49,7 +49,7 @@ services:
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      # 외부화 producer가 payment.confirmed / payment.canceled 첫 발행 시 토픽을 자동 생성한다
+      # 외부화 producer가 payment.confirmed / payment.canceled / escrow.released / user.activity 첫 발행 시 토픽을 자동 생성한다
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
