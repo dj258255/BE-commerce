@@ -227,6 +227,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # 힙 상한을 넘으면 build.gradle 이 남긴 덤프를 올린다(#541). 평소에는 파일이 없어 건너뛴다.
+      - name: Upload heap dump
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-heapdump
+          path: commerce/build/heapdump
+          if-no-files-found: ignore
+          retention-days: 3
+
   # Dockerfile이 썩지 않게 매 PR에서 이미지를 실제로 굽는다.
   # 여기서 배포하지는 않는다 — 굽는 것과 띄우는 것은 다른 문제고, 띄우는 검증은 로컬 compose가 맡는다.
   docker:
