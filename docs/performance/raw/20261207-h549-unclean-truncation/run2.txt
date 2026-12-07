@@ -1,0 +1,78 @@
+    UC a-acks1-isr1-unclean    0.3s 두 복제본 동기화 확인: leader=2 isr=[2, 3]
+    UC a-acks1-isr1-unclean    1.0s 준비: 웜업 20건을 지급 소비자 셋과 기장 소비자가 모두 읽음. 기장 소비자는 위치 20(에포크 0)를 남기고 내려간다
+    UC a-acks1-isr1-unclean    1.1s 팔로워(3) 정지
+    UC a-acks1-isr1-unclean    1.2s ISR 이 리더 하나로 줄어듦 확인: leader=2 isr=[2]
+    UC a-acks1-isr1-unclean    1.2s 사건 중 쓰기: 성공 응답 30 · 거절 0
+    UC a-acks1-isr1-unclean    1.2s 지급 소비자가 사건 중 레코드까지 읽고 지급: 위치 50
+    UC a-acks1-isr1-unclean    1.3s 리더(2) 정지
+    UC a-acks1-isr1-unclean    1.3s 뒤처진 팔로워(3) 시작
+    UC a-acks1-isr1-unclean   10.3s unclean 선출 도구: exit 0 Valid replica already elected for partitions uc.a-acks1-isr1-unclean-0 
+    UC a-acks1-isr1-unclean   10.4s 새 리더(3) 확인: leader=3 isr=[3]
+    UC a-acks1-isr1-unclean   10.4s 새 리더에 쓰기: 성공 응답 10 · 거절 0
+    UC a-acks1-isr1-unclean   10.4s 옛 리더(2) 시작
+    UC a-acks1-isr1-unclean   12.6s 옛 리더가 팔로워로 복귀 확인: leader=3 isr=[3, 2]
+    UC a2-acksall-isr1-unclean    0.1s 두 복제본 동기화 확인: leader=2 isr=[2, 3]
+    UC a2-acksall-isr1-unclean    0.8s 준비: 웜업 20건을 지급 소비자 셋과 기장 소비자가 모두 읽음. 기장 소비자는 위치 20(에포크 0)를 남기고 내려간다
+    UC a2-acksall-isr1-unclean    0.9s 팔로워(3) 정지
+    UC a2-acksall-isr1-unclean    0.9s ISR 이 리더 하나로 줄어듦 확인: leader=2 isr=[2]
+    UC a2-acksall-isr1-unclean    0.9s 사건 중 쓰기: 성공 응답 30 · 거절 0
+    UC a2-acksall-isr1-unclean    0.9s 지급 소비자가 사건 중 레코드까지 읽고 지급: 위치 50
+    UC a2-acksall-isr1-unclean    1.0s 리더(2) 정지
+    UC a2-acksall-isr1-unclean    1.1s 뒤처진 팔로워(3) 시작
+    UC a2-acksall-isr1-unclean   16.5s unclean 선출 도구: exit 0 Valid replica already elected for partitions uc.a2-acksall-isr1-unclean-0 [2026-12-07 14:34:15,442] WARN [AdminClient clientId=adminclient-1] Connection to node -1 (b3/172.18.0.3:9092) could not be established. Node may not be available. (org.apache.kafka.clients.NetworkClient)
+    UC a2-acksall-isr1-unclean   16.6s 새 리더(3) 확인: leader=3 isr=[3]
+    UC a2-acksall-isr1-unclean   17.9s 새 리더에 쓰기: 성공 응답 10 · 거절 0
+    UC a2-acksall-isr1-unclean   18.0s 옛 리더(2) 시작
+    UC a2-acksall-isr1-unclean   20.6s 옛 리더가 팔로워로 복귀 확인: leader=3 isr=[3, 2]
+    UC b-acksall-isr2-clean    0.1s 두 복제본 동기화 확인: leader=2 isr=[2, 3]
+    UC b-acksall-isr2-clean    0.8s 준비: 웜업 20건을 지급 소비자 셋과 기장 소비자가 모두 읽음. 기장 소비자는 위치 20(에포크 0)를 남기고 내려간다
+    UC b-acksall-isr2-clean    0.9s 팔로워(3) 정지
+    UC b-acksall-isr2-clean    0.9s ISR 이 리더 하나로 줄어듦 확인: leader=2 isr=[2]
+    UC b-acksall-isr2-clean    6.9s 사건 중 쓰기: 성공 응답 0 · 거절 30
+    UC b-acksall-isr2-clean    6.9s 지급 소비자가 사건 중 레코드까지 읽고 지급: 위치 20
+    UC b-acksall-isr2-clean    7.0s 팔로워(3) 다시 시작(리더는 그대로)
+    UC b-acksall-isr2-clean   10.1s ISR 회복 확인: leader=2 isr=[2, 3]
+    UC b-acksall-isr2-clean   10.1s 회복 뒤 쓰기: 성공 응답 10 · 거절 0
+    UC b2-acksall-isr2-clean-leaderdown    0.1s 두 복제본 동기화 확인: leader=2 isr=[2, 3]
+    UC b2-acksall-isr2-clean-leaderdown    1.0s 준비: 웜업 20건을 지급 소비자 셋과 기장 소비자가 모두 읽음. 기장 소비자는 위치 20(에포크 0)를 남기고 내려간다
+    UC b2-acksall-isr2-clean-leaderdown    1.2s 팔로워(3) 정지
+    UC b2-acksall-isr2-clean-leaderdown    1.2s ISR 이 리더 하나로 줄어듦 확인: leader=2 isr=[2]
+    UC b2-acksall-isr2-clean-leaderdown    7.2s 사건 중 쓰기: 성공 응답 0 · 거절 30
+    UC b2-acksall-isr2-clean-leaderdown    7.2s 지급 소비자가 사건 중 레코드까지 읽고 지급: 위치 20
+    UC b2-acksall-isr2-clean-leaderdown    7.3s 리더(2) 정지
+    UC b2-acksall-isr2-clean-leaderdown    7.4s 팔로워(3) 시작
+    UC b2-acksall-isr2-clean-leaderdown   22.4s 15초 뒤 상태: leader=없음 isr=[2]
+    UC b2-acksall-isr2-clean-leaderdown   28.4s 리더 없는 동안 쓰기: 거절 10 / 10
+    UC b2-acksall-isr2-clean-leaderdown   28.5s 옛 리더(2) 시작
+    UC b2-acksall-isr2-clean-leaderdown   30.7s 리더 복귀와 ISR 회복 확인: leader=2 isr=[2, 3]
+    UC b2-acksall-isr2-clean-leaderdown   30.7s 회복 뒤 쓰기: 성공 응답 10 · 거절 0
+    | 구성 | acks | min.insync | unclean | 사건 중 성공 응답 | 사건 중 거절 | 성공 응답 뒤 유실 | 지급 소비자 위치(선출 전) | 최종 로그 건수 | 지급됐는데 기장 없음 | 오프셋 키 충돌 | 리더 없는 동안 거절 |
+    | a-acks1-isr1-unclean | 1 | 1 | true | 30 | 0 | 30 | 50 | 30 | 30 | 10 | 0 |
+    | a2-acksall-isr1-unclean | all | 1 | true | 30 | 0 | 30 | 50 | 30 | 30 | 10 | 0 |
+    | b-acksall-isr2-clean | all | 2 | false | 0 | 30 | 0 | 20 | 30 | 0 | 0 | 0 |
+    | b2-acksall-isr2-clean-leaderdown | all | 2 | false | 0 | 30 | 0 | 20 | 30 | 0 | 0 | 10 |
+    | 구성 | 지급 소비자 정책 | 잘림 뒤 동작 |
+    | a-acks1-isr1-unclean | earliest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | a-acks1-isr1-unclean | latest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | a-acks1-isr1-unclean | none | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 · [LogTruncationException 위치 50 갈라진 지점 20] |
+    | a-acks1-isr1-unclean | 재시작 · 에포크 없음 · earliest | 첫 오프셋 0 · 다시 읽은 웜업 20 · 놓친 새 레코드 0 |
+    | a-acks1-isr1-unclean | 재시작 · 에포크 없음 · latest | 첫 오프셋 - · 다시 읽은 웜업 0 · 놓친 새 레코드 10 |
+    | a-acks1-isr1-unclean | 재시작 · 에포크 없음 · none | 첫 오프셋 0 · 다시 읽은 웜업 20 · 놓친 새 레코드 0 · [OffsetOutOfRangeException {uc.a-acks1-isr1-unclean-0=50}(장치가 처음으로 되돌림)] |
+    | a2-acksall-isr1-unclean | earliest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | a2-acksall-isr1-unclean | latest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | a2-acksall-isr1-unclean | none | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 · [LogTruncationException 위치 50 갈라진 지점 20] |
+    | a2-acksall-isr1-unclean | 재시작 · 에포크 없음 · earliest | 첫 오프셋 0 · 다시 읽은 웜업 20 · 놓친 새 레코드 0 |
+    | a2-acksall-isr1-unclean | 재시작 · 에포크 없음 · latest | 첫 오프셋 - · 다시 읽은 웜업 0 · 놓친 새 레코드 10 |
+    | a2-acksall-isr1-unclean | 재시작 · 에포크 없음 · none | 첫 오프셋 0 · 다시 읽은 웜업 20 · 놓친 새 레코드 0 · [OffsetOutOfRangeException {uc.a2-acksall-isr1-unclean-0=50}(장치가 처음으로 되돌림)] |
+    | b-acksall-isr2-clean | earliest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b-acksall-isr2-clean | latest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b-acksall-isr2-clean | none | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b-acksall-isr2-clean | 재시작 · 에포크 없음 · earliest | 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b-acksall-isr2-clean | 재시작 · 에포크 없음 · latest | 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b-acksall-isr2-clean | 재시작 · 에포크 없음 · none | 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b2-acksall-isr2-clean-leaderdown | earliest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b2-acksall-isr2-clean-leaderdown | latest | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b2-acksall-isr2-clean-leaderdown | none | 사건 뒤 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b2-acksall-isr2-clean-leaderdown | 재시작 · 에포크 없음 · earliest | 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b2-acksall-isr2-clean-leaderdown | 재시작 · 에포크 없음 · latest | 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
+    | b2-acksall-isr2-clean-leaderdown | 재시작 · 에포크 없음 · none | 첫 오프셋 20 · 다시 읽은 웜업 0 · 놓친 새 레코드 0 |
