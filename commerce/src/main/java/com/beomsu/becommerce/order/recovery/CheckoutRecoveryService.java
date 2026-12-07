@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.recovery;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.order.internal.OrderStatus;
 import com.beomsu.becommerce.order.internal.OrderRepository;
 import com.beomsu.becommerce.order.internal.Order;
@@ -56,7 +58,7 @@ public class CheckoutRecoveryService {
      * 그 지표가 하고, 이 배치는 다른 건의 차례를 지킨다.
      */
     public int recoverStuckCheckouts() {
-        Instant threshold = Instant.now().minus(Duration.ofMinutes(stuckAfterMinutes));
+        Instant threshold = AppClock.now().minus(Duration.ofMinutes(stuckAfterMinutes));
         List<Order> stuck = orderRepository.findByStatusAndUpdatedAtBeforeOrderByUpdatedAtAsc(
                 OrderStatus.PAYMENT_IN_PROGRESS, threshold, chunk());
 

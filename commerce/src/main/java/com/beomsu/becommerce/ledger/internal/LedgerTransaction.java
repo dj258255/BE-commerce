@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.ledger.internal;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -63,7 +65,7 @@ public class LedgerTransaction {
         this.sourceId = sourceId;
         this.sourceSeq = sourceSeq;
         this.description = description;
-        this.createdAt = Instant.now();
+        this.createdAt = AppClock.now();
     }
 
     /**

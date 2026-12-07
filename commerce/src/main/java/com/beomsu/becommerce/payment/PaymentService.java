@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.payment;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.recovery.PaymentRecoveryService;
 import com.beomsu.becommerce.payment.internal.PaymentRepository;
 import com.beomsu.becommerce.payment.internal.PaymentHistoryView;
@@ -120,7 +122,7 @@ public class PaymentService {
      */
     public ApprovalOutcome pgApprove(String orderNo, String paymentKey, Money amount, int installmentMonths,
                                       Long paymentId, Long clientDeadlineMs) {
-        if (deadlineCheckEnabled && clientDeadlineMs != null && System.currentTimeMillis() > clientDeadlineMs) {
+        if (deadlineCheckEnabled && clientDeadlineMs != null && AppClock.clock().millis() > clientDeadlineMs) {
             meterRegistry.counter("payment.pg.approval.deadline_skipped").increment();
             meterRegistry.counter("payment.confirm", "outcome", "failed").increment();
             log.info("클라이언트 데드라인 경과 — PG 호출 생략, 확정 실패로 처리: {}", orderNo);
@@ -188,7 +190,7 @@ public class PaymentService {
      */
     @Transactional
     public Optional<StuckPaymentInfo> resolveStuckPayment(String orderNo) {
-        Optional<Payment> found = paymentRepository.findFirstByOrderNoOrderByRequestedAtDesc(orderNo);
+        Optional<Payment> found = paymentRepository.findFirstByOrderNoOrderByIdDesc(orderNo);
         if (found.isEmpty()) {
             return Optional.empty(); // 카드 결제 없음(전액 포인트)
         }
@@ -220,7 +222,7 @@ public class PaymentService {
                 // 그 전에는 아래에서 결과 모름으로 돌려준다(PgPaymentStatus.MISSING).
                 case MISSING -> {
                     if (payment.getRequestedAt() != null
-                            && !Instant.now().isBefore(payment.getRequestedAt().plus(stuckMissingGrace()))) {
+                            && !AppClock.now().isBefore(payment.getRequestedAt().plus(stuckMissingGrace()))) {
                         payment.abortByRecovery("복구: PG 기록 없음이 유예 뒤에도 계속됨");
                         paymentRepository.saveAndFlush(payment);
                     }
@@ -386,13 +388,25 @@ public class PaymentService {
 
     /**
      * 주문의 대표 결제 상태 — 주문 조회 뷰에 함께 싣는다. 재시도로 결제가 여러 건이면 <b>최신 시도</b>
-     * (requestedAt 내림차순)의 상태를 대표로 삼는다. 이래야 UNKNOWN→DONE 확정 진행을 주문 폴링으로도
+     * (id 내림차순)의 상태를 대표로 삼는다. 이래야 UNKNOWN→DONE 확정 진행을 주문 폴링으로도
      * 관찰할 수 있다. 결제 시도가 아예 없으면 empty(주문 뷰에서 null/"NONE").
      */
     @Transactional(readOnly = true)
     public Optional<String> paymentStatusByOrderNo(String orderNo) {
-        return paymentRepository.findFirstByOrderNoOrderByRequestedAtDesc(orderNo)
+        return paymentRepository.findFirstByOrderNoOrderByIdDesc(orderNo)
                 .map(p -> p.getStatus().name());
     }
 
+
+    /**
+     * 이 결제가 주문의 <b>현재</b> 시도인지(#543). 재시도의 Phase 0 가 앞 시도를 PG 조회로 닫고 새 시도를 시작한 뒤에
+     * 앞 시도의 승인 응답이 늦게 도착하면, 그 응답은 이미 지난 시도의 것이다. 그 결과로 주문 · 포인트 · 재고를
+     * 건드리면 진행 중인 새 시도를 망친다(결정적 시뮬레이션 seed 199 에서 이중 결제로 이어짐).
+     */
+    @Transactional(readOnly = true)
+    public boolean isCurrentAttempt(String orderNo, Long paymentId) {
+        return paymentRepository.findFirstByOrderNoOrderByIdDesc(orderNo)
+                .map(p -> p.getId().equals(paymentId))
+                .orElse(false);
+    }
 }

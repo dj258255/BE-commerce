@@ -593,4 +593,39 @@ class ResilientPgClientTest {
         // PG 측에 남은 결제는 여전히 하나뿐이다 — 재전송이 새 승인을 또 만들지 않았다.
         assertThat(fake.query("to-1").status()).isEqualTo(PgPaymentStatus.APPROVED);
     }
+
+    @Test
+    @DisplayName("조회: 복구가 넘긴 PG 힌트를 위임 대상까지 그대로 넘긴다(#543 — 기본 메서드가 provider 를 버리던 문제)")
+    void queryKeepsProviderHint() {
+        List<String> seen = new CopyOnWriteArrayList<>();
+        PgClient routing = new PgClient() {
+            @Override
+            public PgApproveResult approve(PgApproveCommand command) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public PgCancelResult cancel(PgCancelCommand command) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public PgQueryResult query(String paymentKey) {
+                seen.add("no-hint");
+                return new PgQueryResult(PgPaymentStatus.NOT_FOUND, null);
+            }
+
+            @Override
+            public PgQueryResult query(String paymentKey, String provider) {
+                seen.add(String.valueOf(provider));
+                return new PgQueryResult(PgPaymentStatus.APPROVED, "CARD");
+            }
+        };
+        ResilientPgClient client = new ResilientPgClient(routing);
+
+        PgQueryResult result = client.query("pk-1", "secondary-fake");
+
+        assertThat(seen).containsExactly("secondary-fake");
+        assertThat(result.status()).isEqualTo(PgPaymentStatus.APPROVED);
+    }
 }

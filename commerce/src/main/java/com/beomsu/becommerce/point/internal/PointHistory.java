@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.point.internal;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -44,7 +46,7 @@ public class PointHistory {
         this.type = type;
         this.amount = amount;
         this.orderNo = orderNo;
-        this.createdAt = Instant.now();
+        this.createdAt = AppClock.now();
     }
 
     public static PointHistory of(long userId, PointHistoryType type, long amount, String orderNo) {

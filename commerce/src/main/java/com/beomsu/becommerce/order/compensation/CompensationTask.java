@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.compensation;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -72,7 +74,7 @@ public class CompensationTask {
     private Instant updatedAt;
 
     private CompensationTask(String orderNo, CompensationType type, long amount, String reason) {
-        Instant now = Instant.now();
+        Instant now = AppClock.now();
         this.orderNo = orderNo;
         this.type = type;
         this.amount = amount;
@@ -94,8 +96,8 @@ public class CompensationTask {
     public void markDone() {
         this.status = CompensationStatus.DONE;
         this.lastOutcome = CompensationOutcome.SUCCEEDED;
-        this.lastAttemptAt = Instant.now();
-        this.updatedAt = Instant.now();
+        this.lastAttemptAt = AppClock.now();
+        this.updatedAt = AppClock.now();
     }
 
     /**
@@ -106,8 +108,8 @@ public class CompensationTask {
         this.status = CompensationStatus.DONE;
         this.lastError = truncate(reason);
         this.lastOutcome = CompensationOutcome.SUCCEEDED;
-        this.lastAttemptAt = Instant.now();
-        this.updatedAt = Instant.now();
+        this.lastAttemptAt = AppClock.now();
+        this.updatedAt = AppClock.now();
     }
 
     /**
@@ -120,8 +122,8 @@ public class CompensationTask {
         this.nextAttemptAt = nextAttempt;
         this.lastError = truncate(reason);
         this.lastOutcome = CompensationOutcome.SKIPPED_UNRESOLVED;
-        this.lastAttemptAt = Instant.now();
-        this.updatedAt = Instant.now();
+        this.lastAttemptAt = AppClock.now();
+        this.updatedAt = AppClock.now();
     }
 
     /**
@@ -144,8 +146,8 @@ public class CompensationTask {
         this.retryCount++;
         this.lastError = truncate(error);
         this.lastOutcome = outcome;
-        this.lastAttemptAt = Instant.now();
-        this.updatedAt = Instant.now();
+        this.lastAttemptAt = AppClock.now();
+        this.updatedAt = AppClock.now();
         if (this.retryCount >= this.maxRetries) {
             this.status = CompensationStatus.FAILED;
         } else {
@@ -166,7 +168,7 @@ public class CompensationTask {
             recordFailure(error, nextAttempt, outcome);
             return;
         }
-        Instant now = Instant.now();
+        Instant now = AppClock.now();
         this.retryCount++;
         this.lastError = truncate(error);
         this.lastOutcome = outcome;
@@ -190,8 +192,8 @@ public class CompensationTask {
         this.lastError = error;
         this.status = CompensationStatus.FAILED;
         this.lastOutcome = CompensationOutcome.FAILED_DEFINITE;
-        this.lastAttemptAt = Instant.now();
-        this.updatedAt = Instant.now();
+        this.lastAttemptAt = AppClock.now();
+        this.updatedAt = AppClock.now();
     }
 
     public boolean isExhausted() {
@@ -204,7 +206,7 @@ public class CompensationTask {
      * nextAttemptAt을 now로 당긴다. lastError는 진단 근거로 남긴다.
      */
     public void reopen() {
-        Instant now = Instant.now();
+        Instant now = AppClock.now();
         this.status = CompensationStatus.PENDING;
         this.retryCount = 0;
         this.nextAttemptAt = now;

@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.internal;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.internal.Payment;
 import com.beomsu.becommerce.shared.Money;
 import com.beomsu.becommerce.shared.Ulid;
@@ -106,7 +108,7 @@ public class Order {
     private final List<OrderItem> items = new ArrayList<>();
 
     private Order(long userId) {
-        Instant now = Instant.now();
+        Instant now = AppClock.now();
         this.orderNo = Ulid.generate();
         this.userId = userId;
         this.status = OrderStatus.PENDING_PAYMENT;
@@ -237,7 +239,7 @@ public class Order {
             throw OrderException.invalidTransition(status, target);
         }
         this.status = target;
-        this.updatedAt = Instant.now();
+        this.updatedAt = AppClock.now();
     }
 
     /**
@@ -250,7 +252,7 @@ public class Order {
      * (다시 임계 시간을 채워야 한다), 정렬에서 뒤로 밀려 다른 건에 차례가 간다.
      */
     public void markRecoveryAttempted() {
-        this.updatedAt = Instant.now();
+        this.updatedAt = AppClock.now();
     }
 
     /**
@@ -263,7 +265,7 @@ public class Order {
      * 롤백된다 — 전액취소가 상태 전이 저장으로 이미 받는 것과 같은 직렬화다.
      */
     public void markCancelAttempted() {
-        this.updatedAt = Instant.now();
+        this.updatedAt = AppClock.now();
     }
 
     public boolean hasCoupon() {
@@ -333,14 +335,14 @@ public class Order {
         if (item.isCanceled()) {
             throw new OrderException("LINE_ALREADY_CANCELED", "이미 취소된 줄입니다.");
         }
-        item.markCanceled(Instant.now());
+        item.markCanceled(AppClock.now());
         if (outcome.voidsCoupon()) {
             this.couponVoided = true;
         }
         if (hasCoupon()) {
             this.couponSeq += 1;
         }
-        this.updatedAt = Instant.now();
+        this.updatedAt = AppClock.now();
         return item;
     }
 

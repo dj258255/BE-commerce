@@ -11,6 +11,7 @@ import com.beomsu.becommerce.point.PointService;
 import com.beomsu.becommerce.shared.Money;
 import com.beomsu.becommerce.wallet.WalletService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ import java.util.List;
  * <p>별도 빈으로 둔 이유: {@code CheckoutService.confirm}(오케스트레이터, 비트랜잭션)이 이 메서드들을
  * 프록시로 호출해야 각 단계의 {@code @Transactional}이 실제 트랜잭션 경계가 된다(자기호출이면 우회됨).
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 // 하위 패키지가 같은 모듈 안에서 참조하므로 public 이다. 모듈 밖 접근은 package-private 이 아니라
@@ -145,6 +147,19 @@ public class CheckoutTx {
                                  long pointAmount, long walletAmount, ApprovalOutcome outcome) {
         Order order = orderRepository.findByOrderNo(orderNo)
                 .orElseThrow(() -> OrderException.orderNotFound(orderNo));
+
+        // 늦게 도착한 앞 시도의 결과(#543). 재시도가 앞 시도를 PG 조회로 닫고 새 시도를 이미 시작했으면, 이 결과로
+        // 주문 · 포인트 · 재고를 건드리지 않는다. 거절 분기가 주문을 PENDING 으로 되돌리면 진행 중인 새 시도의 승인이
+        // 주문에 반영되지 못하고, 고객이 다시 결제해 승인이 두 건이 된다(seed 199). 결제 행 자기 상태만 정리한다.
+        if (paymentId != null && !paymentService.isCurrentAttempt(orderNo, paymentId)) {
+            ConfirmResult stale = paymentService.applyResult(paymentId, outcome);
+            if (stale.isApproved()) {
+                // 지난 시도가 실제로 승인됐다. 주문에는 새 시도가 있으니 이 승인은 대사(EXTERNAL_ONLY · 이중 승인)로 잡는다
+                log.warn("지난 결제 시도의 승인이 늦게 도착 — 주문에 반영하지 않음 orderNo={} paymentId={}", orderNo, paymentId);
+            }
+            return new CheckoutResult(orderNo, order.getStatus(), stale.status(),
+                    "이 주문은 새 결제 시도가 진행 중이라 이 시도의 결과는 주문에 반영하지 않았습니다.");
+        }
 
         ConfirmResult result;
         boolean cardApproved;

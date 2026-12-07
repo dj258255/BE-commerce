@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.web;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.web.PgSelectionController;
 import com.beomsu.becommerce.order.internal.CheckoutResult;
 import com.beomsu.becommerce.order.internal.CheckoutService;
@@ -52,7 +54,7 @@ public class CheckoutController {
         // 인증된 사용자 ID — 주문 소유권 검증에 쓴다(남의 주문 결제/포인트 소진 방지).
         long userId = Long.parseLong(principal.getName());
         // 남은 시간을 받은 순간의 서버 시계로 마감 시각으로 바꾼다. 멱등 처리보다 앞에서 계산해 대기 시간도 셈에 넣는다.
-        Long deadlineMs = serverDeadlineMs(requestTimeoutMs, System.currentTimeMillis());
+        Long deadlineMs = serverDeadlineMs(requestTimeoutMs, AppClock.clock().millis());
         CheckoutResult result = idempotencyService.execute(
                 idempotencyKey, PATH, "POST", request, CheckoutResult.class,
                 () -> checkoutService.confirm(

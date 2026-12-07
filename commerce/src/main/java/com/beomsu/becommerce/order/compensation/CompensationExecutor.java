@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.compensation;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.PaymentException;
 import com.beomsu.becommerce.payment.PaymentService;
 import com.beomsu.becommerce.shared.Money;
@@ -127,7 +129,7 @@ public class CompensationExecutor {
     /** 시도 횟수에 따른 다음 시도 시각 — 지수 백오프, 상한 {@link #MAX_BACKOFF_SECONDS}초. */
     private static Instant backoffInstant(int retryCount) {
         long backoff = Math.min(MAX_BACKOFF_SECONDS, (long) Math.pow(2, retryCount + 1));
-        return Instant.now().plusSeconds(backoff);
+        return AppClock.now().plusSeconds(backoff);
     }
 
     /**

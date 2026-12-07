@@ -32,7 +32,7 @@ public class PaymentTimelineFacts {
      */
     @Transactional(readOnly = true)
     public List<PaymentFact> findByOrderNo(String orderNo) {
-        return paymentRepository.findFirstByOrderNoOrderByRequestedAtDesc(orderNo)
+        return paymentRepository.findFirstByOrderNoOrderByIdDesc(orderNo)
                 // 이력은 별도 저장소가 아니라 Payment 애그리거트가 들고 있다. 애그리거트 밖에서
                 // 이력만 따로 읽을 수 없게 한 설계이므로, 여기서도 결제를 통해 접근한다.
                 .map(payment -> payment.getHistories().stream()
@@ -52,7 +52,7 @@ public class PaymentTimelineFacts {
     /** 원장·결제이력이 쓰는 키를 해석한다. 없으면 empty(트레이드오프 5). */
     @Transactional(readOnly = true)
     public java.util.Optional<Long> resolvePaymentId(String orderNo) {
-        return paymentRepository.findFirstByOrderNoOrderByRequestedAtDesc(orderNo).map(Payment::getId);
+        return paymentRepository.findFirstByOrderNoOrderByIdDesc(orderNo).map(Payment::getId);
     }
 
 
@@ -65,7 +65,7 @@ public class PaymentTimelineFacts {
      */
     @Transactional(readOnly = true)
     public java.util.Optional<PaymentState> findState(String orderNo) {
-        return paymentRepository.findFirstByOrderNoOrderByRequestedAtDesc(orderNo)
+        return paymentRepository.findFirstByOrderNoOrderByIdDesc(orderNo)
                 .map(p -> new PaymentState(p.getAmount(), p.getBalanceAmount(),
                         p.getCancelCount(), p.getStatus().name(), p.getRequestedAt()));
     }

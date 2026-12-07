@@ -64,14 +64,21 @@ public class WalletService {
     }
 
     /**
-     * 예약 해제(사가 보상) — 승인 실패·재고 부족 시 USE로 잡은 예약을 되돌린다. <b>주문 단위 멱등</b>:
-     * 같은 주문의 RESTORE가 이미 있으면 skip(복구가 settle을 재실행해도 1회만). point.restore와 동일 계약.
+     * 예약 해제(사가 보상) — 승인 실패·재고 부족 시 USE로 잡은 예약을 되돌린다. <b>활성 예약 기준 멱등</b>:
+     * use 와 같은 활성 예약(USE − RESTORE − REFUND)만큼만 푼다. 두 번째 호출은 0이라 skip(복구가 settle을 재실행해도
+     * 1회만). "RESTORE 이력이 있으면 skip"이던 예전 계약은 거절 → 재시도 → 거절에서 두 번째 예약을 풀지 못했다(#543).
+     * point.restore와 동일 계약.
      */
     public long restore(long userId, long amount, String orderNo) {
-        if (orderNo != null && transactionRepository.existsByOrderNoAndType(orderNo, WalletTransactionType.RESTORE)) {
-            return balance(userId); // 이미 해제됨 — 멱등 skip
+        long release = amount;
+        if (orderNo != null) {
+            long active = refundableAmount(orderNo);
+            if (active <= 0) {
+                return balance(userId); // 풀 예약 없음 — 멱등 skip
+            }
+            release = Math.min(amount, active);
         }
-        return mutateWithRetry(userId, WalletTransactionType.RESTORE, amount, orderNo, WalletAccount::refund);
+        return mutateWithRetry(userId, WalletTransactionType.RESTORE, release, orderNo, WalletAccount::refund);
     }
 
     /**

@@ -128,7 +128,7 @@ tasks.named('test') {
     // (@Tag("integration")) 테스트는 제외. 순수 단위 테스트(서킷브레이커 포함) + 경량 슬라이스만 돌아
     // CI가 빠르고 재현 가능하다.
     useJUnitPlatform {
-        excludeTags 'chaos', 'integration', 'eval', 'capture', 'experiment', 'measurement'
+        excludeTags 'chaos', 'integration', 'eval', 'capture', 'experiment', 'measurement', 'dst'
     }
 
 
@@ -185,6 +185,26 @@ tasks.register('captureTest', Test) {
         includeTags 'capture'
     }
     testLogging { showStandardStreams = true }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    shouldRunAfter('test')
+}
+
+tasks.register('dstTest', Test) {
+    description = '결제 사가 결정적 시뮬레이션(#543) — 시드마다 사건 순서를 섞고 정지 상태 불변식을 본다. Docker 필요'
+    group = 'verification'
+    useJUnitPlatform {
+        includeTags 'dst'
+    }
+    testLogging { showStandardStreams = true }
+    // Gradle 은 명령행 -D 를 테스트 JVM 에 넘기지 않는다. 시드 범위와 다시 볼 시드를 넘긴다
+    ['dst.seeds', 'dst.from', 'dst.seed', 'dst.determinism-seed', 'dst.fault', 'dst.print'].each { key ->
+        def value = System.getProperty(key)
+        if (value != null) {
+            systemProperty key, value
+        }
+    }
+    maxHeapSize = '1g'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     shouldRunAfter('test')

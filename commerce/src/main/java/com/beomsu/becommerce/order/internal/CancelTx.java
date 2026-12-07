@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.internal;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.order.OrderCouponSubsidyChangedEvent;
 import com.beomsu.becommerce.order.catalog.StockDeductionService;
 import com.beomsu.becommerce.order.internal.RefundAllocator.RefundAllocation;
@@ -128,7 +130,7 @@ class CancelTx {
         RefundAllocation alloc = RefundAllocator.allocate(outcome.refund(), paidByPoint, paidByWallet, paidByCard);
         // 카드 취소(Phase 2) 전에 주문 단위로 줄 취소를 하나로 줄 세운다. 표식을 세운 쪽만 카드 취소로 간다.
         // 임대가 지나 넘겨받은 경우 앞 요청의 카드 취소가 이미 나갔다면 위 잔액 대조가 먼저 멈춘다.
-        order.claimLineCancel(java.time.Instant.now(), LINE_CANCEL_LEASE);
+        order.claimLineCancel(AppClock.now(), LINE_CANCEL_LEASE);
         orderRepository.saveAndFlush(order);
         return new Plan(order.getUserId(), alloc, outcome.lastLine(), orderItemId, outcome, policy);
     }

@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.payment.webhook;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.PaymentException;
 import com.beomsu.becommerce.payment.recovery.PaymentRecoveryService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -157,7 +159,7 @@ public class WebhookService {
         // <b>먼저 물어보고 넘어간다.</b> 예외를 받아 처리하면 그 예외가 이 트랜잭션을 rollback-only 로
         // 오염시켜, 뒤이어 쓰는 PENDING_PAYMENT 조차 커밋되지 않는다(실 MySQL 통합 테스트로 확인).
         if (!paymentRecoveryService.exists(paymentKey)) {
-            event.markPendingPayment(Instant.now().plus(PENDING_BACKOFF));
+            event.markPendingPayment(AppClock.now().plus(PENDING_BACKOFF));
             // saveAndFlush — 이 상태가 DB에 확정되지 않으면 웹훅이 통째로 유실된다.
             repository.saveAndFlush(event);
             log.info("웹훅이 결제보다 먼저 도착 — 보류 paymentKey={} retry={}", paymentKey, event.getRetryCount());

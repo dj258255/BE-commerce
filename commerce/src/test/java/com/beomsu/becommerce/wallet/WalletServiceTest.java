@@ -136,12 +136,12 @@ class WalletServiceTest {
     }
 
     @Test
-    @DisplayName("restore: 같은 주문의 RESTORE 이력이 이미 있으면 이중해제하지 않는다(멱등 — 복구 재실행 안전)")
+    @DisplayName("restore: 활성 예약이 이미 풀렸으면 이중해제하지 않는다(멱등 — 복구 재실행 안전)")
     void restoreIsIdempotentPerOrder() {
         WalletAccount account = WalletAccount.of(1L);
         account.charge(6_000);
-        when(transactionRepository.existsByOrderNoAndType("ord-1", WalletTransactionType.RESTORE))
-                .thenReturn(true); // 이미 해제됨
+        when(transactionRepository.sumAmountByOrderNoAndType("ord-1", WalletTransactionType.USE)).thenReturn(4_000L);
+        when(transactionRepository.sumAmountByOrderNoAndType("ord-1", WalletTransactionType.RESTORE)).thenReturn(4_000L);
         when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
 
         long balance = service.restore(1L, 4_000, "ord-1");
@@ -149,6 +149,21 @@ class WalletServiceTest {
         assertThat(balance).isEqualTo(6_000); // 이중해제 없음
         verify(accountRepository, never()).saveAndFlush(any());
         verify(transactionRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("restore: 거절 → 재시도로 다시 잡은 예약도 푼다(RESTORE 이력이 있어도 활성 예약이 남았으면, #543)")
+    void restoreReleasesSecondReservation() {
+        WalletAccount account = WalletAccount.of(1L);
+        account.charge(6_000);
+        when(transactionRepository.sumAmountByOrderNoAndType("ord-1", WalletTransactionType.USE)).thenReturn(8_000L);
+        when(transactionRepository.sumAmountByOrderNoAndType("ord-1", WalletTransactionType.RESTORE)).thenReturn(4_000L);
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
+
+        long balance = service.restore(1L, 4_000, "ord-1");
+
+        assertThat(balance).isEqualTo(10_000);
+        verify(transactionRepository).save(any());
     }
 
     @Test
