@@ -59,6 +59,7 @@ PG 장애 격리, 결과 모르는 결제의 확정, 결제 정합성
 | [088](ADR-088-hot-account-buffered-posting-over-split.md) | 핫 계정이 생기면 잔액 행을 분개마다 갱신하지 않고 한 집계기가 모아 반영한다. 하위 계정 분할은 만들지 않는다 | 채택 |
 | [089](ADR-089-coupon-funding-snapshot-and-line-cancel.md) | 쿠폰 할인은 줄마다 부담 주체를 나눠 주문 시점에 고정하고, 쿠폰 주문의 부분 취소는 줄 단위로만 받는다 | 채택 |
 | [091](ADR-091-settlement-kafka-hold-in-park-table.md) | 정산을 Kafka로 소비하면 미도착 보류는 파티션이 아니라 보류 표에 두고, 넣은 뒤 다시 본다 | 채택 |
+| [092](ADR-092-payout-consumer-fencing-and-lookup.md) | 정산 지급 소비자는 세대 번호를 펜싱 토큰으로 지급 API에 넘기고, 남의 선점을 넘겨받을 때는 먼저 조회한다 | 채택 |
 | [027](ADR-027-settlement-fairness-policy.md) | 큰 가맹점 하나가 전체를 늦출 때 (정산 공정성 정책) | 채택 안 함 |
 | [029](ADR-029-deployment-unit-vs-service-boundary.md) | 실행 단위만 분리하는 것과 저장소까지 분리하는 것 | 채택 |
 | [073](ADR-073-settlement-batch-partition-strategy.md) | 정산 배치 병렬화: 나누는 키(모듈러 대 항목 id 범위 대 판매자 크기 묶음) | 비교 실험 |
