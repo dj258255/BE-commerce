@@ -1,0 +1,4 @@
+# 소비자 로그 증거(36개 파일, 18칸 × 소비자 2)
+consumer poll timeout has expired: 0줄
+UNKNOWN_MEMBER_ID 가 있는 칸: 15칸(세션보다 길게 멈춘 칸 15개)
+정적 · 세션 30초 · 8초 멈춤 칸의 UNKNOWN_MEMBER_ID · 회수 · 상실 줄: 0

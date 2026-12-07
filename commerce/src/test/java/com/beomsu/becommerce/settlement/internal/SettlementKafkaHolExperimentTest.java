@@ -70,6 +70,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  *   <li>RETRY_TOPIC: 재시도 토픽 1s → 5s → 30s 뒤 DLT. 원 파티션은 막지 않는다
  *   <li>PARK_NAIVE: 항목이 없으면 보류 표에 넣고 커밋, 승인 등록 때 그 결제의 보류분을 적용
  *   <li>PARK: 위와 같고, 보류 표에 넣은 뒤 항목을 다시 본다(넣는 사이 승인이 등록됐으면 직접 비움)
+ *   <li>OUT_OF_ORDER: 순서 밖 커밋(Uber uForwarder 방식, #551). 항목이 없으면 메모리에서 500ms 마다 다시 하고 뒤 레코드는
+ *       계속 처리한다. 커밋은 끝나지 않은 가장 작은 오프셋 앞까지만 한다. 스프링 컨테이너의 asyncAcks 는 앞 배치의
+ *       확인이 다 올 때까지 소비를 멈춰 이 방식이 되지 않아 원시 KafkaConsumer 로 짠다
  * </ul>
  *
  * <p>부하: 주문 N 건을 초당 R 건 승인, 그중 절반가량에 부분 · 전액 취소. 주문 일부의 승인 이벤트를 D 초 늦게
@@ -90,11 +93,13 @@ class SettlementKafkaHolExperimentTest {
     static final double DELAYED_PCT = Double.parseDouble(System.getProperty("hol.delayed-pct", "2"));
     static final int RACE_ORDERS = Integer.getInteger("hol.race-orders", 20);
     static final String DELAYS = System.getProperty("hol.delays", "5,60");
-    static final String POLICIES = System.getProperty("hol.policies", "BLOCK,RETRY_DLT,RETRY_TOPIC,PARK_NAIVE,PARK");
+    static final String POLICIES = System.getProperty("hol.policies", "BLOCK,RETRY_DLT,RETRY_TOPIC,PARK_NAIVE,PARK,OUT_OF_ORDER");
     static final long[] RETRY_STAGES_MS = {1_000, 5_000, 30_000};
     static final String NOT_READY = "SETTLEMENT_ITEM_NOT_READY";
 
-    enum Policy { BLOCK, RETRY_DLT, RETRY_TOPIC, PARK_NAIVE, PARK }
+    enum Policy { BLOCK, RETRY_DLT, RETRY_TOPIC, PARK_NAIVE, PARK, OUT_OF_ORDER }
+
+    static final long OOO_RETRY_MS = 500;
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry registry) {
@@ -212,6 +217,13 @@ class SettlementKafkaHolExperimentTest {
         final ConcurrentLinkedQueue<String> errors = new ConcurrentLinkedQueue<>();
         final Map<Long, CountDownLatch> drained = new ConcurrentHashMap<>();
         volatile long lastProgress = System.currentTimeMillis();
+        volatile boolean oooStop;
+        final java.util.concurrent.atomic.AtomicInteger oooAssigned = new java.util.concurrent.atomic.AtomicInteger();
+        final AtomicLong maxCommitLag = new AtomicLong(-1); // 이 순간 죽으면 다시 배달될 레코드 수(전 파티션 합)
+        final AtomicLong maxPending = new AtomicLong(-1);
+        final Map<Integer, Long> oooLag = new ConcurrentHashMap<>();
+        final Map<Integer, Integer> oooPending = new ConcurrentHashMap<>();
+        final List<Thread> oooThreads = new ArrayList<>();
 
         Run(Policy policy, long delayMs, int runNo) {
             this.policy = policy;
@@ -416,6 +428,101 @@ class SettlementKafkaHolExperimentTest {
             lastProgress = System.currentTimeMillis();
         }
 
+        // ---- 순서 밖 커밋 ----
+
+        record Pending(ConsumerRecord<String, String> rec, long nextAt) {
+        }
+
+        /** 한 스레드가 KafkaConsumer 하나를 돌린다. 끝난 오프셋을 파티션마다 모아 연속한 앞부분까지만 커밋한다. */
+        void oooConsume(int worker) {
+            var props = new HashMap<String, Object>(Map.of(
+                    ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers(),
+                    ConsumerConfig.GROUP_ID_CONFIG, "hol-" + tag + "-canceled",
+                    ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest",
+                    ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false,
+                    ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 50,
+                    ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
+                    ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class));
+            Map<org.apache.kafka.common.TopicPartition, java.util.TreeSet<Long>> outstanding = new HashMap<>();
+            Map<org.apache.kafka.common.TopicPartition, Long> next = new HashMap<>();
+            List<Pending> pending = new ArrayList<>();
+            try (var consumer = new org.apache.kafka.clients.consumer.KafkaConsumer<String, String>(props)) {
+                consumer.subscribe(List.of(topic("canceled")), new org.apache.kafka.clients.consumer.ConsumerRebalanceListener() {
+                    @Override
+                    public void onPartitionsRevoked(java.util.Collection<org.apache.kafka.common.TopicPartition> p) {
+                    }
+
+                    @Override
+                    public void onPartitionsAssigned(java.util.Collection<org.apache.kafka.common.TopicPartition> p) {
+                        oooAssigned.addAndGet(p.size());
+                    }
+                });
+                while (!oooStop) {
+                    for (ConsumerRecord<String, String> rec : consumer.poll(java.time.Duration.ofMillis(100))) {
+                        var tp = new org.apache.kafka.common.TopicPartition(rec.topic(), rec.partition());
+                        next.merge(tp, rec.offset() + 1, Math::max);
+                        PaymentCanceledEvent e = cancelEvent(rec.value());
+                        if (byPayment.get(e.paymentId()).normal()) {
+                            maxNormalConsumeDelay.accumulateAndGet(System.currentTimeMillis() - rec.timestamp(), Math::max);
+                        }
+                        if (!tryApply(rec)) {
+                            outstanding.computeIfAbsent(tp, k -> new java.util.TreeSet<>()).add(rec.offset());
+                            pending.add(new Pending(rec, System.currentTimeMillis() + OOO_RETRY_MS));
+                        }
+                    }
+                    long now = System.currentTimeMillis();
+                    for (var it = pending.listIterator(); it.hasNext(); ) {
+                        Pending pd = it.next();
+                        if (pd.nextAt() > now) {
+                            continue;
+                        }
+                        if (tryApply(pd.rec())) {
+                            it.remove();
+                            outstanding.get(new org.apache.kafka.common.TopicPartition(pd.rec().topic(), pd.rec().partition()))
+                                    .remove(pd.rec().offset());
+                        } else {
+                            it.set(new Pending(pd.rec(), now + OOO_RETRY_MS));
+                        }
+                    }
+                    Map<org.apache.kafka.common.TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata> commit = new HashMap<>();
+                    long lag = 0;
+                    for (var en : next.entrySet()) {
+                        var out = outstanding.get(en.getKey());
+                        long upTo = out == null || out.isEmpty() ? en.getValue() : out.first();
+                        lag += en.getValue() - upTo;
+                        commit.put(en.getKey(), new org.apache.kafka.clients.consumer.OffsetAndMetadata(upTo));
+                    }
+                    if (!commit.isEmpty()) {
+                        consumer.commitSync(commit);
+                    }
+                    oooLag.put(worker, lag);
+                    oooPending.put(worker, pending.size());
+                    maxCommitLag.accumulateAndGet(oooLag.values().stream().mapToLong(Long::longValue).sum(), Math::max);
+                    maxPending.accumulateAndGet(oooPending.values().stream().mapToLong(Integer::longValue).sum(), Math::max);
+                }
+            } catch (Exception ex) {
+                unexpected.incrementAndGet();
+                errors.add("ooo-" + worker + " " + rootMessage(ex));
+            }
+        }
+
+        /** 반영되면 true, 항목이 아직 없으면 false. 그 밖의 실패는 세고 끝난 것으로 둔다(조용히 막히지 않게). */
+        boolean tryApply(ConsumerRecord<String, String> rec) {
+            PaymentCanceledEvent e = cancelEvent(rec.value());
+            try {
+                applyCancel(e);
+                return true;
+            } catch (RuntimeException ex) {
+                if (notReady(ex)) {
+                    holds.add(key(e.paymentId(), e.cancelSeq()));
+                    return false;
+                }
+                unexpected.incrementAndGet();
+                errors.add(rootMessage(ex));
+                return true;
+            }
+        }
+
         // ---- 보류 표 ----
 
         boolean settlementItemExists(long paymentId) {
@@ -465,7 +572,16 @@ class SettlementKafkaHolExperimentTest {
                 default -> countingHandler();
             };
             container("confirmed", this::onConfirmed, countingHandler()).start();
-            container("canceled", this::onCanceled, cancelHandler).start();
+            if (policy == Policy.OUT_OF_ORDER) {
+                for (int w = 0; w < PARTITIONS; w++) {
+                    final int worker = w;
+                    Thread t = new Thread(() -> oooConsume(worker), "hol-ooo-" + w);
+                    oooThreads.add(t);
+                    t.start();
+                }
+            } else {
+                container("canceled", this::onCanceled, cancelHandler).start();
+            }
             if (policy == Policy.RETRY_TOPIC) {
                 for (int s = 0; s < RETRY_STAGES_MS.length; s++) {
                     final int stage = s;
@@ -515,6 +631,10 @@ class SettlementKafkaHolExperimentTest {
                 Thread.sleep(200);
             }
             containers.forEach(c -> c.stop());
+            oooStop = true;
+            for (Thread t : oooThreads) {
+                t.join(10_000);
+            }
             template.destroy();
             return result(totalCancels, lastSend, quiet, stalled);
         }
@@ -527,6 +647,12 @@ class SettlementKafkaHolExperimentTest {
 
         void awaitAssignment() throws InterruptedException {
             long deadline = System.currentTimeMillis() + 60_000;
+            while (policy == Policy.OUT_OF_ORDER && oooAssigned.get() < PARTITIONS) {
+                if (System.currentTimeMillis() > deadline) {
+                    throw new IllegalStateException("순서 밖 소비자 배정이 60초 안에 끝나지 않음");
+                }
+                Thread.sleep(100);
+            }
             for (var c : containers) {
                 while (c.getAssignedPartitions() == null || c.getAssignedPartitions().size() < PARTITIONS) {
                     if (System.currentTimeMillis() > deadline) {
@@ -586,18 +712,19 @@ class SettlementKafkaHolExperimentTest {
                     normalLatency.isEmpty() ? -1 : normalLatency.get(normalLatency.size() - 1),
                     maxNormalConsumeDelay.get(), dlt.size(), parkedLeft == null ? 0 : parkedLeft,
                     mismatch, mismatchNormal, quiet - lastSend, stalled, unexpected.get(),
-                    errors.stream().limit(3).toList());
+                    errors.stream().limit(3).toList(), maxCommitLag.get(), maxPending.get());
         }
     }
 
     record Result(Policy policy, long delayS, int orders, int cancels, int delayedOrders, long holds,
                   long p50, long p99, long max, long maxConsumeDelay, int dlt, int parkedLeft,
                   int mismatch, int mismatchNormal, long convergeMs, boolean stalled, long unexpected,
-                  List<String> errors) {
+                  List<String> errors, long maxCommitLag, long maxPending) {
         String row() {
-            return String.format("| %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %s%s |",
+            return String.format("| %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %s | %s | %s%s |",
                     policy, delayS, holds, p50, p99, max, maxConsumeDelay, dlt, parkedLeft, mismatch,
-                    mismatchNormal, convergeMs, unexpected, stalled ? "정지" : "수렴",
+                    mismatchNormal, convergeMs, unexpected, maxCommitLag < 0 ? "-" : Long.toString(maxCommitLag),
+                    maxPending < 0 ? "-" : Long.toString(maxPending), stalled ? "정지" : "수렴",
                     errors.isEmpty() ? "" : " " + errors);
         }
     }
@@ -620,8 +747,8 @@ class SettlementKafkaHolExperimentTest {
         }
         System.out.printf("HOL 조건: 주문 %d, 초당 %d, 파티션 %d, 늦은 승인 %.1f%%, 경합 주문 %d, 재시도 토픽 %s ms%n",
                 ORDERS, RATE, PARTITIONS, DELAYED_PCT, RACE_ORDERS, java.util.Arrays.toString(RETRY_STAGES_MS));
-        System.out.println("| 정책 | 승인 지연(초) | 보류 발생 | 정상 주문 반영 p50(ms) | p99 | 최대 | 정상 주문 소비 대기 최대 | DLT | 보류 표 잔류 | 불일치 | 그중 정상 주문 | 수렴(ms) | 예상 밖 실패 | 끝 |");
-        System.out.println("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|");
+        System.out.println("| 정책 | 승인 지연(초) | 보류 발생 | 정상 주문 반영 p50(ms) | p99 | 최대 | 정상 주문 소비 대기 최대 | DLT | 보류 표 잔류 | 불일치 | 그중 정상 주문 | 수렴(ms) | 예상 밖 실패 | 커밋 뒤처짐 최대(레코드) | 메모리 대기 최대 | 끝 |");
+        System.out.println("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|");
         results.forEach(r -> System.out.println(r.row()));
         // 조건이 섰다는 증거: 늦은 승인이 실제로 보류를 만들었어야 한다
         assertThat(results).allSatisfy(r -> assertThat(r.holds()).as(r.policy() + " 보류 발생").isPositive());
