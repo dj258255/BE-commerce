@@ -39,8 +39,12 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     /** 취소용: 주문의 성공한(취소 가능한) 결제 1건. 재시도로 ABORTED 등이 섞여 있어도 성공 건만 고른다. */
     Optional<Payment> findFirstByOrderNoAndStatusIn(String orderNo, List<PaymentStatus> statuses);
 
-    /** 조회용: 주문의 최신 결제 시도 1건. 재시도로 여러 건이 있어도 현재 상태를 대표한다. */
-    Optional<Payment> findFirstByOrderNoOrderByRequestedAtDesc(String orderNo);
+    /**
+     * 주문의 현재 결제 시도 1건(가장 나중에 만든 행). 조회 · 복구 · settle 의 "현재 시도"는 모두 이것 하나로 정한다.
+     * 예전에는 요청 시각 내림차순이었는데, 같은 시각이면 순서가 정해지지 않고(복구가 닫힌 앞 시도를 집어 주문이
+     * 멈춤, #543 seed 1340) 서버가 여러 대면 서버마다 시계가 달라 순서가 뒤집힐 수 있다.
+     */
+    Optional<Payment> findFirstByOrderNoOrderByIdDesc(String orderNo);
 
     /** 그 주문에 결제가 <아예> 있었는지. "이미 취소됨"과 "없음"을 가르는 데 쓴다. */
     boolean existsByOrderNo(String orderNo);

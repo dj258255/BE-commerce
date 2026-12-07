@@ -67,6 +67,8 @@ class CheckoutServiceTest {
         compensationService = mock(CompensationService.class);
         queueService = mock(QueueService.class);
         when(stockDeductionService.tryDeduct(anyLong(), anyInt())).thenReturn(true);
+        // 기본은 "이 결제가 주문의 현재 시도"다. 지난 시도의 늦은 결과(#543)는 따로 시험한다
+        when(paymentService.isCurrentAttempt(anyString(), any())).thenReturn(true);
         service = serviceWithGate(List.of());
     }
 
@@ -234,6 +236,21 @@ class CheckoutServiceTest {
         assertThat(order.getStatus()).isEqualTo(OrderStatus.PENDING_PAYMENT);
         assertThat(result.paymentStatus()).isEqualTo(PaymentStatus.ABORTED);
         verify(stockDeductionService, never()).tryDeduct(anyLong(), anyInt());
+    }
+
+    @Test
+    @DisplayName("지난 시도의 늦은 거절은 주문 · 포인트를 건드리지 않는다(새 시도가 진행 중, #543 seed 199)")
+    void staleAttemptDoesNotTouchOrder() {
+        Order order = orderOf(100L, 2);
+        cardResolvesTo(PaymentStatus.ABORTED, "잔액부족");
+        when(paymentService.isCurrentAttempt(eq(order.getOrderNo()), any())).thenReturn(false);
+
+        CheckoutResult result = service.confirm(order.getOrderNo(), "pk-old", Money.krw(14_000), 6_000, 0, 1L);
+
+        // 예약 단계에서 주문은 결제 중이 됐다. 늦게 온 앞 시도의 거절이 이것을 PENDING 으로 되돌리지 않는다
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PAYMENT_IN_PROGRESS);
+        assertThat(result.paymentStatus()).isEqualTo(PaymentStatus.ABORTED);
+        verify(pointService, never()).restore(anyLong(), anyLong(), anyString());
     }
 
     @Test

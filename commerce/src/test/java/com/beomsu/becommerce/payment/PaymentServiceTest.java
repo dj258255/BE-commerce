@@ -242,7 +242,7 @@ class PaymentServiceTest {
         PaymentService svc = new PaymentService(repository, mockPg, new PaymentCancelTx(repository, events), events, meterRegistry);
         Payment stuck = inProgress("order-r", "pk-r", 8_000, 5L);
         stuck.markUnknown("타임아웃"); // IN_PROGRESS → UNKNOWN
-        when(repository.findFirstByOrderNoOrderByRequestedAtDesc("order-r")).thenReturn(Optional.of(stuck));
+        when(repository.findFirstByOrderNoOrderByIdDesc("order-r")).thenReturn(Optional.of(stuck));
         when(mockPg.query("pk-r", "TOSS_PAYMENTS")).thenReturn(new PgQueryResult(PgPaymentStatus.APPROVED, "CARD"));
 
         Optional<StuckPaymentInfo> info = svc.resolveStuckPayment("order-r");
@@ -260,7 +260,7 @@ class PaymentServiceTest {
         PgClient mockPg = mock(PgClient.class);
         PaymentService svc = new PaymentService(repository, mockPg, new PaymentCancelTx(repository, events), events, meterRegistry);
         Payment stuck = inProgress("order-c", "pk-c", 8_000, 6L); // IN_PROGRESS
-        when(repository.findFirstByOrderNoOrderByRequestedAtDesc("order-c")).thenReturn(Optional.of(stuck));
+        when(repository.findFirstByOrderNoOrderByIdDesc("order-c")).thenReturn(Optional.of(stuck));
         when(mockPg.query("pk-c", "TOSS_PAYMENTS")).thenReturn(new PgQueryResult(PgPaymentStatus.CANCELED, null));
 
         Optional<StuckPaymentInfo> info = svc.resolveStuckPayment("order-c");
@@ -277,7 +277,7 @@ class PaymentServiceTest {
         PgClient mockPg = mock(PgClient.class);
         PaymentService svc = new PaymentService(repository, mockPg, new PaymentCancelTx(repository, events), events, meterRegistry);
         Payment stuck = inProgress("order-i", "pk-i", 8_000, 7L); // 승인 호출 도중 앱이 죽어 IN_PROGRESS 로 남음
-        when(repository.findFirstByOrderNoOrderByRequestedAtDesc("order-i")).thenReturn(Optional.of(stuck));
+        when(repository.findFirstByOrderNoOrderByIdDesc("order-i")).thenReturn(Optional.of(stuck));
         when(mockPg.query("pk-i", "TOSS_PAYMENTS")).thenReturn(new PgQueryResult(PgPaymentStatus.IN_PROGRESS, null));
 
         Optional<StuckPaymentInfo> info = svc.resolveStuckPayment("order-i");
@@ -300,7 +300,7 @@ class PaymentServiceTest {
         PaymentService svc = new PaymentService(repository, mockPg, new PaymentCancelTx(repository, events), events, meterRegistry);
         Payment fresh = inProgress("order-m", "pk-m", 8_000, 8L);
         fresh.markUnknown("타임아웃");
-        when(repository.findFirstByOrderNoOrderByRequestedAtDesc("order-m")).thenReturn(Optional.of(fresh));
+        when(repository.findFirstByOrderNoOrderByIdDesc("order-m")).thenReturn(Optional.of(fresh));
         when(mockPg.query("pk-m", "TOSS_PAYMENTS")).thenReturn(new PgQueryResult(PgPaymentStatus.MISSING, null));
 
         assertThat(svc.resolveStuckPayment("order-m").get().outcome().result())
@@ -317,7 +317,7 @@ class PaymentServiceTest {
     @Test
     @DisplayName("resolveStuckPayment: 카드 결제 없으면(전액 포인트) empty")
     void resolveStuckPaymentEmptyForFullPoint() {
-        when(repository.findFirstByOrderNoOrderByRequestedAtDesc("order-p")).thenReturn(Optional.empty());
+        when(repository.findFirstByOrderNoOrderByIdDesc("order-p")).thenReturn(Optional.empty());
         assertThat(service.resolveStuckPayment("order-p")).isEmpty();
     }
 
@@ -417,9 +417,9 @@ class PaymentServiceTest {
         Payment done = Payment.initiate("order-8", Money.krw(10_000));
         done.startApproval("pk-8");
         done.approve("CARD");
-        when(repository.findFirstByOrderNoOrderByRequestedAtDesc("order-8"))
+        when(repository.findFirstByOrderNoOrderByIdDesc("order-8"))
                 .thenReturn(Optional.of(done));
-        when(repository.findFirstByOrderNoOrderByRequestedAtDesc("order-none"))
+        when(repository.findFirstByOrderNoOrderByIdDesc("order-none"))
                 .thenReturn(Optional.empty());
 
         assertThat(service.paymentStatusByOrderNo("order-8")).contains("DONE");
