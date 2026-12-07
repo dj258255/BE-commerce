@@ -376,8 +376,18 @@ public class ResilientPgClient implements PgClient {
 
     @Override
     public PgQueryResult query(String paymentKey) {
+        return query(paymentKey, null);
+    }
+
+    /**
+     * 승인한 PG 힌트를 그대로 넘긴다(#543). 예전에는 {@code query(key)}만 오버라이드해서, 복구가 넘긴 provider 가
+     * 인터페이스 기본 메서드에서 버려졌다. 라우팅을 켜면 {@link RoutingPgClient}가 힌트 없이 첫 PG 에 묻고, 다른 PG 에서
+     * 승인된 결제가 NOT_FOUND 를 받아 ABORTED 로 닫힐 수 있었다({@code RoutingPgClient#query(String, String)} 주석의 사고).
+     */
+    @Override
+    public PgQueryResult query(String paymentKey, String provider) {
         Supplier<PgQueryResult> guarded = Retry.decorateSupplier(queryRetry,
-                () -> queryCircuit.executeSupplier(() -> delegate.query(paymentKey)));
+                () -> queryCircuit.executeSupplier(() -> delegate.query(paymentKey, provider)));
         // 조회 실패는 예외로 전파 — 복구 배치가 건별로 잡아 다음 주기에 다시 시도한다.
         return guarded.get();
     }
