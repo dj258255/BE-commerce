@@ -1,0 +1,668 @@
+package com.beomsu.becommerce.settlement.internal;
+
+import com.beomsu.becommerce.payment.PaymentCanceledEvent;
+import com.beomsu.becommerce.payment.PaymentConfirmedEvent;
+import com.beomsu.becommerce.testsupport.SharedContainers;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.AdminClientConfig;
+import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.springframework.kafka.KafkaException;
+import org.apache.kafka.common.header.Header;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.serialization.StringSerializer;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
+import org.springframework.kafka.listener.ContainerProperties;
+import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.listener.MessageListener;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.util.backoff.FixedBackOff;
+import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.utility.DockerImageName;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * 정산을 Kafka 로 소비할 때 "항목 없음 = 미도착" 보류를 어디에 둘지 잰다(#545).
+ *
+ * <p>인프로세스 Outbox 에서는 보류(예외)가 발행 하나만 미완료로 남긴다. Kafka 에서는 다시 배달하는 단위가 파티션
+ * 오프셋이라, 같은 예외가 정책에 따라 파티션을 막거나(head-of-line) 취소를 DLT 로 빼 정산에서 지운다. 실제
+ * {@link SettlementService} 를 그대로 부르고, 바꾸는 것은 Kafka 쪽 정책뿐이다.
+ *
+ * <ul>
+ *   <li>BLOCK: 같은 오프셋에서 무한 재시도
+ *   <li>RETRY_DLT: 500ms × 2 재시도 뒤 DLT(consumer-app 의 지금 설정)
+ *   <li>RETRY_TOPIC: 재시도 토픽 1s → 5s → 30s 뒤 DLT. 원 파티션은 막지 않는다
+ *   <li>PARK_NAIVE: 항목이 없으면 보류 표에 넣고 커밋, 승인 등록 때 그 결제의 보류분을 적용
+ *   <li>PARK: 위와 같고, 보류 표에 넣은 뒤 항목을 다시 본다(넣는 사이 승인이 등록됐으면 직접 비움)
+ * </ul>
+ *
+ * <p>부하: 주문 N 건을 초당 R 건 승인, 그중 절반가량에 부분 · 전액 취소. 주문 일부의 승인 이벤트를 D 초 늦게
+ * 발행한다(아웃박스 지연 흉내). 보류 표의 경합은 자연 발생 확률이 낮아, 경합 주문 몇 건은 취소 소비자가
+ * "항목 없음"을 본 뒤 승인 등록 · 비우기가 끝날 때까지 기다렸다가 보류에 넣도록 틈을 일부러 벌린다.
+ *
+ * <p>실행: {@code ./gradlew -p commerce experimentTest --tests '*SettlementKafkaHol*' -Dhol.delays=5,60}
+ */
+@Tag("experiment")
+@SpringBootTest
+class SettlementKafkaHolExperimentTest {
+
+    static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("apache/kafka:3.9.1"));
+
+    static final int ORDERS = Integer.getInteger("hol.orders", 2000);
+    static final int RATE = Integer.getInteger("hol.rate", 100);
+    static final int PARTITIONS = Integer.getInteger("hol.partitions", 4);
+    static final double DELAYED_PCT = Double.parseDouble(System.getProperty("hol.delayed-pct", "2"));
+    static final int RACE_ORDERS = Integer.getInteger("hol.race-orders", 20);
+    static final String DELAYS = System.getProperty("hol.delays", "5,60");
+    static final String POLICIES = System.getProperty("hol.policies", "BLOCK,RETRY_DLT,RETRY_TOPIC,PARK_NAIVE,PARK");
+    static final long[] RETRY_STAGES_MS = {1_000, 5_000, 30_000};
+    static final String NOT_READY = "SETTLEMENT_ITEM_NOT_READY";
+
+    enum Policy { BLOCK, RETRY_DLT, RETRY_TOPIC, PARK_NAIVE, PARK }
+
+    @DynamicPropertySource
+    static void props(DynamicPropertyRegistry registry) {
+        SharedContainers.register(registry, "SettlementKafkaHol");
+    }
+
+    @BeforeAll
+    static void startKafka() {
+        KAFKA.start();
+    }
+
+    @AfterAll
+    static void stopKafka() {
+        KAFKA.stop();
+    }
+
+    @Autowired SettlementService settlementService;
+    @Autowired JdbcTemplate jdbc;
+
+    private final ObjectMapper json = new ObjectMapper().registerModule(new JavaTimeModule());
+
+    // ---- 세계 ----
+
+    record Cancel(int seq, long cancelAmount, long balance, boolean full) {
+    }
+
+    record Order(int i, String orderNo, long paymentId, long amount, List<Cancel> cancels,
+                 boolean delayed, boolean race) {
+        long expectedAmount() {
+            return cancels.isEmpty() ? amount : cancels.get(cancels.size() - 1).balance();
+        }
+
+        boolean expectedCanceled() {
+            return !cancels.isEmpty() && cancels.get(cancels.size() - 1).full();
+        }
+
+        boolean normal() {
+            return !delayed && !race;
+        }
+    }
+
+    record Send(long dueMs, boolean confirmed, Order order, Cancel cancel) {
+    }
+
+    static List<Order> world(String prefix, long paymentBase) {
+        Random rnd = new Random(42);
+        List<Order> orders = new ArrayList<>();
+        for (int i = 0; i < ORDERS; i++) {
+            long amount = 10_000 + (i % 9) * 1_000L;
+            int r = rnd.nextInt(100);
+            List<Cancel> cancels = new ArrayList<>();
+            if (r < 30) {
+                long c1 = amount * 3 / 10;
+                cancels.add(new Cancel(1, c1, amount - c1, false));
+            } else if (r < 40) {
+                long c1 = amount * 3 / 10;
+                long c2 = amount * 2 / 10;
+                cancels.add(new Cancel(1, c1, amount - c1, false));
+                cancels.add(new Cancel(2, c2, amount - c1 - c2, false));
+            } else if (r < 50) {
+                cancels.add(new Cancel(1, amount, 0, true));
+            }
+            orders.add(new Order(i, prefix + i, paymentBase + i, amount, cancels, false, false));
+        }
+        List<Integer> withCancel = new ArrayList<>();
+        for (Order o : orders) {
+            if (!o.cancels().isEmpty()) {
+                withCancel.add(o.i());
+            }
+        }
+        Collections.shuffle(withCancel, rnd);
+        int delayed = (int) Math.round(ORDERS * DELAYED_PCT / 100.0);
+        Set<Integer> delayedSet = new HashSet<>(withCancel.subList(0, delayed));
+        Set<Integer> raceSet = new HashSet<>(withCancel.subList(delayed, delayed + RACE_ORDERS));
+        List<Order> out = new ArrayList<>();
+        for (Order o : orders) {
+            out.add(new Order(o.i(), o.orderNo(), o.paymentId(), o.amount(), o.cancels(),
+                    delayedSet.contains(o.i()), raceSet.contains(o.i())));
+        }
+        return out;
+    }
+
+    static List<Send> timeline(List<Order> orders, long delayMs) {
+        List<Send> sends = new ArrayList<>();
+        for (Order o : orders) {
+            long base = o.i() * 1000L / RATE;
+            long confirmedAt = o.delayed() ? base + delayMs : o.race() ? base + 300 : base;
+            sends.add(new Send(confirmedAt, true, o, null));
+            for (Cancel c : o.cancels()) {
+                sends.add(new Send(base + 200L * c.seq(), false, o, c));
+            }
+        }
+        sends.sort(Comparator.comparingLong(Send::dueMs));
+        return sends;
+    }
+
+    // ---- 한 번 실행 ----
+
+    final class Run {
+        final Policy policy;
+        final long delayMs;
+        final String tag;
+        final String prefix;
+        final List<Order> orders;
+        final Map<Long, Order> byPayment = new HashMap<>();
+        final KafkaTemplate<String, String> template;
+        final List<ConcurrentMessageListenerContainer<String, String>> containers = new ArrayList<>();
+
+        final Map<String, Long> producedAt = new ConcurrentHashMap<>();
+        final Map<String, Long> appliedAt = new ConcurrentHashMap<>();
+        final Set<String> dlt = ConcurrentHashMap.newKeySet();
+        final Set<String> holds = ConcurrentHashMap.newKeySet(); // 보류된 서로 다른 취소(재시도 횟수가 아니다)
+        final AtomicLong unexpected = new AtomicLong();
+        final AtomicLong maxNormalConsumeDelay = new AtomicLong();
+        final ConcurrentLinkedQueue<String> errors = new ConcurrentLinkedQueue<>();
+        final Map<Long, CountDownLatch> drained = new ConcurrentHashMap<>();
+        volatile long lastProgress = System.currentTimeMillis();
+
+        Run(Policy policy, long delayMs, int runNo) {
+            this.policy = policy;
+            this.delayMs = delayMs;
+            this.tag = policy.name().toLowerCase().replace('_', '-') + "-" + (delayMs / 1000) + "s";
+            this.prefix = "hol-" + tag + "-";
+            this.orders = world(prefix, 900_000_000L + runNo * 100_000L);
+            orders.forEach(o -> byPayment.put(o.paymentId(), o));
+            orders.stream().filter(Order::race).forEach(o -> drained.put(o.paymentId(), new CountDownLatch(1)));
+            this.template = new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(Map.of(
+                    ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers(),
+                    ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
+                    ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
+                    ProducerConfig.ACKS_CONFIG, "all",
+                    ProducerConfig.LINGER_MS_CONFIG, 0)));
+        }
+
+        String topic(String kind) {
+            return "hol." + kind + "." + tag;
+        }
+
+        String key(long paymentId, int seq) {
+            return paymentId + ":" + seq;
+        }
+
+        void createTopics() throws Exception {
+            try (AdminClient admin = AdminClient.create(Map.of(
+                    AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers()))) {
+                List<NewTopic> topics = new ArrayList<>();
+                for (String kind : List.of("confirmed", "canceled", "dlt", "retry-0", "retry-1", "retry-2")) {
+                    topics.add(new NewTopic(topic(kind), PARTITIONS, (short) 1));
+                }
+                admin.createTopics(topics).all().get(30, TimeUnit.SECONDS);
+            }
+        }
+
+        ConcurrentMessageListenerContainer<String, String> container(String kind,
+                                                                     MessageListener<String, String> listener,
+                                                                     DefaultErrorHandler handler) {
+            var cf = new DefaultKafkaConsumerFactory<String, String>(Map.of(
+                    ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers(),
+                    ConsumerConfig.GROUP_ID_CONFIG, "hol-" + tag + "-" + kind,
+                    ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest",
+                    ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false,
+                    ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 50,
+                    ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
+                    ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class));
+            var props = new ContainerProperties(topic(kind));
+            props.setAckMode(ContainerProperties.AckMode.RECORD);
+            props.setMessageListener(listener);
+            var c = new ConcurrentMessageListenerContainer<>(cf, props);
+            c.setConcurrency(PARTITIONS);
+            c.setCommonErrorHandler(handler);
+            containers.add(c);
+            return c;
+        }
+
+        /** 예상 밖 실패는 몇 번 재시도하고, 끝내 안 되면 세어 둔다(조용히 건너뛰지 않게). */
+        DefaultErrorHandler countingHandler() {
+            var h = new DefaultErrorHandler((rec, ex) -> {
+                unexpected.incrementAndGet();
+                errors.add(rec.topic() + "@" + rec.offset() + " " + rootMessage(ex));
+            }, new FixedBackOff(200L, 10L));
+            h.setLogLevel(KafkaException.Level.DEBUG);
+            return h;
+        }
+
+        // ---- 정산 호출 ----
+
+        PaymentCanceledEvent cancelEvent(String value) {
+            try {
+                return json.readValue(value, PaymentCanceledEvent.class);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        /** 낙관적 락 충돌(같은 항목을 승인 등록 · 보류 비우기가 동시에 건드림)은 다시 한다. 항목 없음은 그대로 던진다. */
+        void applyCancel(PaymentCanceledEvent e) {
+            for (int attempt = 0; ; attempt++) {
+                try {
+                    settlementService.reflectCancellation(e);
+                    appliedAt.putIfAbsent(key(e.paymentId(), e.cancelSeq()), System.currentTimeMillis());
+                    lastProgress = System.currentTimeMillis();
+                    return;
+                } catch (ObjectOptimisticLockingFailureException conflict) {
+                    if (attempt >= 10) {
+                        throw conflict;
+                    }
+                }
+            }
+        }
+
+        boolean notReady(Throwable t) {
+            for (Throwable c = t; c != null; c = c.getCause()) {
+                if (c instanceof SettlementException se && NOT_READY.equals(se.code())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void onConfirmed(ConsumerRecord<String, String> rec) {
+            PaymentConfirmedEvent e;
+            try {
+                e = json.readValue(rec.value(), PaymentConfirmedEvent.class);
+            } catch (Exception ex) {
+                throw new IllegalStateException(ex);
+            }
+            settlementService.registerConfirmedPayment(e);
+            lastProgress = System.currentTimeMillis();
+            if (policy == Policy.PARK || policy == Policy.PARK_NAIVE) {
+                drain(e.paymentId());
+            }
+            CountDownLatch latch = drained.get(e.paymentId());
+            if (latch != null) {
+                latch.countDown();
+            }
+        }
+
+        void onCanceled(ConsumerRecord<String, String> rec) {
+            PaymentCanceledEvent e = cancelEvent(rec.value());
+            Order o = byPayment.get(e.paymentId());
+            if (o.normal()) {
+                maxNormalConsumeDelay.accumulateAndGet(System.currentTimeMillis() - rec.timestamp(), Math::max);
+            }
+            switch (policy) {
+                case BLOCK, RETRY_DLT -> {
+                    try {
+                        applyCancel(e);
+                    } catch (RuntimeException ex) {
+                        if (notReady(ex)) {
+                            holds.add(key(e.paymentId(), e.cancelSeq()));
+                        }
+                        throw ex; // 컨테이너 오류 처리기가 정책대로 다시 하거나 DLT 로 보낸다
+                    }
+                }
+                case RETRY_TOPIC -> {
+                    try {
+                        applyCancel(e);
+                    } catch (RuntimeException ex) {
+                        if (!notReady(ex)) {
+                            throw ex;
+                        }
+                        holds.add(key(e.paymentId(), e.cancelSeq()));
+                        forward(rec, 0);
+                    }
+                }
+                case PARK_NAIVE, PARK -> {
+                    try {
+                        applyCancel(e);
+                    } catch (RuntimeException ex) {
+                        if (!notReady(ex)) {
+                            throw ex;
+                        }
+                        holds.add(key(e.paymentId(), e.cancelSeq()));
+                        if (o.race()) {
+                            awaitQuietly(drained.get(o.paymentId())); // 틈을 벌린다: 승인 등록 · 비우기가 먼저 끝난다
+                        }
+                        park(e, rec.value());
+                        if (policy == Policy.PARK && settlementItemExists(e.paymentId())) {
+                            drain(e.paymentId()); // 넣는 사이 승인이 등록됐다. 승인 쪽 비우기는 이 행을 못 봤을 수 있다
+                        }
+                    }
+                }
+            }
+        }
+
+        void forward(ConsumerRecord<String, String> rec, int stage) {
+            long due = System.currentTimeMillis() + RETRY_STAGES_MS[stage];
+            var out = new ProducerRecord<String, String>(topic("retry-" + stage), null, rec.key(), rec.value());
+            out.headers().add("due", Long.toString(due).getBytes(StandardCharsets.UTF_8));
+            template.send(out).join();
+        }
+
+        void onRetry(ConsumerRecord<String, String> rec, int stage) {
+            Header h = rec.headers().lastHeader("due");
+            long due = Long.parseLong(new String(h.value(), StandardCharsets.UTF_8));
+            long wait = due - System.currentTimeMillis();
+            if (wait > 0) {
+                sleepQuietly(wait); // 같은 단계는 지연이 같아 앞 레코드가 늘 먼저 만기다. 이 파티션만 기다린다
+            }
+            PaymentCanceledEvent e = cancelEvent(rec.value());
+            try {
+                applyCancel(e);
+            } catch (RuntimeException ex) {
+                if (!notReady(ex)) {
+                    throw ex;
+                }
+                if (stage + 1 < RETRY_STAGES_MS.length) {
+                    forward(rec, stage + 1);
+                } else {
+                    toDlt(rec);
+                }
+            }
+        }
+
+        void toDlt(ConsumerRecord<String, String> rec) {
+            template.send(topic("dlt"), rec.key(), rec.value()).join();
+            PaymentCanceledEvent e = cancelEvent(rec.value());
+            dlt.add(key(e.paymentId(), e.cancelSeq()));
+            lastProgress = System.currentTimeMillis();
+        }
+
+        // ---- 보류 표 ----
+
+        boolean settlementItemExists(long paymentId) {
+            Integer n = jdbc.queryForObject("select count(*) from settlement_items where payment_id = ?",
+                    Integer.class, paymentId);
+            return n != null && n > 0;
+        }
+
+        void park(PaymentCanceledEvent e, String payload) {
+            jdbc.update("insert ignore into hol_parked_cancel(payment_id, cancel_seq, payload, parked_at) "
+                    + "values (?, ?, ?, now(6))", e.paymentId(), e.cancelSeq(), payload);
+            lastProgress = System.currentTimeMillis();
+        }
+
+        /** 그 결제의 보류분을 순번대로 적용하고 지운다. 두 쪽이 동시에 비워도 정산 반영이 순번 가드로 멱등이라 안전하다. */
+        void drain(long paymentId) {
+            List<Map<String, Object>> rows = jdbc.queryForList(
+                    "select id, payload from hol_parked_cancel where payment_id = ? order by cancel_seq", paymentId);
+            for (Map<String, Object> row : rows) {
+                applyCancel(cancelEvent((String) row.get("payload")));
+                jdbc.update("delete from hol_parked_cancel where id = ?", row.get("id"));
+            }
+        }
+
+        // ---- 진행 ----
+
+        Result execute() throws Exception {
+            createTopics();
+            DefaultErrorHandler cancelHandler = switch (policy) {
+                case BLOCK -> {
+                    var h = new DefaultErrorHandler(new FixedBackOff(200L, FixedBackOff.UNLIMITED_ATTEMPTS));
+                    h.setLogLevel(KafkaException.Level.DEBUG);
+                    yield h;
+                }
+                case RETRY_DLT -> {
+                    var h = new DefaultErrorHandler((rec, ex) -> {
+                        if (notReady(ex)) {
+                            toDlt(castRecord(rec));
+                        } else {
+                            unexpected.incrementAndGet();
+                            errors.add(rootMessage(ex));
+                        }
+                    }, new FixedBackOff(500L, 2L));
+                    h.setLogLevel(KafkaException.Level.DEBUG);
+                    yield h;
+                }
+                default -> countingHandler();
+            };
+            container("confirmed", this::onConfirmed, countingHandler()).start();
+            container("canceled", this::onCanceled, cancelHandler).start();
+            if (policy == Policy.RETRY_TOPIC) {
+                for (int s = 0; s < RETRY_STAGES_MS.length; s++) {
+                    final int stage = s;
+                    container("retry-" + s, rec -> onRetry(rec, stage), countingHandler()).start();
+                }
+            }
+            awaitAssignment();
+
+            List<Send> sends = timeline(orders, delayMs);
+            long start = System.currentTimeMillis();
+            for (Send s : sends) {
+                long wait = start + s.dueMs() - System.currentTimeMillis();
+                if (wait > 0) {
+                    Thread.sleep(wait);
+                }
+                Order o = s.order();
+                long now = System.currentTimeMillis();
+                if (s.confirmed()) {
+                    String v = json.writeValueAsString(new PaymentConfirmedEvent(
+                            o.orderNo(), o.paymentId(), o.amount(), Instant.ofEpochMilli(now)));
+                    template.send(new ProducerRecord<>(topic("confirmed"), null, now, o.orderNo(), v));
+                } else {
+                    Cancel c = s.cancel();
+                    String v = json.writeValueAsString(new PaymentCanceledEvent(o.orderNo(), o.paymentId(),
+                            c.seq(), c.cancelAmount(), c.balance(), c.full(), Instant.ofEpochMilli(now)));
+                    producedAt.put(key(o.paymentId(), c.seq()), now);
+                    template.send(new ProducerRecord<>(topic("canceled"), null, now, o.orderNo(), v));
+                }
+            }
+            template.flush();
+            long lastSend = System.currentTimeMillis();
+            int totalCancels = (int) orders.stream().mapToLong(o -> o.cancels().size()).sum();
+
+            boolean stalled = false;
+            long quiet;
+            while (true) {
+                int resolved = appliedAt.size() + dlt.size();
+                if (resolved >= totalCancels && registered() >= ORDERS) {
+                    quiet = System.currentTimeMillis();
+                    break;
+                }
+                if (System.currentTimeMillis() - lastProgress > 20_000) {
+                    stalled = true; // 20초 동안 아무것도 진행되지 않았다. 남은 것은 영영 안 풀린다
+                    quiet = lastProgress;
+                    break;
+                }
+                Thread.sleep(200);
+            }
+            containers.forEach(c -> c.stop());
+            template.destroy();
+            return result(totalCancels, lastSend, quiet, stalled);
+        }
+
+        int registered() {
+            Integer n = jdbc.queryForObject("select count(*) from settlement_items where order_no like ?",
+                    Integer.class, prefix + "%");
+            return n == null ? 0 : n;
+        }
+
+        void awaitAssignment() throws InterruptedException {
+            long deadline = System.currentTimeMillis() + 60_000;
+            for (var c : containers) {
+                while (c.getAssignedPartitions() == null || c.getAssignedPartitions().size() < PARTITIONS) {
+                    if (System.currentTimeMillis() > deadline) {
+                        throw new IllegalStateException("파티션 배정이 60초 안에 끝나지 않음: " + c.getContainerProperties().getTopics()[0]);
+                    }
+                    Thread.sleep(100);
+                }
+            }
+        }
+
+        Result result(int totalCancels, long lastSend, long quiet, boolean stalled) {
+            Map<Long, Map<String, Object>> items = new HashMap<>();
+            for (Map<String, Object> row : jdbc.queryForList(
+                    "select payment_id, amount, status from settlement_items where order_no like ?", prefix + "%")) {
+                items.put(((Number) row.get("payment_id")).longValue(), row);
+            }
+            int mismatch = 0;
+            int mismatchNormal = 0;
+            for (Order o : orders) {
+                Map<String, Object> row = items.get(o.paymentId());
+                boolean ok;
+                if (row == null) {
+                    ok = false;
+                } else if (o.expectedCanceled()) {
+                    ok = "CANCELED".equals(row.get("status"));
+                } else {
+                    ok = !"CANCELED".equals(row.get("status"))
+                            && ((Number) row.get("amount")).longValue() == o.expectedAmount();
+                }
+                if (!ok) {
+                    mismatch++;
+                    if (o.normal()) {
+                        mismatchNormal++;
+                    }
+                }
+            }
+            List<Long> normalLatency = new ArrayList<>();
+            for (Order o : orders) {
+                if (!o.normal()) {
+                    continue;
+                }
+                for (Cancel c : o.cancels()) {
+                    Long a = appliedAt.get(key(o.paymentId(), c.seq()));
+                    Long p = producedAt.get(key(o.paymentId(), c.seq()));
+                    if (a != null && p != null) {
+                        normalLatency.add(a - p);
+                    }
+                }
+            }
+            Collections.sort(normalLatency);
+            Integer parkedLeft = jdbc.queryForObject(
+                    "select count(*) from hol_parked_cancel where payment_id between ? and ?", Integer.class,
+                    orders.get(0).paymentId(), orders.get(orders.size() - 1).paymentId());
+            int delayedOrders = (int) orders.stream().filter(Order::delayed).count();
+            return new Result(policy, delayMs / 1000, ORDERS, totalCancels, delayedOrders, holds.size(),
+                    pct(normalLatency, 50), pct(normalLatency, 99),
+                    normalLatency.isEmpty() ? -1 : normalLatency.get(normalLatency.size() - 1),
+                    maxNormalConsumeDelay.get(), dlt.size(), parkedLeft == null ? 0 : parkedLeft,
+                    mismatch, mismatchNormal, quiet - lastSend, stalled, unexpected.get(),
+                    errors.stream().limit(3).toList());
+        }
+    }
+
+    record Result(Policy policy, long delayS, int orders, int cancels, int delayedOrders, long holds,
+                  long p50, long p99, long max, long maxConsumeDelay, int dlt, int parkedLeft,
+                  int mismatch, int mismatchNormal, long convergeMs, boolean stalled, long unexpected,
+                  List<String> errors) {
+        String row() {
+            return String.format("| %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %s%s |",
+                    policy, delayS, holds, p50, p99, max, maxConsumeDelay, dlt, parkedLeft, mismatch,
+                    mismatchNormal, convergeMs, unexpected, stalled ? "정지" : "수렴",
+                    errors.isEmpty() ? "" : " " + errors);
+        }
+    }
+
+    @Test
+    @DisplayName("정책마다 지연 없는 주문의 취소 반영 지연과 정지 상태 불일치를 잰다")
+    void measure() throws Exception {
+        jdbc.execute("create table if not exists hol_parked_cancel ("
+                + "id bigint auto_increment primary key, payment_id bigint not null, cancel_seq int not null, "
+                + "payload text not null, parked_at datetime(6) not null, unique key uk_hol_parked (payment_id, cancel_seq))");
+        List<Result> results = new ArrayList<>();
+        int runNo = 0;
+        for (String d : DELAYS.split(",")) {
+            for (String p : POLICIES.split(",")) {
+                Run run = new Run(Policy.valueOf(p.trim()), Long.parseLong(d.trim()) * 1000, runNo++);
+                Result r = run.execute();
+                System.out.println("HOL " + r.row());
+                results.add(r);
+            }
+        }
+        System.out.printf("HOL 조건: 주문 %d, 초당 %d, 파티션 %d, 늦은 승인 %.1f%%, 경합 주문 %d, 재시도 토픽 %s ms%n",
+                ORDERS, RATE, PARTITIONS, DELAYED_PCT, RACE_ORDERS, java.util.Arrays.toString(RETRY_STAGES_MS));
+        System.out.println("| 정책 | 승인 지연(초) | 보류 발생 | 정상 주문 반영 p50(ms) | p99 | 최대 | 정상 주문 소비 대기 최대 | DLT | 보류 표 잔류 | 불일치 | 그중 정상 주문 | 수렴(ms) | 예상 밖 실패 | 끝 |");
+        System.out.println("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|");
+        results.forEach(r -> System.out.println(r.row()));
+        // 조건이 섰다는 증거: 늦은 승인이 실제로 보류를 만들었어야 한다
+        assertThat(results).allSatisfy(r -> assertThat(r.holds()).as(r.policy() + " 보류 발생").isPositive());
+    }
+
+    // ---- 잡일 ----
+
+    static long pct(List<Long> sorted, int p) {
+        if (sorted.isEmpty()) {
+            return -1;
+        }
+        int idx = (int) Math.ceil(p / 100.0 * sorted.size()) - 1;
+        return sorted.get(Math.max(0, Math.min(idx, sorted.size() - 1)));
+    }
+
+    @SuppressWarnings("unchecked")
+    static ConsumerRecord<String, String> castRecord(ConsumerRecord<?, ?> rec) {
+        return (ConsumerRecord<String, String>) rec;
+    }
+
+    static String rootMessage(Throwable t) {
+        Throwable c = t;
+        while (c.getCause() != null) {
+            c = c.getCause();
+        }
+        return c.getClass().getSimpleName() + ": " + c.getMessage();
+    }
+
+    static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await(15, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    static void sleepQuietly(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
