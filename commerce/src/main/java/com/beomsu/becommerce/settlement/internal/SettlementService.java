@@ -206,6 +206,10 @@ public class SettlementService {
      * 역전). 조용히 넘기면 뒤늦게 승인이 재전달돼도 이 취소가 사라진다 — 예외를 던져 미완료로 남기고
      * 재전달을 기다린다({@code ReconciliationService} 와 같은 패턴). 포기 로직은 두지 않는다 — 적체는
      * 나이 지표(outbox oldest-age)가 드러낸다.
+     *
+     * <p><b>이 보류는 인프로세스 Outbox 에서만 이 뜻이다.</b> Kafka 로 소비하면 다시 배달하는 단위가 파티션 오프셋이라
+     * 같은 예외가 파티션을 막거나(무한 재시도) 취소를 DLT 로 뺀다(짧은 재시도). 그때는 보류를 소비자 DB 의 보류 표로
+     * 옮기고 넣은 뒤 다시 본다(ADR-091, #545 측정).
      */
     @Transactional
     public void reflectCancellation(PaymentCanceledEvent event) {
