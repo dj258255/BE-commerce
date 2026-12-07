@@ -138,7 +138,7 @@ class PointServiceTest {
     @DisplayName("restore: 차감분을 되돌리고 RESTORE 이력을 남긴다 (보상)")
     void restoreAddsAndRecords() {
         PointAccount account = PointAccount.of(1L, 4_000);
-        when(historyRepository.existsByOrderNoAndType("order-1", PointHistoryType.RESTORE)).thenReturn(false);
+        when(historyRepository.sumAmountByOrderNoAndType("order-1", PointHistoryType.USE)).thenReturn(6_000L);
         when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
 
         service.restore(1L, 6_000, "order-1");
@@ -151,14 +151,30 @@ class PointServiceTest {
     }
 
     @Test
-    @DisplayName("restore: 같은 주문의 RESTORE 이력이 이미 있으면 멱등 skip (이중 복원 없음)")
+    @DisplayName("restore: 활성 예약이 이미 풀렸으면(USE−RESTORE=0) 멱등 skip (이중 복원 없음)")
     void restoreIsIdempotent() {
-        when(historyRepository.existsByOrderNoAndType("order-1", PointHistoryType.RESTORE)).thenReturn(true);
+        when(historyRepository.sumAmountByOrderNoAndType("order-1", PointHistoryType.USE)).thenReturn(6_000L);
+        when(historyRepository.sumAmountByOrderNoAndType("order-1", PointHistoryType.RESTORE)).thenReturn(6_000L);
 
         service.restore(1L, 6_000, "order-1");
 
         verify(accountRepository, never()).saveAndFlush(any());
         verify(historyRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("restore: 거절 → 재시도로 다시 잡은 예약도 푼다(RESTORE 이력이 있어도 활성 예약이 남았으면, #543 seed 15)")
+    void restoreReleasesSecondReservation() {
+        PointAccount account = PointAccount.of(1L, 4_000);
+        // 첫 시도 USE 6,000 → 거절로 RESTORE 6,000 → 재시도 USE 6,000. 활성 예약 6,000이 남아 있다
+        when(historyRepository.sumAmountByOrderNoAndType("order-1", PointHistoryType.USE)).thenReturn(12_000L);
+        when(historyRepository.sumAmountByOrderNoAndType("order-1", PointHistoryType.RESTORE)).thenReturn(6_000L);
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
+
+        service.restore(1L, 6_000, "order-1");
+
+        assertThat(account.getBalance()).isEqualTo(10_000);
+        verify(historyRepository).save(any());
     }
 
     @Test

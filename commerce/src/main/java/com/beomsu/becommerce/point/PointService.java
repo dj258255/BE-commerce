@@ -63,14 +63,19 @@ public class PointService {
         if (amount == 0) {
             return;
         }
-        if (historyRepository.existsByOrderNoAndType(orderNo, PointHistoryType.RESTORE)) {
-            return; // 멱등: 이미 복원함
+        // 멱등 기준은 use 와 같은 활성 예약(USE − RESTORE − REFUND)이다. 예전에는 "RESTORE 이력이 하나라도 있으면
+        // skip"이라 거절 → 재시도(다시 USE) → 재고 부족 · 거절 순서에서 두 번째 예약을 풀지 못해 고객이 포인트를
+        // 잃었다(#543 결정적 시뮬레이션 seed 15). 활성 예약만큼만 풀면 두 번째 호출은 0이라 settle 재실행에도 한 번만 푼다.
+        long active = refundableAmount(orderNo);
+        if (active <= 0) {
+            return; // 풀 예약 없음(이미 풀었거나 잡은 적 없음)
         }
+        long release = Math.min(amount, active);
         PointAccount account = accountRepository.findById(userId)
                 .orElseGet(() -> PointAccount.of(userId, 0));
-        account.restore(amount);
+        account.restore(release);
         accountRepository.saveAndFlush(account);
-        historyRepository.save(PointHistory.of(userId, PointHistoryType.RESTORE, amount, orderNo));
+        historyRepository.save(PointHistory.of(userId, PointHistoryType.RESTORE, release, orderNo));
     }
 
     /**
