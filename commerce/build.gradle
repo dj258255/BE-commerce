@@ -107,6 +107,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:mysql'
+    testImplementation 'org.testcontainers:kafka'   // 정산 Kafka 소비 head-of-line 실험(#545). 이미지는 apache/kafka
     // 네트워크 카오스(@Tag("chaos")) — 실제 장애 주입. 기본 스위트에서는 제외하고 chaosTest로만 실행.
     testImplementation 'org.testcontainers:toxiproxy'
     testImplementation 'eu.rekawek.toxiproxy:toxiproxy-java:2.1.7'
@@ -268,7 +269,7 @@ tasks.register('experimentTest', Test) {
     }
     testLogging { showStandardStreams = true }
     // 실험 설정(-Dcircuit.exp.*)을 테스트 JVM 에 넘긴다(#372). Gradle 은 -D 를 넘기지 않는다
-    System.properties.findAll { k, v -> k.toString().startsWith('circuit.exp.') }.each { k, v -> systemProperty k.toString(), v }
+    System.properties.findAll { k, v -> k.toString().startsWith('circuit.exp.') || k.toString().startsWith('hol.') }.each { k, v -> systemProperty k.toString(), v }
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     shouldRunAfter('test')
