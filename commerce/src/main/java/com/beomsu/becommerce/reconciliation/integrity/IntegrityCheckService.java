@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.reconciliation.integrity;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,7 +34,7 @@ public class IntegrityCheckService {
 
     @Autowired
     public IntegrityCheckService(JdbcTemplate jdbc, @Value("${app.integrity.grace-seconds:0}") long graceSeconds) {
-        this(jdbc, Duration.ofSeconds(graceSeconds), Clock.systemUTC());
+        this(jdbc, Duration.ofSeconds(graceSeconds), AppClock.live());
     }
 
     IntegrityCheckService(JdbcTemplate jdbc, Duration grace, Clock clock) {

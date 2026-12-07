@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.payment.internal;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.PaymentStatus;
 import com.beomsu.becommerce.payment.PaymentService;
 import com.beomsu.becommerce.payment.PaymentException;
@@ -111,7 +113,7 @@ public class Payment {
         this.amount = amount;
         this.balanceAmount = amount;
         this.status = PaymentStatus.READY;
-        this.requestedAt = Instant.now();
+        this.requestedAt = AppClock.now();
         this.installmentMonths = installmentMonths;
     }
 
@@ -186,7 +188,7 @@ public class Payment {
         if (provider != null) {
             this.pgProvider = provider;
         }
-        this.approvedAt = Instant.now();
+        this.approvedAt = AppClock.now();
     }
 
     /** IN_PROGRESS → UNKNOWN. 타임아웃 등 미확정 상태. 복구 배치/망취소의 대상이 된다. */
@@ -206,7 +208,7 @@ public class Payment {
     public void confirmByRecovery(String method) {
         transitionTo(PaymentStatus.DONE, TriggeredBy.RECOVERY_BATCH, "복구: PG 승인 확인");
         this.method = method;
-        this.approvedAt = Instant.now();
+        this.approvedAt = AppClock.now();
     }
 
     /**

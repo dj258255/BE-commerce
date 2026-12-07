@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.payment.webhook;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -62,7 +64,7 @@ public class WebhookEvent {
         this.eventType = eventType;
         this.rawPayload = rawPayload;
         this.status = WebhookEventStatus.RECEIVED;
-        this.receivedAt = Instant.now();
+        this.receivedAt = AppClock.now();
     }
 
     /** 수신 직후 상태(RECEIVED)로 생성한다. */
@@ -73,7 +75,7 @@ public class WebhookEvent {
     /** 조회 재검증까지 마친 정상 처리 완료. */
     public void markProcessed() {
         this.status = WebhookEventStatus.PROCESSED;
-        this.processedAt = Instant.now();
+        this.processedAt = AppClock.now();
         this.failReason = null;
     }
 
@@ -84,7 +86,7 @@ public class WebhookEvent {
      */
     public void markFailed(String reason) {
         this.status = WebhookEventStatus.FAILED;
-        this.processedAt = Instant.now();
+        this.processedAt = AppClock.now();
         this.failReason = reason;
     }
 
@@ -104,7 +106,7 @@ public class WebhookEvent {
     /** 처리 대상이 아니라 건너뜀(예: paymentKey 없음). */
     public void markSkipped(String reason) {
         this.status = WebhookEventStatus.SKIPPED;
-        this.processedAt = Instant.now();
+        this.processedAt = AppClock.now();
         this.failReason = reason;
     }
 }

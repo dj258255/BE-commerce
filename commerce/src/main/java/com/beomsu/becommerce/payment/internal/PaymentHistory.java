@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.payment.internal;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -54,7 +56,7 @@ public class PaymentHistory {
         this.toStatus = toStatus;
         this.triggeredBy = triggeredBy;
         this.reason = reason;
-        this.createdAt = Instant.now();
+        this.createdAt = AppClock.now();
     }
 
     static PaymentHistory of(Payment payment, PaymentStatus from, PaymentStatus to,

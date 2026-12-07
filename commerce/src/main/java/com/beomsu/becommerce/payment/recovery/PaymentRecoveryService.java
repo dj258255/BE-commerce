@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.payment.recovery;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.payment.PaymentStatus;
 import com.beomsu.becommerce.payment.internal.PaymentRepository;
 import com.beomsu.becommerce.payment.PaymentException;
@@ -70,7 +72,7 @@ public class PaymentRecoveryService {
     /** UNKNOWN 결제를 스캔해 확정한다. 반환값은 처리한 건수. */
     @Transactional
     public int recoverUnknownPayments() {
-        Instant now = Instant.now();
+        Instant now = AppClock.now();
         Instant threshold = now.minus(MIN_AGE);
         List<Payment> targets = switch (policy) {
             case "oldest" -> paymentRepository.findByStatusAndRequestedAtBeforeOrderByRequestedAtAsc(
@@ -211,7 +213,7 @@ public class PaymentRecoveryService {
             // PG가 기록을 돌려주지 않으면(404 · 빈 응답) 결제 유효 시간이 지날 때까지 다시 묻는다.
             // 그 전에 ABORTED 로 닫으면 반영이 늦었을 뿐인 승인을 우리만 실패로 기록한다
             case MISSING -> {
-                if (!missingGraceOver(payment, Instant.now())) {
+                if (!missingGraceOver(payment, AppClock.now())) {
                     log.info("복구 보류: PG 기록 없음, 유예 안 orderNo={}", payment.getOrderNo());
                     return false;
                 }

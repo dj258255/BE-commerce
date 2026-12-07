@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.reconciliation.internal;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -63,7 +65,7 @@ public class InternalRecord {
         this.amount = amount;
         this.tradeDate = tradeDate;
         this.seq = seq;
-        this.recordedAt = Instant.now();
+        this.recordedAt = AppClock.now();
     }
 
     /** 결제 승인 기대치를 내부 기록으로 만든다. 거래일은 승인 시각의 KST 날짜다. */

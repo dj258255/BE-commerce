@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.recovery;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import com.beomsu.becommerce.order.internal.SchedulingConfig;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -30,7 +32,7 @@ class OrderExpiryScheduler {
 
     @Scheduled(fixedDelayString = "${app.order.expiry.interval-ms:60000}")
     public void run() {
-        int expired = orderExpiryService.expireOverdue(Instant.now());
+        int expired = orderExpiryService.expireOverdue(AppClock.now());
         if (expired > 0) {
             log.info("주문 만료 배치 완료 count={}", expired);
         }

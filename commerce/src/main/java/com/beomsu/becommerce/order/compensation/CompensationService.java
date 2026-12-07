@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.order.compensation;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,7 +39,7 @@ public class CompensationService {
      */
     public int processPending() {
         List<CompensationTask> due =
-                repository.findByStatusAndNextAttemptAtBefore(CompensationStatus.PENDING, Instant.now(), chunk());
+                repository.findByStatusAndNextAttemptAtBefore(CompensationStatus.PENDING, AppClock.now(), chunk());
         int success = 0;
         for (CompensationTask task : due) {
             try {

@@ -1,5 +1,7 @@
 package com.beomsu.becommerce.payment.webhook;
 
+import com.beomsu.becommerce.shared.AppClock;
+
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -43,7 +45,7 @@ public class WebhookPendingScheduler {
     public void retryPending() {
         List<WebhookEvent> pending =
                 repository.findByStatusAndNextRetryAtLessThanEqual(
-                        WebhookEventStatus.PENDING_PAYMENT, Instant.now(), chunk());
+                        WebhookEventStatus.PENDING_PAYMENT, AppClock.now(), chunk());
         for (WebhookEvent event : pending) {
             if (event.getRetryCount() >= maxRetry) {
                 event.markFailed("결제 행이 끝내 생기지 않음 — 재시도 " + event.getRetryCount() + "회 소진");
