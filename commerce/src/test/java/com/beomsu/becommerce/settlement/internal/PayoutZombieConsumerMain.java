@@ -35,6 +35,8 @@ import java.util.Map;
  * 처리 로직(L0 · L3 · L7, 선점 · 임대 · 세대 검사 · 넘겨받을 때 조회)은 {@link PayoutZombieExperimentTest} 와 같다.
  *
  * <p>인자: bootstrap topic group me layer jdbcUrl user pass apiBase pollIntervalMs leaseMs sessionTimeoutMs staticMember
+ * [protocol]. protocol 이 consumer 면 새 그룹 프로토콜(KIP-848)로 붙는다(#553). 이때 세션 · 하트비트는 클라이언트에서
+ * 설정할 수 없어(ConfigException) 테스트 JVM 이 그룹 설정으로 건다. {@code generationId()} 는 멤버 에포크가 된다.
  */
 public final class PayoutZombieConsumerMain {
 
@@ -57,6 +59,7 @@ public final class PayoutZombieConsumerMain {
         leaseMs = Long.parseLong(a[10]);
         int sessionTimeoutMs = Integer.parseInt(a[11]);
         boolean staticMember = Boolean.parseBoolean(a[12]);
+        boolean consumerProtocol = a.length > 13 && "consumer".equals(a[13]);
 
         Map<String, Object> props = new HashMap<>(Map.of(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrap,
@@ -65,10 +68,14 @@ public final class PayoutZombieConsumerMain {
                 ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false,
                 ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 1,
                 ConsumerConfig.MAX_POLL_INTERVAL_MS_CONFIG, pollIntervalMs,
-                ConsumerConfig.SESSION_TIMEOUT_MS_CONFIG, sessionTimeoutMs,
-                ConsumerConfig.HEARTBEAT_INTERVAL_MS_CONFIG, Math.min(3_000, sessionTimeoutMs / 4),
                 ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
                 ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class));
+        if (consumerProtocol) {
+            props.put("group.protocol", "consumer");
+        } else {
+            props.put(ConsumerConfig.SESSION_TIMEOUT_MS_CONFIG, sessionTimeoutMs);
+            props.put(ConsumerConfig.HEARTBEAT_INTERVAL_MS_CONFIG, Math.min(3_000, sessionTimeoutMs / 4));
+        }
         if (staticMember) {
             props.put(ConsumerConfig.GROUP_INSTANCE_ID_CONFIG, group + "-" + me);
         }
@@ -103,6 +110,7 @@ public final class PayoutZombieConsumerMain {
                 for (ConsumerRecord<String, String> rec : records) {
                     int generation = consumer.groupMetadata().generationId();
                     TopicPartition tp = new TopicPartition(rec.topic(), rec.partition());
+                    System.out.println("PROC " + rec.key() + " part=" + rec.partition() + " off=" + rec.offset() + " gen=" + generation);
                     try {
                         process(rec.key(), generation);
                     } catch (Exception e) {
@@ -114,6 +122,11 @@ public final class PayoutZombieConsumerMain {
                         consumer.commitSync(Map.of(tp, new OffsetAndMetadata(rec.offset() + 1)));
                     } catch (CommitFailedException | RebalanceInProgressException e) {
                         event("commitFail", 1); // 쫓겨났거나 세대를 잃은 소비자의 커밋. 돈은 이미 나갔다
+                        System.out.println("COMMITFAIL " + rec.key() + " gen=" + generation + " " + e.getClass().getSimpleName());
+                    } catch (org.apache.kafka.common.KafkaException e) {
+                        // 새 프로토콜에서 커밋이 다른 예외로 거절되는지 본다(KIP-1251 의 지나친 펜싱)
+                        event("commitFail", 1);
+                        System.out.println("COMMITFAIL " + rec.key() + " gen=" + generation + " " + e.getClass().getSimpleName());
                     }
                 }
             }
@@ -230,6 +243,9 @@ public final class PayoutZombieConsumerMain {
             } else {
                 try (PreparedStatement up = db.prepareStatement(
                         "update zb_claim set epoch = ?, owner = ?, lease_until = ? where payout_id = ?")) {
+                    // 인수할 때 앞 주인 토큰과 같은 값으로 가져가면 좀비가 깨어나 확인을 통과한다(#553)
+                    event(epoch == generation ? "takeEqual" : "takeHigher", 1);
+                    System.out.println("TOOK " + id + " from=" + owner + ":" + epoch + " to=" + me + ":" + generation);
                     up.setInt(1, generation);
                     up.setString(2, me);
                     up.setLong(3, now + leaseMs);

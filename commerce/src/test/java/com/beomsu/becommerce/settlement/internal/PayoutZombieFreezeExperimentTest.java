@@ -62,7 +62,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class PayoutZombieFreezeExperimentTest {
 
-    static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("apache/kafka:3.9.1"));
+    /** classic(기본) 또는 consumer(새 그룹 프로토콜 KIP-848, #553). consumer 면 브로커 4.x 와 소비자 JVM 4.4 클라이언트가 필요하다. */
+    static final String PROTOCOL = System.getProperty("zb.protocol", "classic");
+    static final boolean NEW_PROTOCOL = "consumer".equals(PROTOCOL);
+    static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse(
+            System.getProperty("zb.kafka.image", NEW_PROTOCOL ? "apache/kafka:4.4.0" : "apache/kafka:3.9.1")))
+            // 새 프로토콜의 세션 · 하트비트 하한은 브로커 기본값이 45초 · 5초라 #551 칸(세션 6초)을 걸 수 없다. 하한만 내린다
+            .withEnv("KAFKA_GROUP_CONSUMER_MIN_SESSION_TIMEOUT_MS", "3000")
+            .withEnv("KAFKA_GROUP_CONSUMER_MIN_HEARTBEAT_INTERVAL_MS", "500");
 
     static final int PAYOUTS = Integer.getInteger("zb.payouts", 30);
     static final int ZOMBIES = Integer.getInteger("zb.zombies", 3);
@@ -146,6 +153,7 @@ class PayoutZombieFreezeExperimentTest {
         final AtomicInteger frozenVerified = new AtomicInteger();
         final Map<String, AtomicInteger> events = new ConcurrentHashMap<>();
         final AtomicLong lastActivity = new AtomicLong(System.currentTimeMillis());
+        volatile String groupConfig = "";
 
         Run(String layer, String position, long pauseMs, int sessionMs, boolean staticMember, int runNo) {
             this.layer = layer;
@@ -220,14 +228,36 @@ class PayoutZombieFreezeExperimentTest {
             String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
             File log = new File("build/zb-freeze-logs/" + tag + "-" + me + ".log");
             log.getParentFile().mkdirs();
-            return new ProcessBuilder(java, "-Xmx256m", "-cp", System.getProperty("java.class.path"),
+            String cp = System.getProperty("java.class.path");
+            if (NEW_PROTOCOL) {
+                cp = System.getProperty("zb.k4.classpath");
+                if (cp == null) {
+                    throw new IllegalStateException("zb.k4.classpath 없음: experimentTest 태스크로 실행해야 소비자 JVM 이 4.4 클라이언트를 쓴다");
+                }
+            }
+            return new ProcessBuilder(java, "-Xmx256m", "-cp", cp,
                     PayoutZombieConsumerMain.class.getName(),
                     KAFKA.getBootstrapServers(), topic, "zb-" + tag, me, layer,
                     env.getProperty("spring.datasource.url"), env.getProperty("spring.datasource.username"),
                     env.getProperty("spring.datasource.password"), apiBase,
                     Integer.toString(POLL_INTERVAL_MS), Long.toString(LEASE_MS), Integer.toString(sessionMs),
-                    Boolean.toString(staticMember))
+                    Boolean.toString(staticMember), PROTOCOL)
                     .redirectErrorStream(true).redirectOutput(log).start();
+        }
+
+        /** 새 프로토콜은 세션을 클라이언트가 아닌 그룹 설정으로 건다. 설정이 실제로 들어갔는지 읽어서 확인한다. */
+        void setGroupSession() throws Exception {
+            String group = "zb-" + tag;
+            int hb = Math.max(500, Math.min(3_000, sessionMs / 4));
+            var alter = KAFKA.execInContainer("/opt/kafka/bin/kafka-configs.sh", "--bootstrap-server", "localhost:9093",
+                    "--alter", "--entity-type", "groups", "--entity-name", group,
+                    "--add-config", "consumer.session.timeout.ms=" + sessionMs + ",consumer.heartbeat.interval.ms=" + hb);
+            var desc = KAFKA.execInContainer("/opt/kafka/bin/kafka-configs.sh", "--bootstrap-server", "localhost:9093",
+                    "--describe", "--entity-type", "groups", "--entity-name", group);
+            if (alter.getExitCode() != 0 || !desc.getStdout().contains("consumer.session.timeout.ms=" + sessionMs)) {
+                throw new IllegalStateException(tag + " 그룹 세션 설정 실패: " + alter.getStdout() + alter.getStderr() + desc.getStdout());
+            }
+            groupConfig = desc.getStdout().trim();
         }
 
         Result execute() throws Exception {
@@ -238,6 +268,9 @@ class PayoutZombieFreezeExperimentTest {
             int perWave = PAYOUTS / ZOMBIES;
             for (int z = 0; z < ZOMBIES; z++) {
                 zombieIds.add(id(z * perWave + 1));
+            }
+            if (NEW_PROTOCOL) {
+                setGroupSession();
             }
             current = this;
             String apiBase = "http://127.0.0.1:" + server.getAddress().getPort();
@@ -323,6 +356,8 @@ class PayoutZombieFreezeExperimentTest {
             int commitFail = 0;
             int fenced = 0;
             int lookups = 0;
+            int takeEqual = 0;
+            int takeHigher = 0;
             for (var e : d.entrySet()) {
                 String type = e.getKey().substring(2);
                 if (type.equals("revoked") || type.equals("lost")) {
@@ -335,11 +370,15 @@ class PayoutZombieFreezeExperimentTest {
                     fenced += e.getValue();
                 } else if (type.equals("lookupSaved")) {
                     lookups += e.getValue();
+                } else if (type.equals("takeEqual")) {
+                    takeEqual += e.getValue();
+                } else if (type.equals("takeHigher")) {
+                    takeHigher += e.getValue();
                 }
             }
             return new Result(layer, staticMember, sessionMs, pauseMs, position, zombieWoke.size(), zombieStarted.size(),
                     frozenVerified.get(), rebalanced, d.getOrDefault("A:lost", 0) + d.getOrDefault("B:lost", 0),
-                    commitFail, doubled, missing, fenced, lookups, gaps, waveMs, errors);
+                    commitFail, doubled, missing, fenced, lookups, takeHigher, takeEqual, gaps, waveMs, errors);
         }
 
         Map<String, Integer> snapshot() {
@@ -351,12 +390,13 @@ class PayoutZombieFreezeExperimentTest {
 
     record Result(String layer, boolean staticMember, int sessionMs, long pauseMs, String position, int woke, int started,
                   int frozenVerified, int rebalanceEvents, int lostEvents, int commitFailures, int doubled, int missing,
-                  int fencedByUs, int lookupsSaved, List<Long> gapsMs, List<Long> waveMs, int errors) {
+                  int fencedByUs, int lookupsSaved, int takeHigher, int takeEqual, List<Long> gapsMs, List<Long> waveMs,
+                  int errors) {
         String row() {
-            return String.format("| %s | %s | %d | %d | %s | %d/%d | %d | %d | %d | %d | %d | %d | %d | %d | %s | %s | %d |",
+            return String.format("| %s | %s | %d | %d | %s | %d/%d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %s | %s | %d |",
                     layer, staticMember ? "정적" : "동적", sessionMs, pauseMs, position, woke, started, frozenVerified,
-                    rebalanceEvents, lostEvents, commitFailures, doubled, missing, fencedByUs, lookupsSaved, gapsMs, waveMs,
-                    errors);
+                    rebalanceEvents, lostEvents, commitFailures, doubled, missing, fencedByUs, lookupsSaved, takeHigher,
+                    takeEqual, gapsMs, waveMs, errors);
         }
     }
 
@@ -370,16 +410,20 @@ class PayoutZombieFreezeExperimentTest {
         for (String cell : CELLS.split(",")) {
             String[] c = cell.trim().split(":");
             for (String p : POSITIONS.split(",")) {
-                Result r = new Run(c[0], p.trim(), Long.parseLong(c[1]), Integer.parseInt(c[2]), Boolean.parseBoolean(c[3]),
-                        runNo++).execute();
+                Run run = new Run(c[0], p.trim(), Long.parseLong(c[1]), Integer.parseInt(c[2]), Boolean.parseBoolean(c[3]),
+                        runNo++);
+                Result r = run.execute();
                 System.out.println("FZ " + r.row());
+                if (NEW_PROTOCOL) {
+                    System.out.println("FZ 그룹 설정 확인(" + run.tag + "): " + run.groupConfig.replace('\n', ' '));
+                }
                 results.add(r);
             }
         }
-        System.out.printf("FZ 조건: 지급 %d, 좀비 %d, max.poll.interval %dms(세션 경로로만 쫓겨나게), 임대 %dms, 파티션 2, 소비자 2(별도 JVM)%n",
-                PAYOUTS, ZOMBIES, POLL_INTERVAL_MS, LEASE_MS);
-        System.out.println("| 층 | 멤버십 | 세션(ms) | 멈춤(ms) | 멈춘 자리 | 깨어난 좀비 | 정지 확인 | 회수 · 상실 | 상실 | 커밋 실패 | 이중 지급 | 누락 | 우리 쪽 펜싱 | 조회로 막음 | 두 호출 간격(ms) | 물결 완료(ms) | 처리 오류 |");
-        System.out.println("|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---:|");
+        System.out.printf("FZ 조건: 프로토콜 %s, 브로커 %s, 지급 %d, 좀비 %d, max.poll.interval %dms(세션 경로로만 쫓겨나게), 임대 %dms, 파티션 2, 소비자 2(별도 JVM)%n",
+                PROTOCOL, KAFKA.getDockerImageName(), PAYOUTS, ZOMBIES, POLL_INTERVAL_MS, LEASE_MS);
+        System.out.println("| 층 | 멤버십 | 세션(ms) | 멈춤(ms) | 멈춘 자리 | 깨어난 좀비 | 정지 확인 | 회수 · 상실 | 상실 | 커밋 실패 | 이중 지급 | 누락 | 우리 쪽 펜싱 | 조회로 막음 | 큰 토큰 인수 | 같은 토큰 인수 | 두 호출 간격(ms) | 물결 완료(ms) | 처리 오류 |");
+        System.out.println("|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---:|");
         results.forEach(r -> System.out.println(r.row()));
         assertThat(results).allSatisfy(r -> {
             String at = r.layer() + "/" + r.sessionMs() + "/" + r.pauseMs() + "/" + r.position();

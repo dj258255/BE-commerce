@@ -1,0 +1,9 @@
+    SG 기능: 기본으로 켜져 있음: Feature: share.version                             SupportedMinVersion: 0                SupportedMaxVersion: 2                FinalizedVersionLevel: 2                Epoch: 15
+    SG | S0 | 8000 | 6000 | BEFORE_CLAIM | 3/3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 | [8, 9, 7] | [10099, 8116, 8077] | 0 |
+    SG 그룹 설정 확인(sg-S0-8000-6000-before-claim-0): Dynamic configs for group zb-sg-S0-8000-6000-before-claim-0 are:   share.auto.offset.reset=earliest sensitive=false synonyms={DYNAMIC_GROUP_CONFIG:share.auto.offset.reset=earliest, DEFAULT_CONFIG:share.auto.offset.reset=latest}   share.record.lock.duration.ms=6000 sensitive=false synonyms={DYNAMIC_GROUP_CONFIG:share.record.lock.duration.ms=6000, DEFAULT_CONFIG:group.share.record.lock.duration.ms=30000}
+    SG | S0 | 8000 | 6000 | BETWEEN_CHECK_AND_CALL | 3/3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 | [9, 7, 7] | [10322, 8080, 8085] | 0 |
+    SG | S0 | 8000 | 6000 | AFTER_CALL | 3/3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 | [8039, 8037, 8041] | [10299, 8098, 8087] | 0 |
+    SG | S7 | 8000 | 6000 | BEFORE_CLAIM | 3/3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | [] | [10315, 8132, 8117] | 0 |
+    SG | S7 | 8000 | 6000 | BETWEEN_CHECK_AND_CALL | 3/3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | [] | [10381, 8101, 8139] | 0 |
+    SG | S7 | 8000 | 6000 | AFTER_CALL | 3/3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | [] | [10394, 8120, 8156] | 0 |
+    SG 조건: 브로커 apache/kafka:4.4.0, 지급 30, 좀비 3, DB 임대 2000ms, 파티션 2, 소비자 2(별도 JVM, 4.4 클라이언트, 명시 확인, 한 건씩 획득)

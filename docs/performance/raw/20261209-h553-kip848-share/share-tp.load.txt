@@ -1,0 +1,2 @@
+시작 2026-12-09 10:20:21 load averages: 2.61 2.79 3.45
+끝 2026-12-09 10:22:32 load averages: 2.76 2.90 3.41 BUILD SUCCESSFUL
