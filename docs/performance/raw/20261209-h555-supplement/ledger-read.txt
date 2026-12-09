@@ -1,0 +1,19 @@
+READ 조건 | workers=8 ops=300 cs=2ms rounds=3 집계 주기=100ms mysql=8.4.13 격리=REPEATABLE-READ
+READ | round | mode | reads | decreases | max_drop | under | over | read_p50_us | read_p95_us | pending_p95 | behind_true_p95 | final_ok |
+READ | 1 | SNAPSHOT_ONLY | 473 | 0 | 0 | 0 | 0 | 1052 | 1336 | 0 | 181 | true |
+READ | 1 | SEP_SNAP_FIRST | 405 | 2 | 172 | 2 | 0 | 1703 | 2102 | 179 | 0 | true |
+READ | 1 | SEP_PENDING_FIRST | 379 | 2 | 188 | 0 | 2 | 1667 | 2036 | 182 | 0 | true |
+READ | 1 | CONSISTENT | 317 | 0 | 0 | 0 | 0 | 2496 | 2896 | 189 | 0 | true |
+READ | 2 | SNAPSHOT_ONLY | 469 | 0 | 0 | 0 | 0 | 976 | 1217 | 0 | 188 | true |
+READ | 2 | SEP_SNAP_FIRST | 405 | 1 | 183 | 1 | 0 | 1617 | 2093 | 184 | 0 | true |
+READ | 2 | SEP_PENDING_FIRST | 381 | 2 | 189 | 0 | 2 | 1649 | 1996 | 185 | 0 | true |
+READ | 2 | CONSISTENT | 314 | 0 | 0 | 0 | 0 | 2495 | 2960 | 187 | 0 | true |
+READ | 3 | SNAPSHOT_ONLY | 469 | 0 | 0 | 0 | 0 | 951 | 1179 | 0 | 190 | true |
+READ | 3 | SEP_SNAP_FIRST | 381 | 1 | 182 | 1 | 0 | 1635 | 2012 | 186 | 0 | true |
+READ | 3 | SEP_PENDING_FIRST | 380 | 5 | 185 | 0 | 5 | 1645 | 2068 | 184 | 0 | true |
+READ | 3 | CONSISTENT | 313 | 0 | 0 | 0 | 0 | 2499 | 2882 | 185 | 0 | true |
+READ-SUM | mode | reads | decreases | max_drop | under | over |
+READ-SUM | SNAPSHOT_ONLY | 1411 | 0 | 0 | 0 | 0 |
+READ-SUM | SEP_SNAP_FIRST | 1191 | 4 | 183 | 4 | 0 |
+READ-SUM | SEP_PENDING_FIRST | 1140 | 9 | 189 | 0 | 9 |
+READ-SUM | CONSISTENT | 944 | 0 | 0 | 0 | 0 |

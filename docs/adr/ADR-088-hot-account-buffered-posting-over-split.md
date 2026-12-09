@@ -2,7 +2,7 @@
 
 - 상태: **채택**(조건부 설계 결정, 코드 변경 없음)
 - 날짜: 2026-11-27
-- 관련: 이슈 #494(측정 전 예측 · 기준과 댓글), [ADR-025](ADR-025-ledger-balance-read-strategy.md)(잔액은 SUM, 스냅샷은 조건부),
+- 관련: 이슈 #494(측정 전 예측 · 기준과 댓글), #555(출금 계정 · 바로 맞는 읽기 · 동시성 보완), [ADR-025](ADR-025-ledger-balance-read-strategy.md)(잔액은 SUM, 스냅샷은 조건부),
   [ADR-004](ADR-004-stock-deduction-locking.md)(조건부 UPDATE),
   [37-결제-원장의-hot-entity와-처리량.md](../37-결제-원장의-hot-entity와-처리량.md),
   `LedgerHotEntityContentionMySqlTest`, `LedgerHotAccountMitigationMySqlTest`,
@@ -73,13 +73,47 @@
    - 같은 하네스의 다른 두 유효 실행에서도 77.8%와 74.0%로 80% 아래
 3. 후보가 둘 이상일 때만 쓰는 우선순위라 적용하지 않음
 
+## 보완 측정(2026-12-09, #555)
+
+예측과 판정 기준은 측정 전에 #555에 적음. 자세한 표와 원자료 경로는 docs/37의 #555 절
+
+출금이 있는 핫 계정(워커 8, 출금 1~10, 잔액 넉넉 / 끝에 모자람, 3회)
+- false reject는 거절 직후 그 계정 전체 잔액이 출금액 이상인 거절(출금만 있어 잔액이 줄기만 하므로 엄밀)
+
+| 모양 | COLD 대비 처리량(넉넉) | false reject(넉넉) | false reject(모자람) | 초과 출금 |
+|---|---:|---:|---:|---:|
+| HOT(한 행 조건부 UPDATE) | 16.4% | 0 | 0 | 0 |
+| SPLIT-4(행마다 잔고 검사) | 51.6% | 0 | 97 | 0 |
+| SPLIT-16 | 84.7% | 76 | 843 | 0 |
+| BATCH(계정별 직렬 배치 쓰기) | 58.8% | 0 | 0 | 0 |
+
+- 판정: 안전 기준은 모두 통과. BATCH는 해법 기준(70% 이상이고 SPLIT-16 이상)에 못 미침
+- 결과를 본 뒤 워커 32로 더 잰 탐색에서 BATCH는 84.0%, false reject 0, SPLIT-16은 55.3%에 false reject 89
+  → 판정은 바꾸지 않고 다시 볼 조건의 근거로만 씀
+
+바로 맞는 잔액 읽기(버퍼 기장 위, 2ms마다 읽기, 3회)
+- 스냅샷 먼저 따로 읽기는 undercount 4, 미반영 합 먼저는 overcount 9
+- `WITH CONSISTENT SNAPSHOT` 안에서 둘 다 읽으면 944번 모두 이상 0 → 판정 기준 통과로 결정에 넣음
+- 예측(p95 2ms 아래)은 빗나감. 2.9~3.0ms로 스냅샷 행만 읽을 때(1.2~1.3ms)의 약 2.3배
+
+집계기 하나의 동시성(COLD · BUFFER, 3회)
+- 워커 32에서 BUFFER는 COLD의 102.0%, 반영 지연 p95 124~129ms
+- 워커 64에서 103.5%, p95 149~151ms → 기준(300ms 아래) 통과
+
+측정 중 바깥 오염
+- 같은 맥의 다른 세션이 Rust 빌드를 띄엄띄엄 돌림
+- 2초마다 CPU 20% 넘는 빌드 프로세스를 세서 표본이 잡힌 실행은 버리고 다시 돌림(`*-contaminated-try*`)
+
 ## 결정
 
 - 잔액 스냅샷을 만들게 되면 분개 트랜잭션 안에서 잔액 행을 갱신하지 않음
   → 분개는 지금처럼 INSERT만 함
   → 집계기 하나가 주기마다 모아 잔액 행에 한 번 반영
 - 집계기는 비잠금 읽기로 고른 분개만 PK로 잠가 표시(아래 측정 결함 3)
-- 바로 맞는 잔액이 필요한 읽기는 스냅샷에 아직 반영하지 않은 분개의 합을 더함(이 읽기 비용은 재지 않음)
+- 바로 맞는 잔액이 필요한 읽기는 스냅샷 행과 아직 반영하지 않은 분개의 합을 `START TRANSACTION WITH CONSISTENT SNAPSHOT` 하나 안에서 읽음(#555)
+  → 따로 읽으면 두 읽기 사이에 집계기가 커밋해 덜 세거나 더 셈
+- 출금이 있는 계정은 한 행 조건부 UPDATE로 둠(#555)
+  → 하위 행 분할은 잔액이 남아 있는데 거절하고 계정별 직렬 배치 쓰기는 기준 처리량에 못 미침
 - 하위 계정 분할은 만들지 않음
 - 지금 코드는 바꾸지 않음
   → 원장이 append-only와 SUM이라 핫 행이 없기 때문
@@ -90,26 +124,30 @@
   → 주기 100ms에서 p95 113ms, 최대 163ms
 - 출금(차감)이 있는 계정에는 쓸 수 없음
   → 늦은 잔액으로 잔고를 검사하면 초과 출금이 남
-  → 출금 계정은 한 행 조건부 UPDATE(ADR-004 방식)로 두고 직렬화 비용을 감수
+  → 출금 계정은 한 행 조건부 UPDATE(ADR-004 방식)로 두고 직렬화 비용을 감수(#555에서 COLD의 16.4%)
+- 바로 맞는 잔액 읽기는 스냅샷 행만 읽을 때보다 약 2.3배 걸림(#555, p95 2.9~3.0ms 대 1.2~1.3ms)
 - 집계기가 멈추면 잔액 행이 계속 늦어짐
   → 반영 안 된 분개 수와 가장 오래된 분개의 나이를 알림으로 봐야 함
   → 이 알림은 아직 없음
 
-## 같은 쪽을 고른 외부 사례(2026-12-09 추가, #553)
+## 같은 쪽을 고른 외부 사례(2026-12-09 추가, #553 · #555에서 원문 확인)
 
 - Uber "Zero-Sum by Design: 10 Years of Uber's Payments Platform"(2026-08-06)
   → "frequently updating the same ledger row posed a significant hurdle to serialized write performance"
   → 해법은 "a specialized, serialized batch-write mechanism", 결과는 "a 10x increase in throughput for these high-traffic entities"
-- 한 행에 분개마다 쓰지 않고 모아서 한 번 쓴다는 점에서 이 ADR의 버퍼 기장과 같은 방향
-- 원문은 하위 계정 분할을 해법으로 들지 않음
-- 기법의 세부는 원문이 링크한 별도 글(`/blog/high-throughput-processing/`)에 있고 그 글은 읽지 않음
-  → 집계 주기나 출금 계정 처리가 이 ADR과 같은지는 확인하지 않음
-- 다시 재지 않음. 10배라는 수치는 Uber의 환경 값이라 이 ADR의 94.5%와 견주지 않음
+- 기법의 세부는 Uber "Building High Throughput Payment Account Processing"(2026-03-05)
+  → "group operations by user account into time-bounded batches (250 millisecond windows)", 조정은 Redis
+  → 배치마다 계정을 한 번 읽고 "Applies all operations in the batch to the account state in memory", 쓰기는 "optimistic locking"
+  → 하위 행 분할은 "complicates the single-balance concept and hot account detection"이라며 버림
+  → 초과 출금이나 잔액 부족 처리는 원문에 없음
+- 한 행에 분개마다 쓰지 않고 모아서 한 번 쓴다는 점에서 이 ADR의 버퍼 기장과 같은 방향이고 분할을 버린 것도 같음
+- #555의 BATCH는 창 없이 앞 배치가 끝나면 모으는 모양이라 Uber의 250ms 창과 같은 구현이 아님
+- 10배라는 수치는 Uber의 환경 값이라 이 ADR의 비율과 견주지 않음
 
 ## 다시 볼 조건
 
-- 출금이 몰리는 핫 계정이 생기면 행별 잔고 검사를 하는 분할이나 계정별 직렬 배치 쓰기를 다시 측정
-- 동시 쓰기가 8보다 크게 늘면 집계기 하나가 따라가는지 다시 측정
+- 출금 계정에 동시 호출이 크게 늘면 계정별 직렬 배치 쓰기를 다시 측정(아래 #555 탐색 참고)
+- 동시 쓰기가 64보다 크게 늘면 집계기 하나가 따라가는지 다시 측정
 - 이 측정은 한 맥에서 다른 작업 부하 위에 실행했으므로 운영 하드웨어의 절대 처리량으로 읽지 않음
 
 ## 측정 결함 세 가지(판정 기준은 바꾸지 않음)
@@ -135,4 +173,9 @@
 # 모양 · 회차 · 집계 회차 추적
 ./gradlew -p commerce measurementTest --tests '*LedgerHotAccountMitigationMySqlTest' \
   -Dledger.hot.shapes=COLD,BUFFER -Dledger.hot.rounds=1 -Dledger.hot.trace=true
+# #555 출금 계정 · 바로 맞는 읽기 · 집계기 동시성
+./gradlew -p commerce measurementTest --tests '*LedgerHotDebitExperimentTest'
+./gradlew -p commerce measurementTest --tests '*LedgerHotAccountMitigationMySqlTest' \
+  -Dledger.hot.shapes=COLD,BUFFER -Dledger.hot.workers=64 -Dledger.hot.rounds=3 \
+  -Dspring.modulith.test.skip-optimizations=true
 ```

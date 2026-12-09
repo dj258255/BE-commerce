@@ -190,7 +190,39 @@ L7을 멈춤 40초로 다시 돌렸다(TTL 30초): 선점 전 0 · 검사와 호
 
 - 은행 API 100ms, 이중 지급 · 누락 0
 - **측정 전 기준 "공유 그룹이 3배 이상"에 못 미쳐 탈락(2.7~2.8배).** 예측은 소비자 그룹 약 9건/s는 맞고 공유 그룹 약 35건/s는 틀렸다
-- 한 건에 붙는 시간이 공유 그룹 약 68ms(168ms − 은행 100ms), 소비자 그룹 약 16ms. 한 건씩 획득하고 한 건마다 `commitSync`로 확인을 보낸 설정이라 그 왕복으로 본다. 원인을 나눠 재지는 않았다
+- 한 건에 붙는 시간이 공유 그룹 약 68ms(168ms − 은행 100ms), 소비자 그룹 약 16ms. 한 건씩 획득하고 한 건마다 `commitSync`로 확인을 보낸 설정이라 그 왕복으로 본다. 원인을 나눠 재지는 않았다. **#555에서 나눠 재 보니 이 추정은 틀렸다(아래)**
+
+### 확인 방식 격자와 시간 분해 (#555)
+
+- 예측과 기준은 #555. 확인 방식 SYNC1 · IMPLICIT1 · BATCH10 × 소비자 2 · 4 · 8 × 5회, 대조군 소비자 그룹 파티션 1 · 파티션 = 소비자 수
+- 소비자 두 종류 모두 배치마다 `TBATCH n= poll= db= bank= hooks= ack= batch=`(µs)를 찍고 테스트가 건당 ms로 나눠 표에 붙인다
+- 맥의 syspolicyd가 묶여 colima VM 안 컨테이너에서 돌렸고 테스트 JVM에 `-Dsun.net.httpserver.nodelay=true`를 줬다(리눅스 loopback의 호출마다 약 40ms를 없앰. 켠 뒤 소비자 그룹 P1 8.6건/s로 #553과 같음)
+- 다른 세션 빌드가 겹친 행은 빼고 깨끗한 행 3개 이상인 칸만 중앙값
+
+| 소비자 4 | 건/s | P1 대비 | 깨끗한 행 | poll | db | bank | hooks | ack | 상한 대비 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 소비자 그룹 P1 | 8.9 | 1.00배 | 3/5 | 0.4 | 6.3 | 101.0 | 1.4 | 2.1 | 99% |
+| 소비자 그룹 P4 | 30.5 | 3.43배 | 3/5 | 1.8 | 8.0 | 100.8 | 2.2 | 2.1 | 88% |
+| 공유 SYNC1 | (25.1) | (2.82배) | 2/5 | 5.0 | 6.8 | 100.9 | 1.6 | 2.8 | 75% |
+| 공유 IMPLICIT1 | 25.3 | 2.84배 | 3/5 | 6.1 | 7.5 | 100.9 | 2.2 | 0.0 | 74% |
+| 공유 BATCH10 | 26.05 | 2.93배 | 4/5 | 2.3 | 6.5 | 100.8 | 1.4 | 0.4 | 73% |
+
+- 시간 열은 건당 ms. 상한은 "소비자 수 ÷ 건당 처리 시간 합"(P1은 1 ÷ 합)
+- **판정: 어느 확인 방식도 3배 미만이라 "공유 그룹 자체의 비용".** SYNC1은 깨끗한 행이 2개라 괄호는 다섯 행 전부의 값
+- 한 건을 처리하는 동안 붙는 시간은 두 그룹이 같고(은행 100ms에 10~18ms) poll과 ack는 몇 ms다. 모자란 처리량은 처리 시간 밖, 빈 poll에서 기다린 시간으로 보이나 브로커 쪽은 재지 않았다
+- 소비자 2에서도 같은 모양이다(P1 8.9, P2 16.1, 공유 IMPLICIT1 14.9 · BATCH10 14.5건/s, 상한 대비 공유 84% · P2 94%, SYNC1은 깨끗한 행 2개)
+- 소비자 8은 깨끗한 행 3개인 칸이 공유 IMPLICIT1(40.5건/s, 상한 대비 59%)뿐이다. 다섯 행 전부로는 P8 43.2~55.2, 공유 36.8~41.8건/s
+- 모든 행 이중 지급 0, 누락 0
+- 원자료 [`raw/20261209-h555-supplement/share-grid.txt`](raw/20261209-h555-supplement/share-grid.txt), 행마다 끝 두 열이 시작 · 끝 epoch이고 같은 폴더 `rustc-2s.txt`가 2초 표본
+
+### 새 프로토콜 rebalance 연타 (#555)
+
+- 파티션 8, 안정 소비자 4, 소비자를 1~3초 수명으로 계속 띄웠다 죽임(SIGTERM · SIGKILL 번갈아), 지급 400, 은행 50ms, 세션 6초, L7, 4회
+- 기준: 3회 모두 이중 지급 0 · 누락 0 · 같은 토큰 인수 0
+- 회차마다 띄운 소비자 8~21, 배정 24~38 · 회수 14~19, `FENCED` 전환 12~24
+- 4회 모두 이중 지급 0 · 누락 0 · 같은 토큰 인수 0, `STALE_MEMBER_EPOCH` 0줄(1회는 바깥 빌드가 겹쳐 판정은 2~4회로 함)
+- 두 번 처리된 지급 1~5건은 모두 후임 토큰이 컸고 조회가 막았다. "낡음으로 건너뜀" 0
+- 원자료 [`raw/20261209-h555-supplement/churn.txt`](raw/20261209-h555-supplement/churn.txt)
 
 
 - 위 표의 좀비는 `Thread.sleep` 이다. 프로세스째 멈추는 세션 경로는 #551 절에서 따로 쟀고 층의 성적은 같았다
@@ -205,4 +237,6 @@ L7을 멈춤 40초로 다시 돌렸다(TTL 30초): 선점 전 0 · 검사와 호
 
 새 프로토콜 · 공유 그룹 재현(콜리마 등 도커 소켓 지정 시 `DOCKER_HOST`와 `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE`도):
 - `./gradlew -p commerce experimentTest --rerun --tests '*PayoutZombieFreeze*' -Dzb.protocol=consumer`(약 26분)
-- `./gradlew -p commerce experimentTest --rerun --tests '*PayoutShareGroupExperimentTest'`(좀비 약 9분, 처리량 약 2분), 파티션 2 대조는 `-Dzb.share.partitions=2 -Dzb.share.cells=S0:8000:6000,S7:8000:6000`
+- `./gradlew -p commerce experimentTest --rerun --tests '*PayoutShareGroupExperimentTest.zombies' --tests '*PayoutShareGroupExperimentTest.throughput'`(좀비 약 9분, 처리량 약 2분), 파티션 2 대조는 `-Dzb.share.partitions=2 -Dzb.share.cells=S0:8000:6000,S7:8000:6000`
+- 확인 방식 격자(#555, 약 32분): `./gradlew -p commerce experimentTest --rerun --tests '*PayoutShareGroupExperimentTest.throughputGrid' -Dzb.tp.rounds=5`
+- rebalance 연타(#555): `./gradlew -p commerce experimentTest --rerun --tests '*PayoutShareGroupExperimentTest.churn' -Dzb.churn.rounds=4`

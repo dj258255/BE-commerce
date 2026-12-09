@@ -1,0 +1,20 @@
+DEBIT 조건 | workers=32 ops=200 cs=2ms rounds=3 fills=0.95 shapes=COLD,HOT,SPLIT-16,BATCH mysql=8.4.13
+DEBIT | fill | round | shape | ops | elapsed_ms | tput | p50 | p95 | p99 | accepted | rejected | false_reject | overdraft | balance_ok | lock_waits | batches | batch_avg |
+DEBIT | 0.95 | 1 | COLD | 6400 | 1979 | 3234.0 | 9 | 12 | 32 | 6400 | 0 | 0 | 0 | true | 0 | 0 | 0.0 |
+DEBIT | 0.95 | 1 | HOT | 6400 | 29551 | 216.6 | 143 | 173 | 205 | 6400 | 0 | 0 | 0 | true | 6399 | 0 | 0.0 |
+DEBIT | 0.95 | 1 | SPLIT-16 | 6400 | 3165 | 2022.1 | 11 | 39 | 60 | 6371 | 29 | 29 | 0 | true | 4667 | 0 | 0.0 |
+DEBIT | 0.95 | 1 | BATCH | 6400 | 2140 | 2990.7 | 10 | 11 | 18 | 6400 | 0 | 0 | 0 | true | 0 | 400 | 16.0 |
+DEBIT | 0.95 | 2 | COLD | 6400 | 2033 | 3148.1 | 8 | 15 | 22 | 6400 | 0 | 0 | 0 | true | 0 | 0 | 0.0 |
+DEBIT | 0.95 | 2 | HOT | 6400 | 29306 | 218.4 | 138 | 169 | 288 | 6400 | 0 | 0 | 0 | true | 6399 | 0 | 0.0 |
+DEBIT | 0.95 | 2 | SPLIT-16 | 6400 | 3527 | 1814.6 | 13 | 41 | 63 | 6358 | 42 | 42 | 0 | true | 4767 | 0 | 0.0 |
+DEBIT | 0.95 | 2 | BATCH | 6400 | 2247 | 2848.2 | 10 | 14 | 26 | 6400 | 0 | 0 | 0 | true | 0 | 400 | 16.0 |
+DEBIT | 0.95 | 3 | COLD | 6400 | 2626 | 2437.2 | 10 | 25 | 37 | 6400 | 0 | 0 | 0 | true | 0 | 0 | 0.0 |
+DEBIT | 0.95 | 3 | HOT | 6400 | 28802 | 222.2 | 140 | 164 | 196 | 6400 | 0 | 0 | 0 | true | 6399 | 0 | 0.0 |
+DEBIT | 0.95 | 3 | SPLIT-16 | 6400 | 3157 | 2027.2 | 11 | 40 | 57 | 6381 | 19 | 19 | 0 | true | 4639 | 0 | 0.0 |
+DEBIT | 0.95 | 3 | BATCH | 6400 | 2054 | 3115.9 | 9 | 11 | 19 | 6400 | 0 | 0 | 0 | true | 0 | 400 | 16.0 |
+DEBIT-SUM fill=0.95 (회차별 COLD 대비 비율의 중앙값)
+DEBIT-SUM | fill | shape | tput_vs_cold(med) | tput_vs_cold(min~max) | p95_vs_cold(med) | false_reject(sum) | overdraft(sum) | balance_ok |
+DEBIT-SUM | 0.95 | COLD | 100.0% | 100.0~100.0% | 1.00x | 0 | 0 | true |
+DEBIT-SUM | 0.95 | HOT | 6.9% | 6.7~9.1% | 11.27x | 0 | 0 | true |
+DEBIT-SUM | 0.95 | SPLIT-16 | 62.5% | 57.6~83.2% | 2.73x | 90 | 0 | true |
+DEBIT-SUM | 0.95 | BATCH | 92.5% | 90.5~127.8% | 0.92x | 0 | 0 | true |

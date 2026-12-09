@@ -1,0 +1,99 @@
+== ledger-debit 시작 15:16:55 | load averages: 7.62 6.52 6.33
+== ledger-debit 끝 15:19:25 종료코드 0 | load averages: 8.01 6.71 6.41
+== ledger-read 시작 15:19:25 | load averages: 8.01 6.71 6.41
+== ledger-read 끝 15:19:56 종료코드 0 | load averages: 6.95 6.58 6.37
+== ledger-buffer-w32 시작 15:19:56 | load averages: 7.03 6.60 6.38
+== ledger-buffer-w32 끝 15:20:01 종료코드 0 | load averages: 7.03 6.60 6.38
+== ledger-buffer-w64 시작 15:20:01 | load averages: 7.03 6.60 6.38
+== ledger-buffer-w64 끝 15:20:05 종료코드 0 | load averages: 6.95 6.59 6.38
+== share-grid 시작 15:20:05 | load averages: 6.95 6.59 6.38
+== share-grid 끝 15:26:58 종료코드 1 | load averages: 1.72 2.93 4.57
+== churn 시작 15:26:58 | load averages: 1.72 2.93 4.57
+== ledger-buffer-w32 시작 15:36:16 | load averages: 10.35 5.71 4.93
+== ledger-buffer-w32 끝 15:36:55 종료코드 0 | load averages: 17.52 8.25 5.90
+== ledger-buffer-w64 시작 15:36:55 | load averages: 17.52 8.25 5.90
+== ledger-buffer-w64 끝 15:38:03 종료코드 0 | load averages: 53.76 20.27 10.55
+== share-grid 시작 15:38:03 | load averages: 53.76 20.27 10.55
+== share-grid 중단 15:38:17 부하 53으로 멈춤(다른 세션 rustc). 결과 버림 | load averages: 59.04 23.04 11.71
+== 조용해짐 15:54:33 | load averages: 6.19 9.81 11.11
+== ledger-buffer-w32 시작 15:54:33 | load averages: 6.19 9.81 11.11
+== ledger-buffer-w32 끝 15:55:07 종료코드 0 | load averages: 13.67 11.08 11.51
+== ledger-buffer-w64 시작 15:55:08 | load averages: 13.67 11.08 11.51
+== 15:55 이후 중단: w32 재측정 3회차 중 다른 세션 rustc 재개(원자료 *-rustc2-discarded). 단계마다 rustc 감시로 바꿈 | load averages: 26.60 14.18 12.60
+== 16:19:52 감시 신호를 CPU 20% 이상 rustup·/target/·Xcode ld 프로세스로 바꿔 다시 시작(멈춘 cargo test 2개가 조건을 막음). 상시 부하: 안드로이드 에뮬레이터 qemu 약 30%
+== ledger-debit 시도1 시작 16:20:54 | load averages: 5.33 5.80 9.19
+== ledger-debit 시도1 끝 16:22:29 종료코드 0 바깥빌드표본 2 | 46 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit.txt | load averages: 6.67 6.23 9.00
+== ledger-debit 시도2 시작 16:23:31 | load averages: 4.95 5.79 8.64
+== ledger-debit 시도2 끝 16:25:03 종료코드 0 바깥빌드표본 0 | 46 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit.txt | load averages: 5.26 5.75 8.33
+== ledger-read 시도1 시작 16:26:06 | load averages: 3.36 5.14 7.92
+== ledger-read 시도1 끝 16:26:35 종료코드 0 바깥빌드표본 0 | 19 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-read.txt | load averages: 4.16 5.15 7.83
+== ledger-buffer-w32 시도1 시작 16:27:38 | load averages: 2.93 4.63 7.44
+== ledger-buffer-w32 시도1 끝 16:27:58 종료코드 0 바깥빌드표본 0 | 10 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-buffer-w32.txt | load averages: 3.65 4.67 7.39
+== ledger-buffer-w64 시도1 시작 16:29:00 | load averages: 5.51 4.96 7.30
+== ledger-buffer-w64 시도1 끝 16:29:27 종료코드 0 바깥빌드표본 0 | 10 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-buffer-w64.txt | load averages: 8.63 5.68 7.49
+== ledger-debit-w32 시도1 시작 16:31:01 | load averages: 5.59 5.53 7.25
+== ledger-debit-w32 시도1 끝 16:33:02 종료코드 0 바깥빌드표본 2 | 20 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit-w32.txt | load averages: 5.60 5.73 7.11
+== ledger-debit-w32 시도2 시작 16:34:05 | load averages: 5.19 5.60 6.96
+== ledger-debit-w32 시도2 끝 16:36:07 종료코드 0 바깥빌드표본 3 | 20 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit-w32.txt | load averages: 7.63 6.16 6.98
+== ledger-debit-w32 시도3 시작 16:38:39 | load averages: 5.10 5.38 6.51
+== ledger-debit-w32 시도3 끝 16:40:42 종료코드 0 바깥빌드표본 3 | 20 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit-w32.txt | load averages: 5.91 5.72 6.50
+== share-grid 시도1 시작 16:43:01 | load averages: 4.46 5.43 6.27
+== 16:43:51 share-grid 시도1 중단: 5분 동안 바깥 빌드 표본 7개. 격자 · 연타는 행마다 시각을 찍어 행 단위로 가르기로 바꿈(결과 보기 전). 격자 5회차, 칸마다 깨끗한 행 3개 이상일 때만 중앙값
+== ledger-debit-w32 시도1 시작 17:02:43 | load averages: 5.48 5.63 5.66
+== ledger-debit-w32 시도1 끝 17:04:45 종료코드 0 바깥빌드표본 8 | 20 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit-w32.txt | load averages: 5.74 5.62 5.65
+== ledger-debit-w32 시도2 시작 17:05:48 | load averages: 4.46 5.26 5.51
+== ledger-debit-w32 시도2 끝 17:07:48 종료코드 0 바깥빌드표본 1 | 20 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit-w32.txt | load averages: 5.84 5.28 5.47
+== ledger-debit-w32 시도3 시작 17:09:42 | load averages: 4.88 5.12 5.37
+== ledger-debit-w32 시도3 끝 17:11:42 종료코드 0 바깥빌드표본 0 | 20 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ledger-debit-w32.txt | load averages: 5.91 5.59 5.53
+== share-grid 시도1 시작 17:12:44 | load averages: 4.24 5.17 5.38
+== 17:32:39 share-grid 시도1 중단: 테스트 JVM이 컨텍스트 시작 중 LZ4 네이티브 라이브러리 System.load 에서 18분 멈춤(jstack, CPU 0%, consumer 0). 측정 전 멈춤이라 결과 없음. 격자부터 다시
+== 17:35:43 바로잡음: 16:43 share-grid 시도1(JVM 94629)도 jstack으로 보니 같은 LZ4 System.load 에서 49분 멈춰 있었음(측정 시작 전). syspolicyd CPU 약 100%. 단독 시험(java + lz4-java 1.11.2 fastestInstance)도 90초 넘김. 단계마다 이 시험이 30초 안에 끝날 때까지 기다리게 바꿈
+== 17:37:06 lz4 네이티브 로드 30초 넘김(syspolicyd 99.5%), 60초 뒤 다시
+== 17:38:36 lz4 네이티브 로드 30초 넘김(syspolicyd 108.9%), 60초 뒤 다시
+== 17:40:06 lz4 네이티브 로드 30초 넘김(syspolicyd 110.6%), 60초 뒤 다시
+== 17:41:37 lz4 네이티브 로드 30초 넘김(syspolicyd 109.9%), 60초 뒤 다시
+== 17:43:07 lz4 네이티브 로드 30초 넘김(syspolicyd 110.4%), 60초 뒤 다시
+== 17:44:37 lz4 네이티브 로드 30초 넘김(syspolicyd 98.6%), 60초 뒤 다시
+== 17:46:07 lz4 네이티브 로드 30초 넘김(syspolicyd 103.3%), 60초 뒤 다시
+== 17:47:37 lz4 네이티브 로드 30초 넘김(syspolicyd 126.9%), 60초 뒤 다시
+== 17:49:07 lz4 네이티브 로드 30초 넘김(syspolicyd 99.9%), 60초 뒤 다시
+== 17:50:37 lz4 네이티브 로드 30초 넘김(syspolicyd 100.0%), 60초 뒤 다시
+== 17:52:07 lz4 네이티브 로드 30초 넘김(syspolicyd 100.0%), 60초 뒤 다시
+== 17:53:37 lz4 네이티브 로드 30초 넘김(syspolicyd 100.0%), 60초 뒤 다시
+== 17:55:08 lz4 네이티브 로드 30초 넘김(syspolicyd 99.8%), 60초 뒤 다시
+== 18:13:43 lz4 네이티브 로드 30초 넘김(syspolicyd 99.1%), 60초 뒤 다시
+== 18:18:37 lz4 네이티브 로드 30초 넘김(syspolicyd 99.3%), 60초 뒤 다시
+== 18:22:30 lz4 네이티브 로드 30초 넘김(syspolicyd 98.4%), 60초 뒤 다시
+== 18:25:35 lz4 네이티브 로드 30초 넘김(syspolicyd 93.0%), 60초 뒤 다시
+== 19:57:09 lz4 네이티브 로드 30초 넘김(syspolicyd 104.4%), 60초 뒤 다시
+== 20:58:05 lz4 네이티브 로드 30초 넘김(syspolicyd 100.1%), 60초 뒤 다시
+== 21:10:37 lz4 네이티브 로드 30초 넘김(syspolicyd 108.5%), 60초 뒤 다시
+== 22:16:33 lz4 네이티브 로드 30초 넘김(syspolicyd 99.9%), 60초 뒤 다시
+== 22:24:27 lz4 네이티브 로드 30초 넘김(syspolicyd 115.3%), 60초 뒤 다시
+== 22:33:09 lz4 네이티브 로드 30초 넘김(syspolicyd 110.3%), 60초 뒤 다시
+== 22:51:56 lz4 네이티브 로드 30초 넘김(syspolicyd 109.7%), 60초 뒤 다시
+== 23:40:12 17:37~22:33 내내 syspolicyd 약 100%로 새 dylib · 새 실행 파일 열기가 막혀(다른 세션 cargo test 도 수 시간 멈춤) 남은 단계를 colima k5 VM 안 컨테이너(eclipse-temurin:21-jdk, Gradle 8.12, 의존성은 맥 캐시 읽기 전용)에서 돌림. 리눅스 loopback 에서 가짜 은행 HttpServer 호출마다 약 40ms(Nagle · delayed ACK)가 붙어 테스트 JVM 에 -Dsun.net.httpserver.nodelay=true. 작은 시험에서 group-P1 8.6건/s 로 #553 맥 실측 8.6~8.7 과 같음(켜기 전 3.4건/s, 원자료 scratchpad dsmoke.txt · dsmoke2.txt 를 raw 에 복사). 격자 결과를 보기 전에 정함
+== share-grid 시도1 시작 23:41:25 | load averages: 3.79 4.49 4.61
+== share-grid 시도1 끝 00:13:34 종료코드 0 바깥빌드표본 220 | 93 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/share-grid.txt | load averages: 3.04 5.97 7.28
+== churn 시도1 시작 00:14:36 | load averages: 2.49 5.25 6.92
+== churn 시도1 끝 00:18:15 종료코드 0 바깥빌드표본 10 | 7 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/churn.txt | load averages: 2.98 4.35 6.17
+== ooo-crash-1 시도1 시작 00:28:43 | load averages: 4.00 14.30 13.97
+== ooo-crash-1 시도1 끝 00:31:09 종료코드 0 바깥빌드표본 6 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-1.txt | load averages: 3.61 10.33 12.41
+== ooo-crash-1 시도2 시작 00:33:57 | load averages: 4.62 8.34 11.22
+== ooo-crash-1 시도2 끝 00:36:29 종료코드 0 바깥빌드표본 15 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-1.txt | load averages: 9.97 10.24 11.59
+== ooo-crash-1 시도3 시작 00:37:54 | load averages: 4.73 8.44 10.77
+== ooo-crash-1 시도3 끝 00:40:19 종료코드 0 바깥빌드표본 7 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-1.txt | load averages: 3.42 6.58 9.65
+== 00:40:29 ooo-crash 값을 보기 전에 정함: 불일치(정지 상태 불일치) 판정은 오염된 시도까지 모든 실행을 넣고, 다시 읽는 시간 범위는 바깥 빌드 표본 0인 실행으로만 내며 오염 실행 값은 따로 적음
+== ooo-crash-1 시도4 시작 00:41:21 | load averages: 2.77 5.73 9.10
+== ooo-crash-1 시도4 끝 00:43:58 종료코드 0 바깥빌드표본 56 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-1.txt | load averages: 18.92 11.04 10.69
+== ooo-crash-1 시도5 시작 00:49:41 | load averages: 2.88 6.52 8.75
+== ooo-crash-1 시도5 끝 00:52:05 종료코드 0 바깥빌드표본 0 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-1.txt | load averages: 4.18 5.73 8.09
+== ooo-crash-2 시도1 시작 00:53:08 | load averages: 2.44 4.93 7.61
+== ooo-crash-2 시도1 끝 00:55:31 종료코드 0 바깥빌드표본 0 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-2.txt | load averages: 2.88 4.18 6.89
+== ooo-crash-3 시도1 시작 00:56:34 | load averages: 3.39 4.08 6.67
+== ooo-crash-3 시도1 끝 00:59:09 종료코드 0 바깥빌드표본 30 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-3.txt | load averages: 5.35 5.48 6.87
+== ooo-crash-3 시도2 시작 01:00:59 | load averages: 2.64 4.50 6.31
+== ooo-crash-3 시도2 끝 01:03:24 종료코드 0 바깥빌드표본 4 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-3.txt | load averages: 3.69 4.31 5.95
+== ooo-crash-3 시도3 시작 01:04:26 | load averages: 2.74 3.93 5.70
+== ooo-crash-3 시도3 끝 01:06:52 종료코드 0 바깥빌드표본 0 | 5 lines -> ~/Desktop/pay-k5/docs/performance/raw/20261209-h555-supplement/ooo-crash-3.txt | load averages: 5.62 4.41 5.58
+== 모두끝 01:06:52

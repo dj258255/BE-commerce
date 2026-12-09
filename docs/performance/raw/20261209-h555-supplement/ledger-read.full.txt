@@ -1,0 +1,42 @@
+16:26:08.701 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+16:26:08.704 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+16:26:08.707 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+16:26:08.798 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+16:26:08.916 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with Environment variables, system properties and defaults. Resolved dockerHost=unix://~/.colima/k5/docker.sock
+16:26:08.916 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+16:26:08.925 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.5.2
+  API Version: 1.54
+  Operating System: Ubuntu 24.04.4 LTS
+  Total Memory: 5910 MB
+16:26:08.926 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+16:26:08.927 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+16:26:08.927 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+16:26:08.969 [Test worker] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+16:26:09.078 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+16:26:09.153 [Test worker] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: 2c6323e4b91cc6b9c79f8af6f0cda7bf83a1a7ddcf2787d0cec37f5dc871625b
+16:26:09.328 [Test worker] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:32777/hotbench using query 'SELECT 1'
+16:26:16.201 [Test worker] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT7.231232S
+16:26:16.201 [Test worker] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:32777/hotbench)
+READ 조건 | workers=8 ops=300 cs=2ms rounds=3 집계 주기=100ms mysql=8.4.13 격리=REPEATABLE-READ
+READ | round | mode | reads | decreases | max_drop | under | over | read_p50_us | read_p95_us | pending_p95 | behind_true_p95 | final_ok |
+READ | 1 | SNAPSHOT_ONLY | 473 | 0 | 0 | 0 | 0 | 1052 | 1336 | 0 | 181 | true |
+READ | 1 | SEP_SNAP_FIRST | 405 | 2 | 172 | 2 | 0 | 1703 | 2102 | 179 | 0 | true |
+READ | 1 | SEP_PENDING_FIRST | 379 | 2 | 188 | 0 | 2 | 1667 | 2036 | 182 | 0 | true |
+READ | 1 | CONSISTENT | 317 | 0 | 0 | 0 | 0 | 2496 | 2896 | 189 | 0 | true |
+READ | 2 | SNAPSHOT_ONLY | 469 | 0 | 0 | 0 | 0 | 976 | 1217 | 0 | 188 | true |
+READ | 2 | SEP_SNAP_FIRST | 405 | 1 | 183 | 1 | 0 | 1617 | 2093 | 184 | 0 | true |
+READ | 2 | SEP_PENDING_FIRST | 381 | 2 | 189 | 0 | 2 | 1649 | 1996 | 185 | 0 | true |
+READ | 2 | CONSISTENT | 314 | 0 | 0 | 0 | 0 | 2495 | 2960 | 187 | 0 | true |
+READ | 3 | SNAPSHOT_ONLY | 469 | 0 | 0 | 0 | 0 | 951 | 1179 | 0 | 190 | true |
+READ | 3 | SEP_SNAP_FIRST | 381 | 1 | 182 | 1 | 0 | 1635 | 2012 | 186 | 0 | true |
+READ | 3 | SEP_PENDING_FIRST | 380 | 5 | 185 | 0 | 5 | 1645 | 2068 | 184 | 0 | true |
+READ | 3 | CONSISTENT | 313 | 0 | 0 | 0 | 0 | 2499 | 2882 | 185 | 0 | true |
+READ-SUM | mode | reads | decreases | max_drop | under | over |
+READ-SUM | SNAPSHOT_ONLY | 1411 | 0 | 0 | 0 | 0 |
+READ-SUM | SEP_SNAP_FIRST | 1191 | 4 | 183 | 4 | 0 |
+READ-SUM | SEP_PENDING_FIRST | 1140 | 9 | 189 | 0 | 9 |
+READ-SUM | CONSISTENT | 944 | 0 | 0 | 0 | 0 |

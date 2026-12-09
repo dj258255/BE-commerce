@@ -46,6 +46,10 @@ public final class PayoutZombieConsumerMain {
     static long leaseMs;
     static Connection db;
     static final long PID = ProcessHandle.current().pid();
+    // 구간 시간(#555): 공유 그룹 소비자와 같은 TBATCH 줄을 남긴다
+    static long tBank;
+    static long tHooks;
+    static long tDb;
 
     public static void main(String[] a) throws Exception {
         String bootstrap = a[0];
@@ -101,12 +105,22 @@ public final class PayoutZombieConsumerMain {
                 }
             });
             while (true) {
-                Iterable<ConsumerRecord<String, String>> records;
+                org.apache.kafka.clients.consumer.ConsumerRecords<String, String> records;
+                long p0 = System.nanoTime();
                 try {
                     records = consumer.poll(Duration.ofMillis(200));
                 } catch (WakeupException | RebalanceInProgressException e) {
                     continue;
                 }
+                long pollNs = System.nanoTime() - p0;
+                if (records.isEmpty()) {
+                    continue;
+                }
+                tBank = 0;
+                tHooks = 0;
+                tDb = 0;
+                long ackNs = 0;
+                long b0 = System.nanoTime();
                 for (ConsumerRecord<String, String> rec : records) {
                     int generation = consumer.groupMetadata().generationId();
                     TopicPartition tp = new TopicPartition(rec.topic(), rec.partition());
@@ -118,6 +132,7 @@ public final class PayoutZombieConsumerMain {
                         consumer.seek(tp, rec.offset());
                         continue;
                     }
+                    long a0 = System.nanoTime();
                     try {
                         consumer.commitSync(Map.of(tp, new OffsetAndMetadata(rec.offset() + 1)));
                     } catch (CommitFailedException | RebalanceInProgressException e) {
@@ -127,8 +142,13 @@ public final class PayoutZombieConsumerMain {
                         // 새 프로토콜에서 커밋이 다른 예외로 거절되는지 본다(KIP-1251 의 지나친 펜싱)
                         event("commitFail", 1);
                         System.out.println("COMMITFAIL " + rec.key() + " gen=" + generation + " " + e.getClass().getSimpleName());
+                    } finally {
+                        ackNs += System.nanoTime() - a0;
                     }
                 }
+                System.out.println("TBATCH n=" + records.count() + " poll=" + pollNs / 1000 + " db=" + tDb / 1000
+                        + " bank=" + tBank / 1000 + " hooks=" + tHooks / 1000 + " ack=" + ackNs / 1000
+                        + " batch=" + (System.nanoTime() - b0) / 1000);
             }
         }
     }
@@ -146,7 +166,9 @@ public final class PayoutZombieConsumerMain {
         at(id, "BEFORE_CLAIM");
         String kind;
         while (true) {
+            long d0 = System.nanoTime();
             String[] c = claim(id, generation);
+            tDb += System.nanoTime() - d0;
             kind = c[0];
             if (!"WAIT".equals(kind)) {
                 break;
@@ -164,7 +186,9 @@ public final class PayoutZombieConsumerMain {
             markDone(id, generation);
             return;
         }
+        long d1 = System.nanoTime();
         Integer epoch = epochOf(id);
+        tDb += System.nanoTime() - d1;
         if (epoch == null || epoch != generation) {
             event("fencedByUs", 1);
             return;
@@ -172,7 +196,9 @@ public final class PayoutZombieConsumerMain {
         at(id, "BETWEEN_CHECK_AND_CALL");
         call("/pay?id=" + enc(id) + "&token=" + generation);
         at(id, "AFTER_CALL");
+        long d2 = System.nanoTime();
         markDone(id, generation);
+        tDb += System.nanoTime() - d2;
     }
 
     /** 좀비 자리에 왔다고 알린다. 테스트 JVM 이 이 프로세스를 얼리거나(STOP) 잠들라고(SLEEP) 답한다. */
@@ -297,6 +323,20 @@ public final class PayoutZombieConsumerMain {
     }
 
     static String call(String path) throws Exception {
+        long h0 = System.nanoTime();
+        try {
+            return call0(path);
+        } finally {
+            long d = System.nanoTime() - h0;
+            if (path.startsWith("/pay")) {
+                tBank += d;
+            } else {
+                tHooks += d;
+            }
+        }
+    }
+
+    static String call0(String path) throws Exception {
         HttpURLConnection c = (HttpURLConnection) URI.create(api + path).toURL().openConnection();
         c.setConnectTimeout(5_000);
         c.setReadTimeout(180_000);

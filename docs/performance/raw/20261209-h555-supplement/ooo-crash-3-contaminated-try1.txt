@@ -1,0 +1,5 @@
+HOL | OUT_OF_ORDER | 5 | 84 | 4 | 558 | 624 | 8734 | 0 | 0 | 0 | 0 | 208 | 1 | 277 | 23 | 수렴 [ooo-0 RebalanceInProgressException: Offset commit cannot be completed since the consumer is undergoing a rebalance for auto partition assignment. You can try completing the rebalance by calling poll() and then retry the operation.] |
+HOL-CRASH | 5 | 17981 | 250 | 251 | 30 | 170 | 140 | 241 | 0 |
+HOL | OUT_OF_ORDER | 60 | 66 | 3 | 167 | 325 | 19539 | 0 | 0 | 0 | 0 | 603 | 0 | 1905 | 89 | 수렴 |
+HOL-CRASH | 60 | 16450 | 1000 | 914 | 16 | 655 | 639 | 878 | 0 |
+HOL 조건: 주문 2000, 초당 100, 파티션 4, 늦은 승인 2.0%, 경합 주문 20, 재시도 토픽 [1000, 5000, 30000] ms
