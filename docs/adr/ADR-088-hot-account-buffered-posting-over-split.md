@@ -95,6 +95,17 @@
   → 반영 안 된 분개 수와 가장 오래된 분개의 나이를 알림으로 봐야 함
   → 이 알림은 아직 없음
 
+## 같은 쪽을 고른 외부 사례(2026-12-09 추가, #553)
+
+- Uber "Zero-Sum by Design: 10 Years of Uber's Payments Platform"(2026-08-06)
+  → "frequently updating the same ledger row posed a significant hurdle to serialized write performance"
+  → 해법은 "a specialized, serialized batch-write mechanism", 결과는 "a 10x increase in throughput for these high-traffic entities"
+- 한 행에 분개마다 쓰지 않고 모아서 한 번 쓴다는 점에서 이 ADR의 버퍼 기장과 같은 방향
+- 원문은 하위 계정 분할을 해법으로 들지 않음
+- 기법의 세부는 원문이 링크한 별도 글(`/blog/high-throughput-processing/`)에 있고 그 글은 읽지 않음
+  → 집계 주기나 출금 계정 처리가 이 ADR과 같은지는 확인하지 않음
+- 다시 재지 않음. 10배라는 수치는 Uber의 환경 값이라 이 ADR의 94.5%와 견주지 않음
+
 ## 다시 볼 조건
 
 - 출금이 몰리는 핫 계정이 생기면 행별 잔고 검사를 하는 분할이나 계정별 직렬 배치 쓰기를 다시 측정

@@ -100,6 +100,13 @@ class SettlementKafkaHolExperimentTest {
     enum Policy { BLOCK, RETRY_DLT, RETRY_TOPIC, PARK_NAIVE, PARK, OUT_OF_ORDER }
 
     static final long OOO_RETRY_MS = 500;
+    /** 순서 밖 커밋 실행에서 마지막 송신 직후 소비자를 커밋 없이 끊고, 새 소비자가 다시 읽는 시간과 건수를 잰다(#553). */
+    static final boolean OOO_CRASH = Boolean.getBoolean("hol.ooo.crash");
+    /**
+     * 끊는 순간: 송신 도중 커밋 뒤처짐 합이 이 값을 넘을 때. "지연초:문턱" 목록이고 #551 에서 잰 최대 뒤처짐(5초 271, 60초 1,135)을
+     * 보고 정했다. 처음에는 마지막 송신 직후에 끊었는데 시간표에 늦은 승인까지 들어 있어 그때는 보류가 다 풀려 뒤처짐이 0이었다.
+     */
+    static final String OOO_CRASH_LAG = System.getProperty("hol.ooo.crash-lag", "5:250,60:1000");
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry registry) {
@@ -224,6 +231,25 @@ class SettlementKafkaHolExperimentTest {
         final Map<Integer, Long> oooLag = new ConcurrentHashMap<>();
         final Map<Integer, Integer> oooPending = new ConcurrentHashMap<>();
         final List<Thread> oooThreads = new ArrayList<>();
+        volatile boolean oooReplaying;
+        final AtomicLong oooConsumedSinceRestart = new AtomicLong();
+        final AtomicLong replayAlreadyApplied = new AtomicLong();
+        long crashLag = -1;
+        long replayRecords = -1;
+        long replayJoinMs = -1;
+        long replayMs = -1;
+        long crashAtMs = -1;
+        boolean crashed;
+
+        long crashThreshold() {
+            for (String kv : OOO_CRASH_LAG.split(",")) {
+                String[] a = kv.trim().split(":");
+                if (Long.parseLong(a[0]) * 1000 == delayMs) {
+                    return Long.parseLong(a[1]);
+                }
+            }
+            throw new IllegalStateException("hol.ooo.crash-lag 에 지연 " + delayMs / 1000 + "초 문턱이 없음");
+        }
 
         Run(Policy policy, long delayMs, int runNo) {
             this.policy = policy;
@@ -462,7 +488,12 @@ class SettlementKafkaHolExperimentTest {
                         var tp = new org.apache.kafka.common.TopicPartition(rec.topic(), rec.partition());
                         next.merge(tp, rec.offset() + 1, Math::max);
                         PaymentCanceledEvent e = cancelEvent(rec.value());
-                        if (byPayment.get(e.paymentId()).normal()) {
+                        if (oooReplaying) {
+                            oooConsumedSinceRestart.incrementAndGet();
+                            if (appliedAt.containsKey(key(e.paymentId(), e.cancelSeq()))) {
+                                replayAlreadyApplied.incrementAndGet(); // 커밋 뒤처짐 때문에 다시 읽은 이미 반영된 취소
+                            }
+                        } else if (byPayment.get(e.paymentId()).normal()) {
                             maxNormalConsumeDelay.accumulateAndGet(System.currentTimeMillis() - rec.timestamp(), Math::max);
                         }
                         if (!tryApply(rec)) {
@@ -592,7 +623,15 @@ class SettlementKafkaHolExperimentTest {
 
             List<Send> sends = timeline(orders, delayMs);
             long start = System.currentTimeMillis();
+            long crashAt = policy == Policy.OUT_OF_ORDER && OOO_CRASH ? crashThreshold() : Long.MAX_VALUE;
             for (Send s : sends) {
+                if (!crashed && oooLag.values().stream().mapToLong(Long::longValue).sum() >= crashAt) {
+                    crashed = true;
+                    crashAtMs = System.currentTimeMillis() - start;
+                    long paused = System.currentTimeMillis();
+                    crashAndReplay(); // 송신을 멈춘 채 끊고 다시 읽는다
+                    start += System.currentTimeMillis() - paused; // 멈춘 만큼 남은 시간표를 민다
+                }
                 long wait = start + s.dueMs() - System.currentTimeMillis();
                 if (wait > 0) {
                     Thread.sleep(wait);
@@ -613,6 +652,9 @@ class SettlementKafkaHolExperimentTest {
             }
             template.flush();
             long lastSend = System.currentTimeMillis();
+            if (policy == Policy.OUT_OF_ORDER && OOO_CRASH && !crashed) {
+                throw new IllegalStateException("뒤처짐이 문턱 " + crashAt + " 에 닿지 않아 끊지 못함(최대 " + maxCommitLag.get() + ")");
+            }
             int totalCancels = (int) orders.stream().mapToLong(o -> o.cancels().size()).sum();
 
             boolean stalled = false;
@@ -637,6 +679,60 @@ class SettlementKafkaHolExperimentTest {
             }
             template.destroy();
             return result(totalCancels, lastSend, quiet, stalled);
+        }
+
+        /** 커밋 없이 끊긴 순서 밖 소비자를 새로 띄워, 커밋 위치부터 끊긴 순간의 끝 오프셋까지 다시 읽는 데 걸리는 시간. */
+        void crashAndReplay() throws Exception {
+            crashLag = oooLag.values().stream().mapToLong(Long::longValue).sum();
+            oooStop = true; // 루프를 빠져나가 커밋 없이 닫는다. 마지막 커밋은 가장 낮은 미완료 오프셋
+            for (Thread t : oooThreads) {
+                t.join(10_000);
+            }
+            oooThreads.clear();
+            String group = "hol-" + tag + "-canceled";
+            try (AdminClient admin = AdminClient.create(Map.of(
+                    AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers()))) {
+                var committed = admin.listConsumerGroupOffsets(group).partitionsToOffsetAndMetadata().get(30, TimeUnit.SECONDS);
+                Map<org.apache.kafka.common.TopicPartition, org.apache.kafka.clients.admin.OffsetSpec> req = new HashMap<>();
+                for (int p = 0; p < PARTITIONS; p++) {
+                    req.put(new org.apache.kafka.common.TopicPartition(topic("canceled"), p),
+                            org.apache.kafka.clients.admin.OffsetSpec.latest());
+                }
+                var ends = admin.listOffsets(req).all().get(30, TimeUnit.SECONDS);
+                long n = 0;
+                for (var en : ends.entrySet()) {
+                    var c = committed.get(en.getKey());
+                    n += en.getValue().offset() - (c == null ? 0 : c.offset());
+                }
+                replayRecords = n;
+            }
+            oooStop = false;
+            oooAssigned.set(0);
+            oooConsumedSinceRestart.set(0);
+            oooReplaying = true;
+            long t0 = System.currentTimeMillis();
+            for (int w = 0; w < PARTITIONS; w++) {
+                final int worker = w;
+                Thread t = new Thread(() -> oooConsume(worker), "hol-ooo-replay-" + w);
+                oooThreads.add(t);
+                t.start();
+            }
+            while (oooAssigned.get() < PARTITIONS) {
+                if (System.currentTimeMillis() - t0 > 60_000) {
+                    throw new IllegalStateException("재시작한 순서 밖 소비자 배정이 60초 안에 끝나지 않음");
+                }
+                Thread.sleep(5);
+            }
+            replayJoinMs = System.currentTimeMillis() - t0;
+            while (oooConsumedSinceRestart.get() < replayRecords) {
+                if (System.currentTimeMillis() - t0 > 120_000) {
+                    throw new IllegalStateException("다시 읽기가 120초 안에 끝나지 않음: " + oooConsumedSinceRestart.get() + "/" + replayRecords);
+                }
+                Thread.sleep(5);
+            }
+            replayMs = System.currentTimeMillis() - t0;
+            oooReplaying = false;
+            lastProgress = System.currentTimeMillis();
         }
 
         int registered() {
@@ -742,8 +838,16 @@ class SettlementKafkaHolExperimentTest {
                 Run run = new Run(Policy.valueOf(p.trim()), Long.parseLong(d.trim()) * 1000, runNo++);
                 Result r = run.execute();
                 System.out.println("HOL " + r.row());
+                if (run.replayRecords >= 0) {
+                    System.out.printf("HOL-CRASH | %d | %d | %d | %d | %d | %d | %d | %d | %d |%n", Long.parseLong(d.trim()),
+                            run.crashAtMs, run.crashLag, run.replayRecords, run.replayJoinMs, run.replayMs,
+                            run.replayMs - run.replayJoinMs, run.replayAlreadyApplied.get(), r.mismatch());
+                }
                 results.add(r);
             }
+        }
+        if (OOO_CRASH) {
+            System.out.println("| 지연(s) | 끊은 시점(ms, 송신 시작 기준) | 끊은 순간 뒤처짐 | 다시 읽을 건수(끝 − 커밋) | 재배정(ms) | 다시 읽기 끝(ms) | 재배정 뒤 읽기(ms) | 다시 읽은 것 중 이미 반영 | 정지 상태 불일치 |");
         }
         System.out.printf("HOL 조건: 주문 %d, 초당 %d, 파티션 %d, 늦은 승인 %.1f%%, 경합 주문 %d, 재시도 토픽 %s ms%n",
                 ORDERS, RATE, PARTITIONS, DELAYED_PCT, RACE_ORDERS, java.util.Arrays.toString(RETRY_STAGES_MS));

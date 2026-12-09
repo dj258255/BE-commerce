@@ -261,6 +261,27 @@ tasks.register('measurementTest', Test) {
     shouldRunAfter('test')
 }
 
+configurations {
+    // 좀비 소비자 별도 JVM 전용. 부트 의존성 관리가 kafka-clients 를 3.8 로 묶지 않게 버전을 직접 적는다
+    kafka4Consumer
+}
+
+sourceSets {
+    // 공유 그룹 소비자(KafkaShareConsumer)는 4.x 에만 있어 테스트 소스(부트의 3.8 클라이언트)로 컴파일되지 않는다.
+    // 4.4 클라이언트로만 컴파일하는 소스 세트에 두고, 테스트 JVM 은 클래스 이름으로만 띄운다(#553)
+    kafka4Exp {
+        java.srcDir 'src/kafka4Exp/java'
+        compileClasspath = configurations.kafka4Consumer
+        runtimeClasspath = configurations.kafka4Consumer + output
+    }
+}
+
+dependencies {
+    kafka4Consumer 'org.apache.kafka:kafka-clients:4.4.0'
+    kafka4Consumer 'com.mysql:mysql-connector-j'
+    kafka4Consumer 'org.slf4j:slf4j-simple'
+}
+
 tasks.register('experimentTest', Test) {
     description = '재시도 폭주·경계 조건 실험 — 의도적으로 장애를 주입하고 측정값을 콘솔에 출력'
     group = 'verification'
@@ -272,6 +293,15 @@ tasks.register('experimentTest', Test) {
     System.properties.findAll { k, v -> k.toString().startsWith('circuit.exp.') || k.toString().startsWith('hol.') || k.toString().startsWith('zb.') }.each { k, v -> systemProperty k.toString(), v }
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
+    // 좀비 소비자 프로세스만 Kafka 4 클라이언트로 띄운다(새 그룹 프로토콜 KIP-848 · 공유 그룹 KIP-932).
+    // 앱과 테스트 JVM 은 부트가 고른 클라이언트 그대로 두고, 별도 JVM 의 클래스패스만 바꾼다
+    dependsOn 'kafka4ExpClasses'
+    inputs.files(configurations.kafka4Consumer).withPropertyName('kafka4Consumer')
+    doFirst {
+        systemProperty 'zb.k4.classpath',
+                (configurations.kafka4Consumer.files + sourceSets.kafka4Exp.output.classesDirs.files
+                        + sourceSets.test.output.classesDirs.files).collect { it.absolutePath }.join(File.pathSeparator)
+    }
     shouldRunAfter('test')
 }
 
@@ -299,4 +329,8 @@ tasks.register('bench', Exec) {
     // tools/ 는 저장소 루트에 있다 — commerce 와 personalization 이 같이 쓰는 자산이라
     // 어느 한쪽 안으로 넣지 않았다. 그래서 projectDir 이 아니라 그 위를 본다.
     commandLine 'bash', "${projectDir.parentFile}/tools/bench.sh", (project.findProperty('profile') ?: 'capacity')
+}
+
+tasks.register('printKafka4ConsumerClasspath') {
+    doLast { configurations.kafka4Consumer.files.each { println it.name } }
 }

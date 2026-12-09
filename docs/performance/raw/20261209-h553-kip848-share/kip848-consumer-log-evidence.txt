@@ -1,0 +1,28 @@
+# 소비자 로그 증거 (KIP-848 18회, 2026-12-09 09:46)
+로그 파일: 36
+Kafka version: 4.4.0 인 로그: 36
+group.protocol = consumer 인 로그: 36
+STABLE to FENCED 전이: 45 (세션보다 긴 멈춤 15칸 x 좀비 3 = 45)
+OffsetCommit failed with UNKNOWN_MEMBER_ID: 45
+STALE_MEMBER_EPOCH(지나친 펜싱): 0
+poll timeout(max.poll.interval 경로): 0
+
+## 인수(TOOK) 줄 전부: 앞 주인 토큰 -> 후임 토큰
+TOOK L7-d6000-8000-after-call-8-p1 from=B:3 to=A:4
+TOOK L7-d6000-8000-after-call-8-p21 from=B:7 to=A:8
+TOOK L7-d6000-8000-after-call-8-p11 from=A:5 to=B:6
+TOOK L7-d6000-8000-between-check-and-call-7-p1 from=B:3 to=A:4
+TOOK L7-d6000-8000-between-check-and-call-7-p11 from=B:5 to=A:6
+TOOK L7-s30000-40000-after-call-17-p1 from=B:3 to=A:4
+TOOK L7-s30000-40000-after-call-17-p21 from=B:7 to=A:8
+TOOK L3-d6000-8000-after-call-5-p1 from=A:3 to=B:4
+TOOK L3-d6000-8000-after-call-5-p11 from=A:5 to=B:6
+TOOK L3-d6000-8000-after-call-5-p21 from=A:7 to=B:8
+TOOK L7-d6000-8000-between-check-and-call-7-p21 from=A:7 to=B:8
+TOOK L3-d6000-8000-between-check-and-call-4-p1 from=A:3 to=B:4
+TOOK L3-d6000-8000-between-check-and-call-4-p21 from=A:7 to=B:8
+TOOK L7-s30000-40000-between-check-and-call-16-p1 from=B:3 to=A:4
+TOOK L7-s30000-40000-between-check-and-call-16-p21 from=B:7 to=A:8
+TOOK L7-s30000-40000-after-call-17-p11 from=A:5 to=B:6
+TOOK L3-d6000-8000-between-check-and-call-4-p11 from=B:5 to=A:6
+TOOK L7-s30000-40000-between-check-and-call-16-p11 from=A:5 to=B:6

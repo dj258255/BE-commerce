@@ -46,6 +46,8 @@ class SettlementLatenessScenarioTest {
     private static final int TICK_CAPACITY = 50 * 2;
 
     private static final long PLATFORM = 1L;
+    /** 이 테스트가 적재하는 정산 항목의 payment_id 시작점. 실제 결제 ID 와 겹치지 않는 먼 범위. */
+    private static final long SCENARIO_ID_BASE = 8_000_000_000L;
     private static final LocalDate DAY0 = LocalDate.of(2026, 7, 27);
 
     @DynamicPropertySource
@@ -130,7 +132,11 @@ class SettlementLatenessScenarioTest {
 
     /** 확정 상태의 정산 항목 n 건을 그 날짜로 적재한다. 승인에서 구매확정까지는 이미 지났다고 본다. */
     private void confirmItems(int n, LocalDate confirmedDate) {
-        Long maxId = jdbc.queryForObject("SELECT COALESCE(MAX(payment_id), 0) FROM settlement_items", Long.class);
+        // 이 테스트만 쓰는 먼 범위에서 키를 고른다. 전체 MAX+1 을 쓰면 같은 DB 를 쓰는 다른 테스트의 비동기 리스너가
+        // 실제 결제 ID 로 그 사이에 끼어들어 DuplicateKey 가 났다(CI 에서 한 번, 재실행은 통과)
+        Long maxId = jdbc.queryForObject(
+                "SELECT COALESCE(MAX(payment_id), ?) FROM settlement_items WHERE payment_id >= ?",
+                Long.class, SCENARIO_ID_BASE, SCENARIO_ID_BASE);
         long from = maxId + 1;
         for (int i = 0; i < n; i++) {
             long paymentId = from + i;

@@ -1,0 +1,15 @@
+    SG 기능: 기본으로 켜져 있음: Feature: share.version                             SupportedMinVersion: 0                SupportedMaxVersion: 2                FinalizedVersionLevel: 2                Epoch: 15
+    SG | S0 | 8000 | 6000 | BEFORE_CLAIM | 3/3 | 3 | 3 | 0 | 3 | 0 | 0 | 0 | 0 | [2027, 2036, 2025] | [8033, 6051, 6039] | 0 |
+    SG 그룹 설정 확인(sg-S0-8000-6000-before-claim-0): Dynamic configs for group zb-sg-S0-8000-6000-before-claim-0 are:   share.auto.offset.reset=earliest sensitive=false synonyms={DYNAMIC_GROUP_CONFIG:share.auto.offset.reset=earliest, DEFAULT_CONFIG:share.auto.offset.reset=latest}   share.record.lock.duration.ms=6000 sensitive=false synonyms={DYNAMIC_GROUP_CONFIG:share.record.lock.duration.ms=6000, DEFAULT_CONFIG:group.share.record.lock.duration.ms=30000}
+    SG | S0 | 8000 | 6000 | BETWEEN_CHECK_AND_CALL | 3/3 | 3 | 3 | 0 | 3 | 0 | 0 | 0 | 0 | [2019, 2034, 2024] | [8222, 6052, 6048] | 0 |
+    SG | S0 | 8000 | 6000 | AFTER_CALL | 3/3 | 3 | 3 | 0 | 3 | 0 | 0 | 0 | 0 | [5996, 6005, 6004] | [2290, 60, 55] | 0 |
+    SG | S3 | 8000 | 6000 | BEFORE_CLAIM | 3/3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | [] | [8207, 6024, 6047] | 0 |
+    SG | S3 | 8000 | 6000 | BETWEEN_CHECK_AND_CALL | 3/3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | [2018, 2012, 2121] | [8189, 6047, 6058] | 0 |
+    SG | S3 | 8000 | 6000 | AFTER_CALL | 3/3 | 3 | 3 | 0 | 3 | 0 | 0 | 0 | 3 | [5974, 6005, 6002] | [2380, 161, 105] | 0 |
+    SG | S7 | 8000 | 6000 | BEFORE_CLAIM | 3/3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | [] | [8233, 6033, 6055] | 0 |
+    SG | S7 | 8000 | 6000 | BETWEEN_CHECK_AND_CALL | 3/3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | [2025, 2016, 2132] | [8202, 6055, 6051] | 0 |
+    SG | S7 | 8000 | 6000 | AFTER_CALL | 3/3 | 3 | 3 | 0 | 0 | 0 | 0 | 3 | 3 | [] | [2347, 156, 106] | 0 |
+    SG | S7 | 4000 | 6000 | BEFORE_CLAIM | 3/3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | [] | [6269, 4062, 4045] | 0 |
+    SG | S7 | 4000 | 6000 | BETWEEN_CHECK_AND_CALL | 3/3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | [] | [6306, 4050, 4079] | 0 |
+    SG | S7 | 4000 | 6000 | AFTER_CALL | 3/3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | [] | [2316, 114, 111] | 0 |
+    SG 조건: 브로커 apache/kafka:4.4.0, 지급 30, 좀비 3, DB 임대 2000ms, 파티션 1, 소비자 2(별도 JVM, 4.4 클라이언트, 명시 확인, 한 건씩 획득)
