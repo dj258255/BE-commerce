@@ -1,0 +1,826 @@
+Picked up JAVA_TOOL_OPTIONS: -Dsun.net.httpserver.nodelay=true
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Shared read-only dependency cache is an incubating feature.
+> Task :media:compileJava UP-TO-DATE
+> Task :media:processResources NO-SOURCE
+> Task :media:classes UP-TO-DATE
+> Task :media:jar UP-TO-DATE
+> Task :commerce:compileJava UP-TO-DATE
+> Task :commerce:processResources UP-TO-DATE
+> Task :commerce:classes UP-TO-DATE
+> Task :commerce:compileTestJava UP-TO-DATE
+> Task :commerce:compileKafka4ExpJava UP-TO-DATE
+> Task :commerce:processKafka4ExpResources NO-SOURCE
+> Task :commerce:kafka4ExpClasses UP-TO-DATE
+> Task :commerce:processTestResources UP-TO-DATE
+> Task :commerce:testClasses UP-TO-DATE
+
+> Task :commerce:experimentTest
+Picked up JAVA_TOOL_OPTIONS: -Dsun.net.httpserver.nodelay=true
+
+PayoutShareGroupExperimentTest STANDARD_OUT
+    14:37:32.232 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.beomsu.becommerce.settlement.internal.PayoutShareGroupExperimentTest]: PayoutShareGroupExperimentTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+    14:37:32.460 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.beomsu.becommerce.BeCommerceApplication for test class com.beomsu.becommerce.settlement.internal.PayoutShareGroupExperimentTest
+    14:37:32.531 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+    14:37:32.536 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+    14:37:32.545 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+    14:37:33.052 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+    14:37:33.068 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is 172.17.0.1
+    14:37:33.079 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+      Server Version: 29.5.2
+      API Version: 1.54
+      Operating System: Ubuntu 24.04.4 LTS
+      Total Memory: 5910 MB
+    14:37:33.081 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+    ********************************************************************************
+    Ryuk has been disabled. This can cause unexpected behavior in your environment.
+    ********************************************************************************
+    14:37:33.084 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+    14:37:33.084 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+    14:37:33.134 [Test worker] INFO tc.apache/kafka:4.4.0 -- Creating container for image: apache/kafka:4.4.0
+    14:37:33.140 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: apache/kafka:4.4.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+    14:37:33.216 [Test worker] INFO tc.apache/kafka:4.4.0 -- Container apache/kafka:4.4.0 is starting: 4b767b23bbe8353fc25dbcf3c58b9012e89129566828fed668c8a76ded3b0546
+    14:37:35.336 [Test worker] INFO tc.apache/kafka:4.4.0 -- Container apache/kafka:4.4.0 started in PT2.201568775S
+
+      .   ____          _            __ _ _
+     /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+    ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+     \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+      '  |____| .__|_| |_|_| |_\__, | / / / /
+     =========|_|==============|___/=/_/_/_/
+
+     :: Spring Boot ::                (v3.4.2)
+
+    2026-12-09T14:37:36.763Z  INFO 143 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+    2026-12-09T14:37:36.814Z  INFO 143 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Container mysql:8.4 is starting: ac89f771adfb3006d3ddc85e0808870ad82fbbeb3215aacee53b38c6cafa2bd3
+    2026-12-09T14:37:36.948Z  INFO 143 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://172.17.0.1:32796/becommerce using query 'SELECT 1'
+    2026-12-09T14:37:44.231Z  INFO 143 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Container mysql:8.4 started in PT7.468012219S
+    2026-12-09T14:37:44.232Z  INFO 143 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://172.17.0.1:32796/becommerce)
+    2026-12-09T14:37:44.360Z  INFO 143 --- [be-commerce] [    Test worker] tc.redis:7.4-alpine                      : Creating container for image: redis:7.4-alpine
+    2026-12-09T14:37:44.407Z  INFO 143 --- [be-commerce] [    Test worker] tc.redis:7.4-alpine                      : Container redis:7.4-alpine is starting: a89daeb06ad1820e87c5d4da576ebec1ef89edc23e8583f0bd93296b32021949
+    2026-12-09T14:37:44.548Z  INFO 143 --- [be-commerce] [    Test worker] tc.redis:7.4-alpine                      : Container redis:7.4-alpine started in PT0.18805619S
+    2026-12-09T14:37:44.586Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.s.i.PayoutShareGroupExperimentTest : Starting PayoutShareGroupExperimentTest using Java 21.0.13.1 with PID 143 (started by root in /w/commerce)
+    2026-12-09T14:37:44.587Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.s.i.PayoutShareGroupExperimentTest : No active profile set, falling back to 1 default profile: "default"
+    2026-12-09T14:37:46.309Z  INFO 143 --- [be-commerce] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+    2026-12-09T14:37:46.310Z  INFO 143 --- [be-commerce] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+    2026-12-09T14:37:46.701Z  INFO 143 --- [be-commerce] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 381 ms. Found 52 JPA repository interfaces.
+    2026-12-09T14:37:47.573Z  INFO 143 --- [be-commerce] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+    2026-12-09T14:37:47.594Z  INFO 143 --- [be-commerce] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@309d9033
+    2026-12-09T14:37:47.596Z  INFO 143 --- [be-commerce] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+    2026-12-09T14:37:47.629Z  INFO 143 --- [be-commerce] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://172.17.0.1:32796/payoutsharegroup_1?serverTimezone=UTC&characterEncoding=UTF-8 (MySQL 8.4)
+    2026-12-09T14:37:47.713Z  WARN 143 --- [be-commerce] [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+    2026-12-09T14:37:47.816Z  INFO 143 --- [be-commerce] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `payoutsharegroup_1`.`flyway_schema_history` does not exist yet
+    2026-12-09T14:37:47.819Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 84 migrations (execution time 00:00.095s)
+    2026-12-09T14:37:47.840Z  INFO 143 --- [be-commerce] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `payoutsharegroup_1`.`flyway_schema_history` ...
+    2026-12-09T14:37:47.890Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema `payoutsharegroup_1`: << Empty Schema >>
+    2026-12-09T14:37:47.903Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "1 - init"
+    2026-12-09T14:37:48.213Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "2 - seed dev data"
+    2026-12-09T14:37:48.229Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "3 - extensions"
+    2026-12-09T14:37:48.325Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "4 - compensation tasks"
+    2026-12-09T14:37:48.358Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "5 - escrow holds"
+    2026-12-09T14:37:48.386Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "6 - reconciliation manual resolve"
+    2026-12-09T14:37:48.405Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "7 - force cancel requests"
+    2026-12-09T14:37:48.430Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "8 - fraud reviews"
+    2026-12-09T14:37:48.455Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "9 - settlement item lifecycle"
+    2026-12-09T14:37:48.491Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "10 - encrypt sensitive fields"
+    2026-12-09T14:37:48.547Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "11 - settlement payout"
+    2026-12-09T14:37:48.586Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "12 - wallet order idempotency"
+    2026-12-09T14:37:48.614Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "13 - point earn type"
+    2026-12-09T14:37:48.632Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "14 - members"
+    2026-12-09T14:37:48.660Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "15 - disputes"
+    2026-12-09T14:37:48.686Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "16 - dispute version"
+    2026-12-09T14:37:48.710Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "17 - wallet restore type"
+    2026-12-09T14:37:48.739Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "18 - point earn reversal type"
+    2026-12-09T14:37:48.753Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "19 - payment cancel seq"
+    2026-12-09T14:37:48.780Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "20 - ledger source seq"
+    2026-12-09T14:37:48.819Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "21 - reconciliation trade date"
+    2026-12-09T14:37:48.896Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "22 - recon resolve reason"
+    2026-12-09T14:37:48.935Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "23 - password hash length for argon2"
+    2026-12-09T14:37:48.948Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "24 - event publication archive and index"
+    2026-12-09T14:37:48.984Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "25 - internal record cancellation rows"
+    2026-12-09T14:37:49.018Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "26 - blind review"
+    2026-12-09T14:37:49.036Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "27 - settlement item last cancel seq"
+    2026-12-09T14:37:49.058Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "28 - settlement adjustments"
+    2026-12-09T14:37:49.094Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "29 - subscription anchor day"
+    2026-12-09T14:37:49.126Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "30 - settlement currency"
+    2026-12-09T14:37:49.166Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "31 - webhook pending payment"
+    2026-12-09T14:37:49.202Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "32 - payment installment"
+    2026-12-09T14:37:49.226Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "33 - narrative audits"
+    2026-12-09T14:37:49.249Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "34 - billing key lifecycle"
+    2026-12-09T14:37:49.269Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "35 - suggestion outcomes"
+    2026-12-09T14:37:49.291Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "36 - sellers"
+    2026-12-09T14:37:49.316Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "37 - settlement by seller"
+    2026-12-09T14:37:49.366Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "38 - lookup indexes"
+    2026-12-09T14:37:49.499Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "39 - seller secondary identifiers"
+    2026-12-09T14:37:49.523Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "40 - settlement payout hold"
+    2026-12-09T14:37:49.548Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "41 - blind review paired"
+    2026-12-09T14:37:49.574Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "42 - settlement null seller uniqueness"
+    2026-12-09T14:37:49.618Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "43 - card transactions"
+    2026-12-09T14:37:49.642Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "44 - fraud draft reviews"
+    2026-12-09T14:37:49.664Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "45 - fraud review model risk"
+    2026-12-09T14:37:49.696Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "46 - payment card fingerprint"
+    2026-12-09T14:37:49.739Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "47 - fraud draft review evaluator kind"
+    2026-12-09T14:37:49.769Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "48 - evaluator kind ai assisted"
+    2026-12-09T14:37:49.787Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "49 - platform seller not null"
+    2026-12-09T14:37:49.856Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "50 - ledger account enum and balance index"
+    2026-12-09T14:37:49.875Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "51 - fraud review order unique"
+    2026-12-09T14:37:49.895Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "52 - settlement payout held status"
+    2026-12-09T14:37:49.932Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "53 - storefront catalog"
+    2026-12-09T14:37:49.943Z  WARN 143 --- [be-commerce] [    Test worker] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+    2026-12-09T14:37:49.970Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "54 - storefront catalog seed"
+    2026-12-09T14:37:49.986Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "55 - retire demo catalog"
+    2026-12-09T14:37:49.998Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "56 - category two level"
+    2026-12-09T14:37:50.039Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "57 - product facets"
+    2026-12-09T14:37:50.074Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "58 - wishlist"
+    2026-12-09T14:37:50.091Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "59 - user activities"
+    2026-12-09T14:37:50.110Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "60 - recommendation experiment stock"
+    2026-12-09T14:37:50.119Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "61 - home impressions"
+    2026-12-09T14:37:50.142Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "62 - home impressions retention index"
+    2026-12-09T14:37:50.156Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "63 - product popularity"
+    2026-12-09T14:37:50.177Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "64 - product reviews"
+    2026-12-09T14:37:50.195Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "65 - settlement payout reconciliation"
+    2026-12-09T14:37:50.232Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "66 - personalization user map"
+    2026-12-09T14:37:50.249Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "67 - payment recovery attempts"
+    2026-12-09T14:37:50.277Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "68 - home impression experiment"
+    2026-12-09T14:37:50.309Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "69 - idempotency processing lease"
+    2026-12-09T14:37:50.344Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "70 - stock reservations"
+    2026-12-09T14:37:50.362Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "71 - compensation task outcome"
+    2026-12-09T14:37:50.384Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "72 - settlement item version"
+    2026-12-09T14:37:50.411Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "74 - short videos"
+    2026-12-09T14:37:50.433Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "75 - short video upload meta"
+    2026-12-09T14:37:50.461Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "76 - short video product links"
+    2026-12-09T14:37:50.480Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "77 - short video transcode output"
+    2026-12-09T14:37:50.501Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "78 - live broadcasts"
+    2026-12-09T14:37:50.539Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "79 - short view events"
+    2026-12-09T14:37:50.571Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "80 - live pins"
+    2026-12-09T14:37:50.586Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "81 - live pins generation"
+    2026-12-09T14:37:50.607Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "82 - seed live demo broadcast"
+    2026-12-09T14:37:50.616Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "83 - settlement item clawback baseline"
+    2026-12-09T14:37:50.647Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "84 - coupon funding and line cancel"
+    2026-12-09T14:37:50.704Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "85 - settlement platform subsidy"
+    2026-12-09T14:37:50.746Z  INFO 143 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 84 migrations to schema `payoutsharegroup_1`, now at version v85 (execution time 00:02.051s)
+    2026-12-09T14:37:50.897Z  INFO 143 --- [be-commerce] [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+    2026-12-09T14:37:50.978Z  INFO 143 --- [be-commerce] [    Test worker] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.5.Final
+    2026-12-09T14:37:51.022Z  INFO 143 --- [be-commerce] [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+    2026-12-09T14:37:51.383Z  INFO 143 --- [be-commerce] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+    2026-12-09T14:37:51.479Z  INFO 143 --- [be-commerce] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+    	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+    	Database driver: undefined/unknown
+    	Database version: 8.4.13
+    	Autocommit mode: undefined/unknown
+    	Isolation level: undefined/unknown
+    	Minimum pool size: undefined/unknown
+    	Maximum pool size: undefined/unknown
+    2026-12-09T14:37:53.008Z  INFO 143 --- [be-commerce] [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+    2026-12-09T14:37:53.060Z  INFO 143 --- [be-commerce] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+    2026-12-09T14:37:53.375Z  INFO 143 --- [be-commerce] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+    2026-12-09T14:37:54.805Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.auth.HashConcurrencyLimiter        : 비밀번호 해싱 동시 실행 상한 8건 (해시당 약 19.84MB)
+    2026-12-09T14:37:55.154Z  INFO 143 --- [be-commerce] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+    2026-12-09T14:37:55.589Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.payment.pg.ResilientPgClient       : PG 동시 호출 상한 40 (워커 보호 40, PG 계약 한도 0, 대수 1), 승인 재전송 최대 1회, 재전송 예산(빈 자리) 4
+    2026-12-09T14:37:55.955Z  INFO 143 --- [be-commerce] [    Test worker] c.b.becommerce.order.catalog.FacetCache  : 패싯 사전 집계=켜짐 TTL=PT1M 상한=200개
+    2026-12-09T14:37:56.141Z  WARN 143 --- [be-commerce] [    Test worker] o.a.l.i.v.VectorizationProvider          : Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+    2026-12-09T14:37:56.382Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.o.c.search.RefreshingLuceneSearch  : Lucene 색인 3건 · 345ms · 3KB
+    2026-12-09T14:37:56.385Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.o.c.s.ProductSearchConfiguration   : 상품 검색 엔진=lucene 필터·패싯=엔진 안
+    2026-12-09T14:37:56.406Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.r.internal.ItemPoolSource          : 추천 후보 집합=CATALOG (CATALOG=실제 상품 · EXPERIMENT=실험용 합성 풀) · 인기 신호=AUTO 창=recent_7d
+    2026-12-09T14:37:56.408Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.r.internal.StubModelClient         : 모델 스텁=RANKING 직렬 0항목 → 지연 50ms (기준 50ms, 항목당 15ms) 용량 4동시
+    2026-12-09T14:37:56.412Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.r.internal.OverloadGate            : 과부하 정책=ADMISSION maxInFlight=24 admissionBudget=100ms 모델용량=4동시/50ms(범위 RANKING) 대기 추정=OBSERVED 관측 창=2000ms
+    2026-12-09T14:37:56.430Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.r.internal.RecommendationService   : 제약 확인 정책=AFTER_GENERATION 생성 범위=RANKING (E4·E5) 이력=activity 재구매 우선=false
+    2026-12-09T14:37:56.460Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.home.internal.ImpressionRecorder   : 홈 노출 기록=켜짐 (요청당 한 행)
+    2026-12-09T14:37:56.462Z  INFO 143 --- [be-commerce] [    Test worker] c.beomsu.becommerce.home.HomeComposer    : 홈 조립 규칙=FULL 행상한=5 항목상한=8 최소항목=3 카테고리상한=3 후보깊이=24 재고확인=POST
+    2026-12-09T14:37:56.949Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.payment.web.TossWebhookController  : 토스 웹훅 발신 IP 검사 off — payment.webhook.toss-allowed-ips 미설정
+    2026-12-09T14:37:56.987Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.p.internal.CacheValueCodec         : 캐시 코덱 LZ4 구현=LZ4Factory:JNI
+    2026-12-09T14:37:57.491Z  INFO 143 --- [be-commerce] [    Test worker] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+    2026-12-09T14:37:57.608Z  WARN 143 --- [be-commerce] [    Test worker] o.s.w.s.resource.ResourceHandlerUtils    : Appended trailing slash to static resource location: file:///w/commerce/personalization/data/hm/images/
+    2026-12-09T14:37:57.753Z  INFO 143 --- [be-commerce] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+    2026-12-09T14:37:58.536Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.s.i.PayoutShareGroupExperimentTest : Started PayoutShareGroupExperimentTest in 21.994 seconds (process running for 28.362)
+    2026-12-09T14:37:58.584Z  WARN 143 --- [be-commerce] [    Test worker] c.b.b.a.i.PasswordHashingCapacityCheck   : 비밀번호 해싱 메모리가 힙을 넘을 수 있습니다 (최악 1984MB = 스레드 100개 × 19.8MB, 힙 상한 512MB). 로그인이 몰리면 OutOfMemoryError로 실패하며, 실패 경로가 성공보다 느립니다. 힙을 늘리거나(-Xmx), server.tomcat.threads.max를 낮추거나, app.ratelimit.global-per-sec로 로그인 유입을 줄이십시오. ADR-009 참고.
+    2026-12-09T14:37:58.605Z  INFO 143 --- [be-commerce] [    Test worker] c.b.b.f.internal.FraudBlacklistReloader  : FDS 블랙리스트 재적재 count=0
+
+PayoutShareGroupExperimentTest > 처리량 격자: 공유 그룹 확인 방식 × 소비자 수, 소비자 그룹 파티션 1 · 파티션 = 소비자 대조 STANDARD_ERROR
+    Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+    WARNING: A Java agent has been loaded dynamically (/ro/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.15.11/a38b16385e867f59a641330f0362ebe742788ed8/byte-buddy-agent-1.15.11.jar)
+    WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+    WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+    WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :commerce:experimentTest
+
+PayoutShareGroupExperimentTest > 처리량 격자: 공유 그룹 확인 방식 × 소비자 수, 소비자 그룹 파티션 1 · 파티션 = 소비자 대조 STANDARD_OUT
+    TPG 조건: 브로커 apache/kafka:4.4.0, 지급 200, 은행 API 100ms, 회차 1, 확인 방식 SYNC1, 소비자 2
+    TPG | 회차 | 방식 | 소비자 | 파티션 | 전부 지급까지(ms) | 건/s | 이중 지급 | 누락 | 처리 오류 | poll | db | bank | hooks | ack | other | 소비자별 건수 | t0 | t1 |
+    2026-12-09T14:37:59.049Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+    	auto.include.jmx.reporter = true
+    	bootstrap.controllers = []
+    	bootstrap.servers = [172.17.0.1:32795]
+    	client.dns.lookup = use_all_dns_ips
+    	client.id = 
+    	connections.max.idle.ms = 300000
+    	default.api.timeout.ms = 60000
+    	enable.metrics.push = true
+    	metadata.max.age.ms = 300000
+    	metadata.recovery.strategy = none
+    	metric.reporters = []
+    	metrics.num.samples = 2
+    	metrics.recording.level = INFO
+    	metrics.sample.window.ms = 30000
+    	receive.buffer.bytes = 65536
+    	reconnect.backoff.max.ms = 1000
+    	reconnect.backoff.ms = 50
+    	request.timeout.ms = 30000
+    	retries = 2147483647
+    	retry.backoff.max.ms = 1000
+    	retry.backoff.ms = 100
+    	sasl.client.callback.handler.class = null
+    	sasl.jaas.config = null
+    	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+    	sasl.kerberos.min.time.before.relogin = 60000
+    	sasl.kerberos.service.name = null
+    	sasl.kerberos.ticket.renew.jitter = 0.05
+    	sasl.kerberos.ticket.renew.window.factor = 0.8
+    	sasl.login.callback.handler.class = null
+    	sasl.login.class = null
+    	sasl.login.connect.timeout.ms = null
+    	sasl.login.read.timeout.ms = null
+    	sasl.login.refresh.buffer.seconds = 300
+    	sasl.login.refresh.min.period.seconds = 60
+    	sasl.login.refresh.window.factor = 0.8
+    	sasl.login.refresh.window.jitter = 0.05
+    	sasl.login.retry.backoff.max.ms = 10000
+    	sasl.login.retry.backoff.ms = 100
+    	sasl.mechanism = GSSAPI
+    	sasl.oauthbearer.clock.skew.seconds = 30
+    	sasl.oauthbearer.expected.audience = null
+    	sasl.oauthbearer.expected.issuer = null
+    	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+    	sasl.oauthbearer.jwks.endpoint.url = null
+    	sasl.oauthbearer.scope.claim.name = scope
+    	sasl.oauthbearer.sub.claim.name = sub
+    	sasl.oauthbearer.token.endpoint.url = null
+    	security.protocol = PLAINTEXT
+    	security.providers = null
+    	send.buffer.bytes = 131072
+    	socket.connection.setup.timeout.max.ms = 30000
+    	socket.connection.setup.timeout.ms = 10000
+    	ssl.cipher.suites = null
+    	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+    	ssl.endpoint.identification.algorithm = https
+    	ssl.engine.factory.class = null
+    	ssl.key.password = null
+    	ssl.keymanager.algorithm = SunX509
+    	ssl.keystore.certificate.chain = null
+    	ssl.keystore.key = null
+    	ssl.keystore.location = null
+    	ssl.keystore.password = null
+    	ssl.keystore.type = JKS
+    	ssl.protocol = TLSv1.3
+    	ssl.provider = null
+    	ssl.secure.random.implementation = null
+    	ssl.trustmanager.algorithm = PKIX
+    	ssl.truststore.certificates = null
+    	ssl.truststore.location = null
+    	ssl.truststore.password = null
+    	ssl.truststore.type = JKS
+
+    2026-12-09T14:37:59.120Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+    2026-12-09T14:37:59.120Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+    2026-12-09T14:37:59.120Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796827079119
+    2026-12-09T14:37:59.490Z  INFO 143 --- [be-commerce] [| adminclient-1] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-1 unregistered
+    2026-12-09T14:37:59.493Z  INFO 143 --- [be-commerce] [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+    2026-12-09T14:37:59.493Z  INFO 143 --- [be-commerce] [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+    2026-12-09T14:37:59.493Z  INFO 143 --- [be-commerce] [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+    2026-12-09T14:38:03.654Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+    	acks = -1
+    	auto.include.jmx.reporter = true
+    	batch.size = 16384
+    	bootstrap.servers = [172.17.0.1:32795]
+    	buffer.memory = 33554432
+    	client.dns.lookup = use_all_dns_ips
+    	client.id = producer-1
+    	compression.gzip.level = -1
+    	compression.lz4.level = 9
+    	compression.type = none
+    	compression.zstd.level = 3
+    	connections.max.idle.ms = 540000
+    	delivery.timeout.ms = 120000
+    	enable.idempotence = true
+    	enable.metrics.push = true
+    	interceptor.classes = []
+    	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+    	linger.ms = 0
+    	max.block.ms = 60000
+    	max.in.flight.requests.per.connection = 5
+    	max.request.size = 1048576
+    	metadata.max.age.ms = 300000
+    	metadata.max.idle.ms = 300000
+    	metadata.recovery.strategy = none
+    	metric.reporters = []
+    	metrics.num.samples = 2
+    	metrics.recording.level = INFO
+    	metrics.sample.window.ms = 30000
+    	partitioner.adaptive.partitioning.enable = true
+    	partitioner.availability.timeout.ms = 0
+    	partitioner.class = null
+    	partitioner.ignore.keys = false
+    	receive.buffer.bytes = 32768
+    	reconnect.backoff.max.ms = 1000
+    	reconnect.backoff.ms = 50
+    	request.timeout.ms = 30000
+    	retries = 2147483647
+    	retry.backoff.max.ms = 1000
+    	retry.backoff.ms = 100
+    	sasl.client.callback.handler.class = null
+    	sasl.jaas.config = null
+    	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+    	sasl.kerberos.min.time.before.relogin = 60000
+    	sasl.kerberos.service.name = null
+    	sasl.kerberos.ticket.renew.jitter = 0.05
+    	sasl.kerberos.ticket.renew.window.factor = 0.8
+    	sasl.login.callback.handler.class = null
+    	sasl.login.class = null
+    	sasl.login.connect.timeout.ms = null
+    	sasl.login.read.timeout.ms = null
+    	sasl.login.refresh.buffer.seconds = 300
+    	sasl.login.refresh.min.period.seconds = 60
+    	sasl.login.refresh.window.factor = 0.8
+    	sasl.login.refresh.window.jitter = 0.05
+    	sasl.login.retry.backoff.max.ms = 10000
+    	sasl.login.retry.backoff.ms = 100
+    	sasl.mechanism = GSSAPI
+    	sasl.oauthbearer.clock.skew.seconds = 30
+    	sasl.oauthbearer.expected.audience = null
+    	sasl.oauthbearer.expected.issuer = null
+    	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+    	sasl.oauthbearer.jwks.endpoint.url = null
+    	sasl.oauthbearer.scope.claim.name = scope
+    	sasl.oauthbearer.sub.claim.name = sub
+    	sasl.oauthbearer.token.endpoint.url = null
+    	security.protocol = PLAINTEXT
+    	security.providers = null
+    	send.buffer.bytes = 131072
+    	socket.connection.setup.timeout.max.ms = 30000
+    	socket.connection.setup.timeout.ms = 10000
+    	ssl.cipher.suites = null
+    	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+    	ssl.endpoint.identification.algorithm = https
+    	ssl.engine.factory.class = null
+    	ssl.key.password = null
+    	ssl.keymanager.algorithm = SunX509
+    	ssl.keystore.certificate.chain = null
+    	ssl.keystore.key = null
+    	ssl.keystore.location = null
+    	ssl.keystore.password = null
+    	ssl.keystore.type = JKS
+    	ssl.protocol = TLSv1.3
+    	ssl.provider = null
+    	ssl.secure.random.implementation = null
+    	ssl.trustmanager.algorithm = PKIX
+    	ssl.truststore.certificates = null
+    	ssl.truststore.location = null
+    	ssl.truststore.password = null
+    	ssl.truststore.type = JKS
+    	transaction.timeout.ms = 60000
+    	transactional.id = null
+    	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+    2026-12-09T14:38:03.690Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+    2026-12-09T14:38:03.702Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-1] Instantiated an idempotent producer.
+    2026-12-09T14:38:03.722Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+    2026-12-09T14:38:03.722Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+    2026-12-09T14:38:03.722Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796827083722
+    2026-12-09T14:38:03.732Z  INFO 143 --- [be-commerce] [ad | producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-1] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+    2026-12-09T14:38:03.837Z  INFO 143 --- [be-commerce] [ad | producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-1] ProducerId set to 0 with epoch 0
+    2026-12-09T14:38:31.178Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-1] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+    2026-12-09T14:38:31.186Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+    2026-12-09T14:38:31.186Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+    2026-12-09T14:38:31.186Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+    2026-12-09T14:38:31.186Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+    2026-12-09T14:38:31.186Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-1 unregistered
+    TPG | 1 | group-P1 | 2 | 1 | 23342 | 8.6 | 0 | 0 | 0 | 0.8 | 7.6 | 101.6 | 2.2 | 4.0 | 0.5 | [0, 200] | 1796827079 | 1796827111 |
+    2026-12-09T14:38:31.825Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+    	auto.include.jmx.reporter = true
+    	bootstrap.controllers = []
+    	bootstrap.servers = [172.17.0.1:32795]
+    	client.dns.lookup = use_all_dns_ips
+    	client.id = 
+    	connections.max.idle.ms = 300000
+    	default.api.timeout.ms = 60000
+    	enable.metrics.push = true
+    	metadata.max.age.ms = 300000
+    	metadata.recovery.strategy = none
+    	metric.reporters = []
+    	metrics.num.samples = 2
+    	metrics.recording.level = INFO
+    	metrics.sample.window.ms = 30000
+    	receive.buffer.bytes = 65536
+    	reconnect.backoff.max.ms = 1000
+    	reconnect.backoff.ms = 50
+    	request.timeout.ms = 30000
+    	retries = 2147483647
+    	retry.backoff.max.ms = 1000
+    	retry.backoff.ms = 100
+    	sasl.client.callback.handler.class = null
+    	sasl.jaas.config = null
+    	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+    	sasl.kerberos.min.time.before.relogin = 60000
+    	sasl.kerberos.service.name = null
+    	sasl.kerberos.ticket.renew.jitter = 0.05
+    	sasl.kerberos.ticket.renew.window.factor = 0.8
+    	sasl.login.callback.handler.class = null
+    	sasl.login.class = null
+    	sasl.login.connect.timeout.ms = null
+    	sasl.login.read.timeout.ms = null
+    	sasl.login.refresh.buffer.seconds = 300
+    	sasl.login.refresh.min.period.seconds = 60
+    	sasl.login.refresh.window.factor = 0.8
+    	sasl.login.refresh.window.jitter = 0.05
+    	sasl.login.retry.backoff.max.ms = 10000
+    	sasl.login.retry.backoff.ms = 100
+    	sasl.mechanism = GSSAPI
+    	sasl.oauthbearer.clock.skew.seconds = 30
+    	sasl.oauthbearer.expected.audience = null
+    	sasl.oauthbearer.expected.issuer = null
+    	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+    	sasl.oauthbearer.jwks.endpoint.url = null
+    	sasl.oauthbearer.scope.claim.name = scope
+    	sasl.oauthbearer.sub.claim.name = sub
+    	sasl.oauthbearer.token.endpoint.url = null
+    	security.protocol = PLAINTEXT
+    	security.providers = null
+    	send.buffer.bytes = 131072
+    	socket.connection.setup.timeout.max.ms = 30000
+    	socket.connection.setup.timeout.ms = 10000
+    	ssl.cipher.suites = null
+    	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+    	ssl.endpoint.identification.algorithm = https
+    	ssl.engine.factory.class = null
+    	ssl.key.password = null
+    	ssl.keymanager.algorithm = SunX509
+    	ssl.keystore.certificate.chain = null
+    	ssl.keystore.key = null
+    	ssl.keystore.location = null
+    	ssl.keystore.password = null
+    	ssl.keystore.type = JKS
+    	ssl.protocol = TLSv1.3
+    	ssl.provider = null
+    	ssl.secure.random.implementation = null
+    	ssl.trustmanager.algorithm = PKIX
+    	ssl.truststore.certificates = null
+    	ssl.truststore.location = null
+    	ssl.truststore.password = null
+    	ssl.truststore.type = JKS
+
+    2026-12-09T14:38:31.827Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+    2026-12-09T14:38:31.827Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+    2026-12-09T14:38:31.827Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796827111827
+    2026-12-09T14:38:31.863Z  INFO 143 --- [be-commerce] [| adminclient-2] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-2 unregistered
+    2026-12-09T14:38:31.864Z  INFO 143 --- [be-commerce] [| adminclient-2] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+    2026-12-09T14:38:31.864Z  INFO 143 --- [be-commerce] [| adminclient-2] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+    2026-12-09T14:38:31.864Z  INFO 143 --- [be-commerce] [| adminclient-2] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+    2026-12-09T14:38:46.003Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+    	acks = -1
+    	auto.include.jmx.reporter = true
+    	batch.size = 16384
+    	bootstrap.servers = [172.17.0.1:32795]
+    	buffer.memory = 33554432
+    	client.dns.lookup = use_all_dns_ips
+    	client.id = producer-2
+    	compression.gzip.level = -1
+    	compression.lz4.level = 9
+    	compression.type = none
+    	compression.zstd.level = 3
+    	connections.max.idle.ms = 540000
+    	delivery.timeout.ms = 120000
+    	enable.idempotence = true
+    	enable.metrics.push = true
+    	interceptor.classes = []
+    	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+    	linger.ms = 0
+    	max.block.ms = 60000
+    	max.in.flight.requests.per.connection = 5
+    	max.request.size = 1048576
+    	metadata.max.age.ms = 300000
+    	metadata.max.idle.ms = 300000
+    	metadata.recovery.strategy = none
+    	metric.reporters = []
+    	metrics.num.samples = 2
+    	metrics.recording.level = INFO
+    	metrics.sample.window.ms = 30000
+    	partitioner.adaptive.partitioning.enable = true
+    	partitioner.availability.timeout.ms = 0
+    	partitioner.class = null
+    	partitioner.ignore.keys = false
+    	receive.buffer.bytes = 32768
+    	reconnect.backoff.max.ms = 1000
+    	reconnect.backoff.ms = 50
+    	request.timeout.ms = 30000
+    	retries = 2147483647
+    	retry.backoff.max.ms = 1000
+    	retry.backoff.ms = 100
+    	sasl.client.callback.handler.class = null
+    	sasl.jaas.config = null
+    	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+    	sasl.kerberos.min.time.before.relogin = 60000
+    	sasl.kerberos.service.name = null
+    	sasl.kerberos.ticket.renew.jitter = 0.05
+    	sasl.kerberos.ticket.renew.window.factor = 0.8
+    	sasl.login.callback.handler.class = null
+    	sasl.login.class = null
+    	sasl.login.connect.timeout.ms = null
+    	sasl.login.read.timeout.ms = null
+    	sasl.login.refresh.buffer.seconds = 300
+    	sasl.login.refresh.min.period.seconds = 60
+    	sasl.login.refresh.window.factor = 0.8
+    	sasl.login.refresh.window.jitter = 0.05
+    	sasl.login.retry.backoff.max.ms = 10000
+    	sasl.login.retry.backoff.ms = 100
+    	sasl.mechanism = GSSAPI
+    	sasl.oauthbearer.clock.skew.seconds = 30
+    	sasl.oauthbearer.expected.audience = null
+    	sasl.oauthbearer.expected.issuer = null
+    	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+    	sasl.oauthbearer.jwks.endpoint.url = null
+    	sasl.oauthbearer.scope.claim.name = scope
+    	sasl.oauthbearer.sub.claim.name = sub
+    	sasl.oauthbearer.token.endpoint.url = null
+    	security.protocol = PLAINTEXT
+    	security.providers = null
+    	send.buffer.bytes = 131072
+    	socket.connection.setup.timeout.max.ms = 30000
+    	socket.connection.setup.timeout.ms = 10000
+    	ssl.cipher.suites = null
+    	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+    	ssl.endpoint.identification.algorithm = https
+    	ssl.engine.factory.class = null
+    	ssl.key.password = null
+    	ssl.keymanager.algorithm = SunX509
+    	ssl.keystore.certificate.chain = null
+    	ssl.keystore.key = null
+    	ssl.keystore.location = null
+    	ssl.keystore.password = null
+    	ssl.keystore.type = JKS
+    	ssl.protocol = TLSv1.3
+    	ssl.provider = null
+    	ssl.secure.random.implementation = null
+    	ssl.trustmanager.algorithm = PKIX
+    	ssl.truststore.certificates = null
+    	ssl.truststore.location = null
+    	ssl.truststore.password = null
+    	ssl.truststore.type = JKS
+    	transaction.timeout.ms = 60000
+    	transactional.id = null
+    	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+    2026-12-09T14:38:46.003Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+    2026-12-09T14:38:46.004Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-2] Instantiated an idempotent producer.
+    2026-12-09T14:38:46.009Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+    2026-12-09T14:38:46.009Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+    2026-12-09T14:38:46.009Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796827126009
+    2026-12-09T14:38:46.013Z  INFO 143 --- [be-commerce] [ad | producer-2] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-2] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+    2026-12-09T14:38:46.013Z  INFO 143 --- [be-commerce] [ad | producer-2] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-2] ProducerId set to 1 with epoch 0
+    2026-12-09T14:39:03.687Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-2] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+    2026-12-09T14:39:03.704Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+    2026-12-09T14:39:03.704Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+    2026-12-09T14:39:03.704Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+    2026-12-09T14:39:03.704Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+    2026-12-09T14:39:03.704Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-2 unregistered
+    TPG | 1 | group-P2 | 2 | 2 | 13641 | 14.7 | 0 | 0 | 0 | 1.4 | 9.9 | 101.4 | 2.5 | 4.4 | 0.7 | [114, 86] | 1796827111 | 1796827144 |
+    2026-12-09T14:39:04.426Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+    	auto.include.jmx.reporter = true
+    	bootstrap.controllers = []
+    	bootstrap.servers = [172.17.0.1:32795]
+    	client.dns.lookup = use_all_dns_ips
+    	client.id = 
+    	connections.max.idle.ms = 300000
+    	default.api.timeout.ms = 60000
+    	enable.metrics.push = true
+    	metadata.max.age.ms = 300000
+    	metadata.recovery.strategy = none
+    	metric.reporters = []
+    	metrics.num.samples = 2
+    	metrics.recording.level = INFO
+    	metrics.sample.window.ms = 30000
+    	receive.buffer.bytes = 65536
+    	reconnect.backoff.max.ms = 1000
+    	reconnect.backoff.ms = 50
+    	request.timeout.ms = 30000
+    	retries = 2147483647
+    	retry.backoff.max.ms = 1000
+    	retry.backoff.ms = 100
+    	sasl.client.callback.handler.class = null
+    	sasl.jaas.config = null
+    	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+    	sasl.kerberos.min.time.before.relogin = 60000
+    	sasl.kerberos.service.name = null
+    	sasl.kerberos.ticket.renew.jitter = 0.05
+    	sasl.kerberos.ticket.renew.window.factor = 0.8
+    	sasl.login.callback.handler.class = null
+    	sasl.login.class = null
+    	sasl.login.connect.timeout.ms = null
+    	sasl.login.read.timeout.ms = null
+    	sasl.login.refresh.buffer.seconds = 300
+    	sasl.login.refresh.min.period.seconds = 60
+    	sasl.login.refresh.window.factor = 0.8
+    	sasl.login.refresh.window.jitter = 0.05
+    	sasl.login.retry.backoff.max.ms = 10000
+    	sasl.login.retry.backoff.ms = 100
+    	sasl.mechanism = GSSAPI
+    	sasl.oauthbearer.clock.skew.seconds = 30
+    	sasl.oauthbearer.expected.audience = null
+    	sasl.oauthbearer.expected.issuer = null
+    	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+    	sasl.oauthbearer.jwks.endpoint.url = null
+    	sasl.oauthbearer.scope.claim.name = scope
+    	sasl.oauthbearer.sub.claim.name = sub
+    	sasl.oauthbearer.token.endpoint.url = null
+    	security.protocol = PLAINTEXT
+    	security.providers = null
+    	send.buffer.bytes = 131072
+    	socket.connection.setup.timeout.max.ms = 30000
+    	socket.connection.setup.timeout.ms = 10000
+    	ssl.cipher.suites = null
+    	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+    	ssl.endpoint.identification.algorithm = https
+    	ssl.engine.factory.class = null
+    	ssl.key.password = null
+    	ssl.keymanager.algorithm = SunX509
+    	ssl.keystore.certificate.chain = null
+    	ssl.keystore.key = null
+    	ssl.keystore.location = null
+    	ssl.keystore.password = null
+    	ssl.keystore.type = JKS
+    	ssl.protocol = TLSv1.3
+    	ssl.provider = null
+    	ssl.secure.random.implementation = null
+    	ssl.trustmanager.algorithm = PKIX
+    	ssl.truststore.certificates = null
+    	ssl.truststore.location = null
+    	ssl.truststore.password = null
+    	ssl.truststore.type = JKS
+
+    2026-12-09T14:39:04.427Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+    2026-12-09T14:39:04.427Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+    2026-12-09T14:39:04.427Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796827144427
+    2026-12-09T14:39:04.465Z  INFO 143 --- [be-commerce] [| adminclient-3] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-3 unregistered
+    2026-12-09T14:39:04.468Z  INFO 143 --- [be-commerce] [| adminclient-3] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+    2026-12-09T14:39:04.468Z  INFO 143 --- [be-commerce] [| adminclient-3] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+    2026-12-09T14:39:04.468Z  INFO 143 --- [be-commerce] [| adminclient-3] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+    2026-12-09T14:39:10.637Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+    	acks = -1
+    	auto.include.jmx.reporter = true
+    	batch.size = 16384
+    	bootstrap.servers = [172.17.0.1:32795]
+    	buffer.memory = 33554432
+    	client.dns.lookup = use_all_dns_ips
+    	client.id = producer-3
+    	compression.gzip.level = -1
+    	compression.lz4.level = 9
+    	compression.type = none
+    	compression.zstd.level = 3
+    	connections.max.idle.ms = 540000
+    	delivery.timeout.ms = 120000
+    	enable.idempotence = true
+    	enable.metrics.push = true
+    	interceptor.classes = []
+    	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+    	linger.ms = 0
+    	max.block.ms = 60000
+    	max.in.flight.requests.per.connection = 5
+    	max.request.size = 1048576
+    	metadata.max.age.ms = 300000
+    	metadata.max.idle.ms = 300000
+    	metadata.recovery.strategy = none
+    	metric.reporters = []
+    	metrics.num.samples = 2
+    	metrics.recording.level = INFO
+    	metrics.sample.window.ms = 30000
+    	partitioner.adaptive.partitioning.enable = true
+    	partitioner.availability.timeout.ms = 0
+    	partitioner.class = null
+    	partitioner.ignore.keys = false
+    	receive.buffer.bytes = 32768
+    	reconnect.backoff.max.ms = 1000
+    	reconnect.backoff.ms = 50
+    	request.timeout.ms = 30000
+    	retries = 2147483647
+    	retry.backoff.max.ms = 1000
+    	retry.backoff.ms = 100
+    	sasl.client.callback.handler.class = null
+    	sasl.jaas.config = null
+    	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+    	sasl.kerberos.min.time.before.relogin = 60000
+    	sasl.kerberos.service.name = null
+    	sasl.kerberos.ticket.renew.jitter = 0.05
+    	sasl.kerberos.ticket.renew.window.factor = 0.8
+    	sasl.login.callback.handler.class = null
+    	sasl.login.class = null
+    	sasl.login.connect.timeout.ms = null
+    	sasl.login.read.timeout.ms = null
+    	sasl.login.refresh.buffer.seconds = 300
+    	sasl.login.refresh.min.period.seconds = 60
+    	sasl.login.refresh.window.factor = 0.8
+    	sasl.login.refresh.window.jitter = 0.05
+    	sasl.login.retry.backoff.max.ms = 10000
+    	sasl.login.retry.backoff.ms = 100
+    	sasl.mechanism = GSSAPI
+    	sasl.oauthbearer.clock.skew.seconds = 30
+    	sasl.oauthbearer.expected.audience = null
+    	sasl.oauthbearer.expected.issuer = null
+    	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+    	sasl.oauthbearer.jwks.endpoint.url = null
+    	sasl.oauthbearer.scope.claim.name = scope
+    	sasl.oauthbearer.sub.claim.name = sub
+    	sasl.oauthbearer.token.endpoint.url = null
+    	security.protocol = PLAINTEXT
+    	security.providers = null
+    	send.buffer.bytes = 131072
+    	socket.connection.setup.timeout.max.ms = 30000
+    	socket.connection.setup.timeout.ms = 10000
+    	ssl.cipher.suites = null
+    	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+    	ssl.endpoint.identification.algorithm = https
+    	ssl.engine.factory.class = null
+    	ssl.key.password = null
+    	ssl.keymanager.algorithm = SunX509
+    	ssl.keystore.certificate.chain = null
+    	ssl.keystore.key = null
+    	ssl.keystore.location = null
+    	ssl.keystore.password = null
+    	ssl.keystore.type = JKS
+    	ssl.protocol = TLSv1.3
+    	ssl.provider = null
+    	ssl.secure.random.implementation = null
+    	ssl.trustmanager.algorithm = PKIX
+    	ssl.truststore.certificates = null
+    	ssl.truststore.location = null
+    	ssl.truststore.password = null
+    	ssl.truststore.type = JKS
+    	transaction.timeout.ms = 60000
+    	transactional.id = null
+    	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+    2026-12-09T14:39:10.638Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+    2026-12-09T14:39:10.640Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-3] Instantiated an idempotent producer.
+    2026-12-09T14:39:10.646Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+    2026-12-09T14:39:10.647Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+    2026-12-09T14:39:10.647Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796827150646
+    2026-12-09T14:39:10.652Z  INFO 143 --- [be-commerce] [ad | producer-3] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-3] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+    2026-12-09T14:39:10.653Z  INFO 143 --- [be-commerce] [ad | producer-3] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-3] ProducerId set to 2 with epoch 0
+    2026-12-09T14:39:28.985Z  INFO 143 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-3] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+    2026-12-09T14:39:29.001Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+    2026-12-09T14:39:29.002Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+    2026-12-09T14:39:29.002Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+    2026-12-09T14:39:29.002Z  INFO 143 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+    2026-12-09T14:39:29.003Z  INFO 143 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-3 unregistered
+    TPG | 1 | share-SYNC1 | 2 | 1 | 14339 | 13.9 | 0 | 0 | 0 | 2.9 | 8.1 | 101.1 | 2.0 | 5.7 | 1.4 | [100, 100] | 1796827144 | 1796827169 |
+    TPG-SUM | 칸 | 건/s 회차별 | 중앙값 |
+    TPG-SUM | group-P1 c2 | [8.568246080027418] | 8.6 |
+    TPG-SUM | group-P2 c2 | [14.661681694890405] | 14.7 |
+    TPG-SUM | share-SYNC1 c2 | [13.947974056768254] | 13.9 |
+
+2026-12-09T14:39:29.609Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@309d9033 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.611Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2c73ce1 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.611Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@289838c5 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.612Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@4e51f379 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.613Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@16d2cc92 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.613Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2d49ca9d (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.614Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@44fe81e1 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.614Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@575683c (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.615Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5c3925c (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.615Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@66bdbd5b (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.616Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@567cd9e4 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.617Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@78667f9f (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.618Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@61ae43bd (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.618Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@6af27db6 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.623Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5a713af5 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.624Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@11202ca3 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.626Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2802691 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.627Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@7b66e4ba (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.628Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2813dfb1 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:29.628Z  WARN 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@38c6bb24 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-09T14:39:32.596Z  WARN 143 --- [be-commerce] [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 08S01
+2026-12-09T14:39:32.597Z ERROR 143 --- [be-commerce] [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : HikariPool-1 - Connection is not available, request timed out after 3003ms (total=0, active=0, idle=0, waiting=0)
+2026-12-09T14:39:32.597Z ERROR 143 --- [be-commerce] [ionShutdownHook] o.h.engine.jdbc.spi.SqlExceptionHelper   : Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+2026-12-09T14:39:32.606Z  WARN 143 --- [be-commerce] [ionShutdownHook] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'eventPublicationRegistry': org.springframework.transaction.CannotCreateTransactionException: Could not open JPA EntityManager for transaction
+2026-12-09T14:39:32.638Z  INFO 143 --- [be-commerce] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T14:39:32.640Z  INFO 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-09T14:39:34.758Z  INFO 143 --- [be-commerce] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+
+BUILD SUCCESSFUL in 2m 10s
+8 actionable tasks: 1 executed, 7 up-to-date

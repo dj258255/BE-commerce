@@ -1,0 +1,10 @@
+round=1 COLD      ops=6400 elapsed_ms=1482 tput=4318.5 p50=6 p95=9 p99=17 lock_waits=0 final_balance=6400 lag_p95_ms=0 lag_max_ms=0
+round=1 BUFFER    ops=6400 elapsed_ms=1429 tput=4478.7 p50=6 p95=9 p99=13 lock_waits=0 final_balance=6400 lag_p95_ms=126 lag_max_ms=140
+round=2 COLD      ops=6400 elapsed_ms=1321 tput=4844.8 p50=6 p95=7 p99=10 lock_waits=0 final_balance=6400 lag_p95_ms=0 lag_max_ms=0
+round=2 BUFFER    ops=6400 elapsed_ms=1309 tput=4889.2 p50=6 p95=7 p99=10 lock_waits=0 final_balance=6400 lag_p95_ms=124 lag_max_ms=132
+round=3 COLD      ops=6400 elapsed_ms=1330 tput=4812.0 p50=6 p95=8 p99=15 lock_waits=0 final_balance=6400 lag_p95_ms=0 lag_max_ms=0
+round=3 BUFFER    ops=6400 elapsed_ms=1304 tput=4908.0 p50=6 p95=7 p99=13 lock_waits=0 final_balance=6400 lag_p95_ms=129 lag_max_ms=144
+=== hot account mitigations: median of per-round ratios vs COLD (3 rounds) ===
+shape      tput_vs_cold  p95_vs_cold  lock_waits(med)  lag_p95_ms(med)  lag_max_ms(max)  balance_ok
+COLD            100.0%        1.00x                0                0                0  true
+BUFFER          102.0%        1.00x                0              126              144  true

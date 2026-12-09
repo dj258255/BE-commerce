@@ -33,6 +33,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -69,7 +70,10 @@ class PayoutShareGroupExperimentTest {
             // 공유 그룹 상태 토픽(__share_group_state)의 복제 수 기본값은 3이라 브로커 하나에서는 만들어지지 못한다.
             // 이때 소비자는 STABLE 상태로 예외 없이 빈 poll 만 반복하고 오류는 브로커 로그에만 남는다(첫 시험에서 30건 전부 누락)
             .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1")
-            .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1");
+            .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1")
+            // 리밸런스 연타 실험(#555)에서 새 프로토콜 세션을 6초로 걸 수 있게 브로커 하한을 내린다
+            .withEnv("KAFKA_GROUP_CONSUMER_MIN_SESSION_TIMEOUT_MS", "3000")
+            .withEnv("KAFKA_GROUP_CONSUMER_MIN_HEARTBEAT_INTERVAL_MS", "500");
 
     static final int PAYOUTS = Integer.getInteger("zb.payouts", 30);
     static final int ZOMBIES = Integer.getInteger("zb.zombies", 3);
@@ -183,6 +187,13 @@ class PayoutShareGroupExperimentTest {
         final int partitions;
         final String tag;
         final String topic;
+        String ackMode = "SYNC1"; // 공유 그룹 확인 방식(#555)
+        long churnEveryMs = 0; // 0이 아니면 소비자를 계속 띄웠다 죽인다(#555 리밸런스 연타)
+        volatile boolean stopChurn;
+        final AtomicInteger churnSpawned = new AtomicInteger();
+        final AtomicInteger churnKilledHard = new AtomicInteger();
+        final AtomicInteger churnKilledSoft = new AtomicInteger();
+        final List<String> churnNames = java.util.Collections.synchronizedList(new ArrayList<>());
         final FakePayoutApi api = new FakePayoutApi(Long.MAX_VALUE);
         final Set<String> zombieIds = ConcurrentHashMap.newKeySet();
         final Set<String> zombieStarted = ConcurrentHashMap.newKeySet();
@@ -273,7 +284,7 @@ class PayoutShareGroupExperimentTest {
             String pass = env.getProperty("spring.datasource.password");
             if ("share".equals(mode)) {
                 cmd.addAll(List.of(SHARE_MAIN, KAFKA.getBootstrapServers(), topic, group, me, layer, url, user, pass, apiBase,
-                        Long.toString(LEASE_MS)));
+                        Long.toString(LEASE_MS), ackMode));
             } else {
                 // 소비자 그룹 대조군: 같은 4.4 클라이언트, 새 프로토콜, 펜싱 L7
                 cmd.addAll(List.of(GROUP_MAIN, KAFKA.getBootstrapServers(), topic, group, me, "L7", url, user, pass, apiBase,
@@ -309,6 +320,17 @@ class PayoutShareGroupExperimentTest {
             if ("share".equals(mode)) {
                 configureShareGroup();
             }
+            if (churnEveryMs > 0) {
+                String group = "zb-" + tag;
+                kafka("/opt/kafka/bin/kafka-configs.sh", "--bootstrap-server", "localhost:9093", "--alter",
+                        "--entity-type", "groups", "--entity-name", group,
+                        "--add-config", "consumer.session.timeout.ms=6000,consumer.heartbeat.interval.ms=1000");
+                groupConfig = kafka("/opt/kafka/bin/kafka-configs.sh", "--bootstrap-server", "localhost:9093", "--describe",
+                        "--entity-type", "groups", "--entity-name", group).trim();
+                if (!groupConfig.contains("consumer.session.timeout.ms=6000")) {
+                    throw new IllegalStateException(tag + " 세션 설정이 안 들어감: " + groupConfig);
+                }
+            }
             current = this;
             String apiBase = "http://127.0.0.1:" + server.getAddress().getPort();
             List<Process> procs = new ArrayList<>();
@@ -335,6 +357,38 @@ class PayoutShareGroupExperimentTest {
                     Thread.sleep(100);
                 }
                 Thread.sleep(3_000); // 합류가 가라앉을 때까지(공유 그룹은 배정 콜백이 없다)
+                Thread churner = null;
+                if (churnEveryMs > 0) {
+                    churner = new Thread(() -> {
+                        java.util.Random rnd = new java.util.Random(tag.hashCode());
+                        int k = 0;
+                        while (!stopChurn) {
+                            String name = "X" + (k++);
+                            try {
+                                Process extra = spawn(name, apiBase);
+                                churnSpawned.incrementAndGet();
+                                churnNames.add(name);
+                                long life = churnEveryMs + rnd.nextInt((int) churnEveryMs * 2);
+                                long until = System.currentTimeMillis() + life;
+                                while (!stopChurn && System.currentTimeMillis() < until) {
+                                    Thread.sleep(50);
+                                }
+                                // 번갈아 SIGTERM(정상 종료 경로는 없음, JVM 만 내려감) 과 SIGKILL. 둘 다 그룹을 떠난다는 말 없이 사라진다
+                                if (k % 2 == 0) {
+                                    extra.destroyForcibly();
+                                    churnKilledHard.incrementAndGet();
+                                } else {
+                                    extra.destroy();
+                                    churnKilledSoft.incrementAndGet();
+                                }
+                                extra.waitFor(5, TimeUnit.SECONDS);
+                            } catch (Exception e) {
+                                return;
+                            }
+                        }
+                    }, "churner-" + tag);
+                    churner.start();
+                }
                 try (KafkaProducer<String, String> producer = new KafkaProducer<>(Map.of(
                         ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers(),
                         ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
@@ -360,6 +414,7 @@ class PayoutShareGroupExperimentTest {
                             }
                             if (paid && allPaidAt < 0) {
                                 allPaidAt = System.currentTimeMillis();
+                                stopChurn = true;
                             }
                             boolean zombieDone = position == null || zombieWoke.contains(zid);
                             if (zombieDone && paid && System.currentTimeMillis() - lastActivity.get() > 4_000) {
@@ -371,6 +426,7 @@ class PayoutShareGroupExperimentTest {
                     }
                 }
             } finally {
+                stopChurn = true;
                 current = null;
                 for (Process p : procs) {
                     p.destroy();
@@ -480,5 +536,164 @@ class PayoutShareGroupExperimentTest {
         System.out.println("| 회차 | 방식 | 소비자 | 파티션 | 전부 지급까지(ms) | 건/s | 이중 지급 | 누락 | 처리 오류 |");
         System.out.println("|---:|---|---:|---:|---:|---:|---:|---:|---:|");
         rows.forEach(System.out::println);
+    }
+
+    /** 소비자 로그의 TBATCH 줄을 모아 건당 구간 시간(ms)과 소비자별 처리 건수를 낸다. */
+    static String timing(String tag, int consumers) throws IOException {
+        long n = 0, poll = 0, db = 0, bank = 0, hooks = 0, ack = 0, batch = 0;
+        List<Long> perConsumer = new ArrayList<>();
+        for (int c = 0; c < consumers; c++) {
+            Path log = Path.of("build/zb-share-logs/" + tag + "-" + (char) ('A' + c) + ".log");
+            long mine = 0;
+            if (Files.exists(log)) {
+                for (String line : Files.readAllLines(log)) {
+                    if (!line.startsWith("TBATCH ")) {
+                        continue;
+                    }
+                    Map<String, Long> kv = new HashMap<>();
+                    for (String part : line.substring(7).split(" ")) {
+                        String[] x = part.split("=");
+                        kv.put(x[0], Long.parseLong(x[1]));
+                    }
+                    n += kv.get("n");
+                    mine += kv.get("n");
+                    poll += kv.get("poll");
+                    db += kv.get("db");
+                    bank += kv.get("bank");
+                    hooks += kv.get("hooks");
+                    ack += kv.get("ack");
+                    batch += kv.get("batch");
+                }
+            }
+            perConsumer.add(mine);
+        }
+        if (n == 0) {
+            return "| - | - | - | - | - | - | " + perConsumer + " |";
+        }
+        double d = n * 1000.0;
+        // other = 배치 처리 시간에서 db · bank · hooks · ack 를 뺀 나머지(로그 출력 · 직렬화 등)
+        return String.format("| %.1f | %.1f | %.1f | %.1f | %.1f | %.1f | %s |", poll / d, db / d, bank / d, hooks / d, ack / d,
+                (batch - db - bank - hooks - ack) / d, perConsumer);
+    }
+
+    @Test
+    @DisplayName("처리량 격자: 공유 그룹 확인 방식 × 소비자 수, 소비자 그룹 파티션 1 · 파티션 = 소비자 대조")
+    void throughputGrid() throws Exception {
+        int rounds = Integer.getInteger("zb.tp.rounds", 3);
+        String modes = System.getProperty("zb.tp.ackmodes", "SYNC1,IMPLICIT1,BATCH10");
+        String counts = System.getProperty("zb.tp.consumer-list", "2,4,8");
+        System.out.println("TPG 조건: 브로커 " + KAFKA.getDockerImageName() + ", 지급 " + TP_PAYOUTS + ", 은행 API " + TP_BANK_MS
+                + "ms, 회차 " + rounds + ", 확인 방식 " + modes + ", 소비자 " + counts);
+        System.out.println("TPG | 회차 | 방식 | 소비자 | 파티션 | 전부 지급까지(ms) | 건/s | 이중 지급 | 누락 | 처리 오류 "
+                + "| poll | db | bank | hooks | ack | other | 소비자별 건수 | t0 | t1 |");
+        Map<String, List<Double>> perSecs = new java.util.LinkedHashMap<>();
+        for (int round = 1; round <= rounds; round++) {
+            for (String cs : counts.split(",")) {
+                int n = Integer.parseInt(cs.trim());
+                List<String[]> plan = new ArrayList<>();
+                plan.add(new String[]{"group", "1", "-"});
+                plan.add(new String[]{"group", String.valueOf(n), "-"});
+                for (String m : modes.split(",")) {
+                    plan.add(new String[]{"share", "1", m.trim()});
+                }
+                for (String[] pl : plan) {
+                    String mode = pl[0];
+                    int parts = Integer.parseInt(pl[1]);
+                    String label = "group".equals(mode) ? "group-P" + parts : "share-" + pl[2];
+                    String tag = "tpg-" + label.toLowerCase() + "-c" + n + "-r" + round;
+                    Run run = new Run(mode, "share".equals(mode) ? "S7" : "L7", null, 0, 30_000, TP_BANK_MS, parts, tag);
+                    if ("share".equals(mode)) {
+                        run.ackMode = pl[2];
+                    }
+                    long t0 = System.currentTimeMillis() / 1000;
+                    Result r = run.execute(n, TP_PAYOUTS);
+                    long t1 = System.currentTimeMillis() / 1000;
+                    long ms = r.waveMs().get(0);
+                    double perSec = ms > 0 ? TP_PAYOUTS * 1000.0 / ms : -1;
+                    perSecs.computeIfAbsent(label + " c" + n, k -> new ArrayList<>()).add(perSec);
+                    System.out.printf("TPG | %d | %s | %d | %d | %d | %.1f | %d | %d | %d %s %d | %d |%n", round, label, n, parts, ms, perSec,
+                            r.doubled(), r.missing(), r.errors(), timing(tag, n), t0, t1);
+                    assertThat(r.missing()).as(tag + " 누락").isZero();
+                    assertThat(r.doubled()).as(tag + " 이중 지급").isZero();
+                }
+            }
+        }
+        System.out.println("TPG-SUM | 칸 | 건/s 회차별 | 중앙값 |");
+        perSecs.forEach((k, v) -> {
+            List<Double> sorted = new ArrayList<>(v);
+            java.util.Collections.sort(sorted);
+            System.out.printf("TPG-SUM | %s | %s | %.1f |%n", k, v, sorted.get(sorted.size() / 2));
+        });
+    }
+
+    /** 한 실행의 모든 소비자 로그(안정 A.. + 연타 X..)에서 문자열이 든 줄 수와, 두 번 넘게 처리된 지급 수를 센다. */
+    static Map<String, Long> scanLogs(String tag, List<String> names) throws IOException {
+        Map<String, Long> m = new java.util.LinkedHashMap<>();
+        String[] keys = {"STALE_MEMBER_EPOCH", "UNKNOWN_MEMBER_ID", "FENCED_MEMBER_EPOCH", "COMMITFAIL", "to FENCED", "Kafka version: 4.4.0"};
+        for (String k : keys) {
+            m.put(k, 0L);
+        }
+        Map<String, Integer> proc = new HashMap<>();
+        for (String name : names) {
+            Path log = Path.of("build/zb-share-logs/" + tag + "-" + name + ".log");
+            if (!Files.exists(log)) {
+                continue;
+            }
+            for (String line : Files.readAllLines(log)) {
+                for (String k : keys) {
+                    if (line.contains(k)) {
+                        m.merge(k, 1L, Long::sum);
+                    }
+                }
+                if (line.startsWith("PROC ")) {
+                    proc.merge(line.split(" ")[1], 1, Integer::sum);
+                }
+            }
+        }
+        m.put("processedTwice", proc.values().stream().filter(v -> v > 1).count());
+        return m;
+    }
+
+    @Test
+    @DisplayName("새 프로토콜 리밸런스 연타: 소비자를 계속 띄웠다 죽일 때 지나친 펜싱 · 토큰 역전 · 누락")
+    void churn() throws Exception {
+        int rounds = Integer.getInteger("zb.churn.rounds", 3);
+        int payouts = Integer.getInteger("zb.churn.payouts", 400);
+        int partitions = Integer.getInteger("zb.churn.partitions", 8);
+        int stable = Integer.getInteger("zb.churn.stable", 4);
+        long every = Long.getLong("zb.churn.every-ms", 1_000);
+        long bank = Long.getLong("zb.churn.bank-ms", 50);
+        System.out.printf("CH 조건: 브로커 %s, 지급 %d, 파티션 %d, 안정 소비자 %d, 연타 소비자 수명 %d~%dms(번갈아 SIGTERM/SIGKILL), 은행 %dms, 세션 6초, 펜싱 L7, 새 프로토콜%n",
+                KAFKA.getDockerImageName(), payouts, partitions, stable, every, every * 3, bank);
+        System.out.println("CH | 회차 | 전부 지급까지(ms) | 띄움 | SIGKILL | SIGTERM | 배정 | 회수 | 이중 지급 | 누락 | 같은 토큰 인수 | 높은 토큰 인수 "
+                + "| 낡음으로 건너뜀 | 조회로 막음 | 두 번 넘게 처리 | STALE_MEMBER_EPOCH 줄 | UNKNOWN_MEMBER_ID 줄 | COMMITFAIL | FENCED 전환 | 4.4.0 로그 | 처리 오류 | t0 | t1 |");
+        List<Result> all = new ArrayList<>();
+        for (int round = 1; round <= rounds; round++) {
+            String tag = "ch-r" + round;
+            Run run = new Run("group", "L7", null, 0, 30_000, bank, partitions, tag);
+            run.churnEveryMs = every;
+            long t0 = System.currentTimeMillis() / 1000;
+            Result r = run.execute(stable, payouts);
+            long t1 = System.currentTimeMillis() / 1000;
+            List<String> names = new ArrayList<>();
+            for (int c = 0; c < stable; c++) {
+                names.add(String.valueOf((char) ('A' + c)));
+            }
+            names.addAll(run.churnNames);
+            Map<String, Long> scan = scanLogs(tag, names);
+            System.out.printf("CH | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d |%n",
+                    round, r.waveMs().get(0), run.churnSpawned.get(), run.churnKilledHard.get(), run.churnKilledSoft.get(),
+                    run.ev("assigned"), run.ev("revoked"), r.doubled(), r.missing(), run.ev("takeEqual"), run.ev("takeHigher"),
+                    r.fencedByUs(), r.lookupsSaved(), scan.get("processedTwice"), scan.get("STALE_MEMBER_EPOCH"),
+                    scan.get("UNKNOWN_MEMBER_ID"), scan.get("COMMITFAIL"), scan.get("to FENCED"), scan.get("Kafka version: 4.4.0"), r.errors(), t0, t1);
+            if (round == 1) {
+                System.out.println("CH 그룹 설정 확인(" + tag + "): " + run.groupConfig.replace('\n', ' '));
+            }
+            all.add(r);
+        }
+        assertThat(all).allSatisfy(r -> {
+            assertThat(r.doubled()).as("이중 지급").isZero();
+            assertThat(r.missing()).as("누락").isZero();
+        });
     }
 }

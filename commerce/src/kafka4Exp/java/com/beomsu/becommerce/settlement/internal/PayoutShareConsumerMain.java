@@ -35,7 +35,11 @@ import java.util.Optional;
  *
  * <p>층: S0 없음, S3 DB 토큰 + API 토큰 확인, S7 S3 + 인수 때 조회.
  *
- * <p>인자: bootstrap topic group me layer jdbcUrl user pass apiBase leaseMs
+ * <p>인자: bootstrap topic group me layer jdbcUrl user pass apiBase leaseMs [ackMode]
+ *
+ * <p>확인 방식(#555): SYNC1 한 건 획득 · 건마다 commitSync(#553 기본), IMPLICIT1 한 건 획득 · 확인은 다음 poll 에 실어 보냄,
+ * BATCH10 열 건까지 획득 · 건마다 acknowledge 후 poll 마다 commitSync 한 번.
+ * 배치마다 구간 시간을 TBATCH 줄로 남긴다(poll · db · bank · hooks · ack, 마이크로초).
  */
 public final class PayoutShareConsumerMain {
 
@@ -45,6 +49,9 @@ public final class PayoutShareConsumerMain {
     static long leaseMs;
     static Connection db;
     static final long PID = ProcessHandle.current().pid();
+    static long tBank;
+    static long tHooks;
+    static long tDb;
 
     public static void main(String[] a) throws Exception {
         String bootstrap = a[0];
@@ -55,26 +62,40 @@ public final class PayoutShareConsumerMain {
         db = DriverManager.getConnection(a[5], a[6], a[7]);
         api = a[8];
         leaseMs = Long.parseLong(a[9]);
+        String ackMode = a.length > 10 ? a[10] : "SYNC1";
+        boolean implicit = "IMPLICIT1".equals(ackMode);
+        int maxRecords = "BATCH10".equals(ackMode) ? 10 : 1;
 
         Map<String, Object> props = new HashMap<>(Map.of(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrap,
                 ConsumerConfig.GROUP_ID_CONFIG, group,
                 ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
                 ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
-                // 확인을 레코드마다 직접 보내고, 한 번에 한 건만 잠근다. 얼린 좀비가 붙잡는 건 한 건뿐이게
-                "share.acknowledgement.mode", "explicit",
+                // SYNC1 · IMPLICIT1 은 한 번에 한 건만 잠근다(얼린 좀비가 붙잡는 건 한 건뿐). BATCH10 은 열 건까지
+                "share.acknowledgement.mode", implicit ? "implicit" : "explicit",
                 "share.acquire.mode", "record_limit",
-                ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 1));
+                ConsumerConfig.MAX_POLL_RECORDS_CONFIG, maxRecords));
+        System.out.println("ACKMODE " + ackMode + " implicit=" + implicit + " maxRecords=" + maxRecords);
         try (KafkaShareConsumer<String, String> consumer = new KafkaShareConsumer<>(props)) {
             consumer.subscribe(List.of(topic));
             event("subscribed", 1);
             while (true) {
                 ConsumerRecords<String, String> records;
+                long p0 = System.nanoTime();
                 try {
                     records = consumer.poll(Duration.ofMillis(200));
                 } catch (WakeupException e) {
                     continue;
                 }
+                long pollNs = System.nanoTime() - p0;
+                if (records.isEmpty()) {
+                    continue;
+                }
+                tBank = 0;
+                tHooks = 0;
+                tDb = 0;
+                long ackNs = 0;
+                long b0 = System.nanoTime();
                 for (ConsumerRecord<String, String> rec : records) {
                     Optional<Short> dc = rec.deliveryCount();
                     System.out.println("PROC t=" + System.currentTimeMillis() + " " + rec.key() + " part=" + rec.partition() + " off=" + rec.offset()
@@ -84,11 +105,19 @@ public final class PayoutShareConsumerMain {
                     }
                     try {
                         process(rec.key());
-                        consumer.acknowledge(rec, AcknowledgeType.ACCEPT);
+                        if (!implicit) {
+                            consumer.acknowledge(rec, AcknowledgeType.ACCEPT);
+                        }
                     } catch (Exception e) {
                         event("error:" + e.getClass().getSimpleName(), 1);
-                        consumer.acknowledge(rec, AcknowledgeType.RELEASE);
+                        if (!implicit) {
+                            consumer.acknowledge(rec, AcknowledgeType.RELEASE);
+                        }
                     }
+                    if (implicit || maxRecords > 1) {
+                        continue; // IMPLICIT1 은 다음 poll 이, BATCH10 은 배치 끝의 commitSync 가 확인을 보낸다
+                    }
+                    long a0 = System.nanoTime();
                     Map<TopicIdPartition, Optional<KafkaException>> res;
                     try {
                         res = consumer.commitSync(Duration.ofSeconds(10));
@@ -96,6 +125,8 @@ public final class PayoutShareConsumerMain {
                         event("ackFail", 1);
                         System.out.println("ACKFAIL " + rec.key() + " " + e.getClass().getSimpleName() + " " + e.getMessage());
                         continue;
+                    } finally {
+                        ackNs += System.nanoTime() - a0;
                     }
                     // 오류가 없어도 결과를 남긴다. 늦은 확인이 거절되는지, 아예 보내지지 않는지(빈 맵)를 가르기 위해
                     System.out.println("ACKRES t=" + System.currentTimeMillis() + " " + rec.key() + " deliveryCount=" + dc.map(String::valueOf).orElse("?")
@@ -109,6 +140,23 @@ public final class PayoutShareConsumerMain {
                         }
                     }
                 }
+                if (!implicit && maxRecords > 1) {
+                    long a0 = System.nanoTime();
+                    try {
+                        Map<TopicIdPartition, Optional<KafkaException>> res = consumer.commitSync(Duration.ofSeconds(10));
+                        long errs = res.values().stream().filter(Optional::isPresent).count();
+                        if (errs > 0) {
+                            event("ackFail", (int) errs);
+                        }
+                    } catch (KafkaException e) {
+                        event("ackFail", 1);
+                    }
+                    ackNs += System.nanoTime() - a0;
+                }
+                long batchNs = System.nanoTime() - b0;
+                System.out.println("TBATCH n=" + records.count() + " poll=" + pollNs / 1000 + " db=" + tDb / 1000
+                        + " bank=" + tBank / 1000 + " hooks=" + tHooks / 1000 + " ack=" + ackNs / 1000
+                        + " batch=" + batchNs / 1000);
             }
         }
     }
@@ -124,7 +172,9 @@ public final class PayoutShareConsumerMain {
         at(id, "BEFORE_CLAIM");
         String[] c;
         while (true) {
+            long d0 = System.nanoTime();
             c = claim(id);
+            tDb += System.nanoTime() - d0;
             if (!"WAIT".equals(c[0])) {
                 break;
             }
@@ -140,7 +190,9 @@ public final class PayoutShareConsumerMain {
             markDone(id, token);
             return;
         }
+        long d1 = System.nanoTime();
         Integer epoch = epochOf(id);
+        tDb += System.nanoTime() - d1;
         if (epoch == null || epoch != token) {
             event("fencedByUs", 1);
             return;
@@ -148,7 +200,9 @@ public final class PayoutShareConsumerMain {
         at(id, "BETWEEN_CHECK_AND_CALL");
         call("/pay?id=" + enc(id) + "&token=" + token);
         at(id, "AFTER_CALL");
+        long d2 = System.nanoTime();
         markDone(id, token);
+        tDb += System.nanoTime() - d2;
     }
 
     static void at(String id, String pos) throws Exception {
@@ -258,6 +312,20 @@ public final class PayoutShareConsumerMain {
     }
 
     static String call(String path) throws Exception {
+        long h0 = System.nanoTime();
+        try {
+            return call0(path);
+        } finally {
+            long d = System.nanoTime() - h0;
+            if (path.startsWith("/pay")) {
+                tBank += d;
+            } else {
+                tHooks += d;
+            }
+        }
+    }
+
+    static String call0(String path) throws Exception {
         HttpURLConnection c = (HttpURLConnection) URI.create(api + path).toURL().openConnection();
         c.setConnectTimeout(5_000);
         c.setReadTimeout(180_000);

@@ -1,0 +1,20 @@
+DEBIT 조건 | workers=32 ops=200 cs=2ms rounds=3 fills=0.95 shapes=COLD,HOT,SPLIT-16,BATCH mysql=8.4.13
+DEBIT | fill | round | shape | ops | elapsed_ms | tput | p50 | p95 | p99 | accepted | rejected | false_reject | overdraft | balance_ok | lock_waits | batches | batch_avg |
+DEBIT | 0.95 | 1 | COLD | 6400 | 2057 | 3111.3 | 9 | 14 | 32 | 6400 | 0 | 0 | 0 | true | 0 | 0 | 0.0 |
+DEBIT | 0.95 | 1 | HOT | 6400 | 28809 | 222.2 | 140 | 159 | 180 | 6400 | 0 | 0 | 0 | true | 6399 | 0 | 0.0 |
+DEBIT | 0.95 | 1 | SPLIT-16 | 6400 | 3103 | 2062.5 | 11 | 36 | 57 | 6369 | 31 | 31 | 0 | true | 4722 | 0 | 0.0 |
+DEBIT | 0.95 | 1 | BATCH | 6400 | 2030 | 3152.7 | 9 | 11 | 15 | 6400 | 0 | 0 | 0 | true | 0 | 400 | 16.0 |
+DEBIT | 0.95 | 2 | COLD | 6400 | 1743 | 3671.8 | 7 | 11 | 28 | 6400 | 0 | 0 | 0 | true | 0 | 0 | 0.0 |
+DEBIT | 0.95 | 2 | HOT | 6400 | 28696 | 223.0 | 140 | 159 | 170 | 6400 | 0 | 0 | 0 | true | 6399 | 0 | 0.0 |
+DEBIT | 0.95 | 2 | SPLIT-16 | 6400 | 3182 | 2011.3 | 11 | 38 | 59 | 6361 | 39 | 39 | 0 | true | 4679 | 0 | 0.0 |
+DEBIT | 0.95 | 2 | BATCH | 6400 | 2076 | 3082.9 | 9 | 12 | 17 | 6400 | 0 | 0 | 0 | true | 0 | 400 | 16.0 |
+DEBIT | 0.95 | 3 | COLD | 6400 | 1708 | 3747.1 | 7 | 10 | 22 | 6400 | 0 | 0 | 0 | true | 0 | 0 | 0.0 |
+DEBIT | 0.95 | 3 | HOT | 6400 | 28926 | 221.3 | 141 | 162 | 176 | 6400 | 0 | 0 | 0 | true | 6399 | 0 | 0.0 |
+DEBIT | 0.95 | 3 | SPLIT-16 | 6400 | 3089 | 2071.9 | 11 | 37 | 51 | 6381 | 19 | 19 | 0 | true | 4680 | 0 | 0.0 |
+DEBIT | 0.95 | 3 | BATCH | 6400 | 2035 | 3145.0 | 9 | 11 | 14 | 6400 | 0 | 0 | 0 | true | 0 | 400 | 16.0 |
+DEBIT-SUM fill=0.95 (회차별 COLD 대비 비율의 중앙값)
+DEBIT-SUM | fill | shape | tput_vs_cold(med) | tput_vs_cold(min~max) | p95_vs_cold(med) | false_reject(sum) | overdraft(sum) | balance_ok |
+DEBIT-SUM | 0.95 | COLD | 100.0% | 100.0~100.0% | 1.00x | 0 | 0 | true |
+DEBIT-SUM | 0.95 | HOT | 6.1% | 5.9~7.1% | 14.45x | 0 | 0 | true |
+DEBIT-SUM | 0.95 | SPLIT-16 | 55.3% | 54.8~66.3% | 3.45x | 89 | 0 | true |
+DEBIT-SUM | 0.95 | BATCH | 84.0% | 83.9~101.3% | 1.09x | 0 | 0 | true |

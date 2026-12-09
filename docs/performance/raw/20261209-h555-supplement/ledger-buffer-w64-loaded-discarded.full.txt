@@ -1,0 +1,34 @@
+15:37:00.752 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+15:37:00.759 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+15:37:00.765 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+15:37:00.978 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+15:37:01.220 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with Environment variables, system properties and defaults. Resolved dockerHost=unix://~/.colima/k5/docker.sock
+15:37:01.220 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+15:37:01.251 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.5.2
+  API Version: 1.54
+  Operating System: Ubuntu 24.04.4 LTS
+  Total Memory: 5910 MB
+15:37:01.253 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+15:37:01.259 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+15:37:01.259 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+15:37:01.445 [Test worker] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+15:37:01.752 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+15:37:01.902 [Test worker] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: afd966e95507a3ab585bbc2218efa3ee081711a18c38aef861372bfb80deec0d
+15:37:02.249 [Test worker] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:32771/hotbench using query 'SELECT 1'
+15:37:20.255 [Test worker] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT18.810233S
+15:37:20.256 [Test worker] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:32771/hotbench)
+round=1 COLD      ops=12800 elapsed_ms=8455 tput=1513.9 p50=29 p95=86 p99=339 lock_waits=0 final_balance=12800 lag_p95_ms=0 lag_max_ms=0
+round=1 BUFFER    ops=12800 elapsed_ms=5230 tput=2447.4 p50=16 p95=57 p99=244 lock_waits=0 final_balance=12800 lag_p95_ms=305 lag_max_ms=1119
+round=2 COLD      ops=12800 elapsed_ms=3410 tput=3753.7 p50=13 p95=34 p99=75 lock_waits=0 final_balance=12800 lag_p95_ms=0 lag_max_ms=0
+round=2 BUFFER    ops=12800 elapsed_ms=3436 tput=3725.3 p50=12 p95=34 p99=93 lock_waits=0 final_balance=12800 lag_p95_ms=208 lag_max_ms=428
+round=3 COLD      ops=12800 elapsed_ms=4111 tput=3113.6 p50=11 p95=65 p99=112 lock_waits=0 final_balance=12800 lag_p95_ms=0 lag_max_ms=0
+round=3 BUFFER    ops=12800 elapsed_ms=9094 tput=1407.5 p50=31 p95=108 p99=188 lock_waits=0 final_balance=12800 lag_p95_ms=386 lag_max_ms=616
+
+=== hot account mitigations: median of per-round ratios vs COLD (3 rounds) ===
+shape      tput_vs_cold  p95_vs_cold  lock_waits(med)  lag_p95_ms(med)  lag_max_ms(max)  balance_ok
+COLD            100.0%        1.00x                0                0                0  true
+BUFFER           99.2%        1.00x                0              305             1119  true
