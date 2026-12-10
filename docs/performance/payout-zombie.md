@@ -297,3 +297,23 @@ L7을 멈춤 40초로 다시 돌렸다(TTL 30초): 선점 전 0 · 검사와 호
 - `./gradlew -p commerce experimentTest --rerun --tests '*PayoutShareGroupExperimentTest.zombies' --tests '*PayoutShareGroupExperimentTest.throughput'`(좀비 약 9분, 처리량 약 2분), 파티션 2 대조는 `-Dzb.share.partitions=2 -Dzb.share.cells=S0:8000:6000,S7:8000:6000`
 - 확인 방식 격자(#555, 약 32분): `./gradlew -p commerce experimentTest --rerun --tests '*PayoutShareGroupExperimentTest.throughputGrid' -Dzb.tp.rounds=5`
 - rebalance 연타(#555): `./gradlew -p commerce experimentTest --rerun --tests '*PayoutShareGroupExperimentTest.churn' -Dzb.churn.rounds=4`
+
+## kafka 프로파일 구현에서 다시 본 것 (#559)
+
+ADR-094의 결정을 지급 지시 경로로 구현하고 Kafka 4.4.0 브로커 위에서 끝까지 흘렸다. 기준은 측정 전 #559에 적었다.
+
+- 조건: 정산 200건, partition 1, share consumer 3, 가짜 은행 20ms, 은행이 지시를 받고 응답만 잃는 건 20건
+- 결과(3회): SENT 200, 은행 지급 200, 누락 0, 이중 지시 0, 조회 20. 세 consumer가 64~69건씩 나눴고 3.1~3.2초 걸렸다
+- 늦게 깨어난 앞 주인: lease가 지나 넘겨받힌 뒤 은행에 보낸 token 1을 은행이 거절했다(`PayoutDispatcherMySqlTest`)
+- 준비 신호(ShareFetch 지표 `fetch-total` > 0)와 로그의 assignment 시각 차이
+
+| 보는 방식 | `fetch.max.wait.ms` | 차이(consumer 3) |
+|---|---:|---|
+| poll 뒤에 읽음(poll 대기 1초) | 500 | 1,005~1,014ms |
+| `MetricsReporter`로 받아 50ms마다 읽음 | 500 | 565~570ms |
+| `MetricsReporter`로 받아 50ms마다 읽음 | 100 | 174ms |
+
+- 판정: 예측 "500ms 안"은 두 번 다 틀렸다
+  - 첫 번째는 보는 자리 탓이었다
+  - 두 번째는 신호의 정의 탓이다. 첫 ShareFetch는 빈 토픽에서 `fetch.max.wait.ms`를 채우고 응답한다
+- 원자료 [`raw/20261210-h559-payout-share-dispatch/`](raw/20261210-h559-payout-share-dispatch/). 실행 명령은 ADR-094 재현 절

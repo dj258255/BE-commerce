@@ -239,6 +239,17 @@ class SettlementKafkaHolExperimentTest {
         long replayJoinMs = -1;
         long replayMs = -1;
         long crashAtMs = -1;
+        // #559: 재배정 뒤 읽기를 worker 마다 나눈다. 다시 읽는 동안만 더한다(ns, 첫 · 마지막 레코드는 replayT0 기준 ms)
+        volatile long replayT0;
+        final java.util.concurrent.atomic.AtomicLongArray splitApplyNs = new java.util.concurrent.atomic.AtomicLongArray(PARTITIONS);
+        final java.util.concurrent.atomic.AtomicLongArray splitCommitNs = new java.util.concurrent.atomic.AtomicLongArray(PARTITIONS);
+        final java.util.concurrent.atomic.AtomicLongArray splitPollNs = new java.util.concurrent.atomic.AtomicLongArray(PARTITIONS);
+        final java.util.concurrent.atomic.AtomicLongArray splitFirstMs = new java.util.concurrent.atomic.AtomicLongArray(PARTITIONS);
+        final java.util.concurrent.atomic.AtomicLongArray splitLastMs = new java.util.concurrent.atomic.AtomicLongArray(PARTITIONS);
+        final java.util.concurrent.atomic.AtomicLongArray splitRecords = new java.util.concurrent.atomic.AtomicLongArray(PARTITIONS);
+        final java.util.concurrent.atomic.AtomicLongArray splitCommits = new java.util.concurrent.atomic.AtomicLongArray(PARTITIONS);
+        long dbRttP50Us = -1;
+        long dbRttP90Us = -1;
         boolean crashed;
 
         long crashThreshold() {
@@ -484,7 +495,12 @@ class SettlementKafkaHolExperimentTest {
                     }
                 });
                 while (!oooStop) {
-                    for (ConsumerRecord<String, String> rec : consumer.poll(java.time.Duration.ofMillis(100))) {
+                    long pollStart = System.nanoTime();
+                    var polled = consumer.poll(java.time.Duration.ofMillis(100));
+                    if (oooReplaying) {
+                        splitPollNs.addAndGet(worker, System.nanoTime() - pollStart);
+                    }
+                    for (ConsumerRecord<String, String> rec : polled) {
                         var tp = new org.apache.kafka.common.TopicPartition(rec.topic(), rec.partition());
                         next.merge(tp, rec.offset() + 1, Math::max);
                         PaymentCanceledEvent e = cancelEvent(rec.value());
@@ -496,7 +512,17 @@ class SettlementKafkaHolExperimentTest {
                         } else if (byPayment.get(e.paymentId()).normal()) {
                             maxNormalConsumeDelay.accumulateAndGet(System.currentTimeMillis() - rec.timestamp(), Math::max);
                         }
-                        if (!tryApply(rec)) {
+                        long applyStart = System.nanoTime();
+                        boolean applied = tryApply(rec);
+                        if (oooReplaying) {
+                            long end = System.nanoTime();
+                            splitApplyNs.addAndGet(worker, end - applyStart);
+                            long sinceT0 = System.currentTimeMillis() - replayT0;
+                            splitFirstMs.compareAndSet(worker, 0, sinceT0);
+                            splitLastMs.set(worker, sinceT0);
+                            splitRecords.incrementAndGet(worker);
+                        }
+                        if (!applied) {
                             outstanding.computeIfAbsent(tp, k -> new java.util.TreeSet<>()).add(rec.offset());
                             pending.add(new Pending(rec, System.currentTimeMillis() + OOO_RETRY_MS));
                         }
@@ -524,7 +550,12 @@ class SettlementKafkaHolExperimentTest {
                         commit.put(en.getKey(), new org.apache.kafka.clients.consumer.OffsetAndMetadata(upTo));
                     }
                     if (!commit.isEmpty()) {
+                        long commitStart = System.nanoTime();
                         consumer.commitSync(commit);
+                        if (oooReplaying) {
+                            splitCommitNs.addAndGet(worker, System.nanoTime() - commitStart);
+                            splitCommits.incrementAndGet(worker);
+                        }
                     }
                     oooLag.put(worker, lag);
                     oooPending.put(worker, pending.size());
@@ -706,11 +737,22 @@ class SettlementKafkaHolExperimentTest {
                 }
                 replayRecords = n;
             }
+            // #559: 같은 순간의 테스트 JVM → MySQL 왕복(select 1, 200번)
+            long[] rtt = new long[200];
+            for (int i = 0; i < rtt.length; i++) {
+                long a = System.nanoTime();
+                jdbc.queryForObject("select 1", Integer.class);
+                rtt[i] = (System.nanoTime() - a) / 1000;
+            }
+            java.util.Arrays.sort(rtt);
+            dbRttP50Us = rtt[rtt.length / 2];
+            dbRttP90Us = rtt[rtt.length * 9 / 10];
             oooStop = false;
             oooAssigned.set(0);
             oooConsumedSinceRestart.set(0);
-            oooReplaying = true;
             long t0 = System.currentTimeMillis();
+            replayT0 = t0;
+            oooReplaying = true;
             for (int w = 0; w < PARTITIONS; w++) {
                 final int worker = w;
                 Thread t = new Thread(() -> oooConsume(worker), "hol-ooo-replay-" + w);
@@ -842,12 +884,28 @@ class SettlementKafkaHolExperimentTest {
                     System.out.printf("HOL-CRASH | %d | %d | %d | %d | %d | %d | %d | %d | %d |%n", Long.parseLong(d.trim()),
                             run.crashAtMs, run.crashLag, run.replayRecords, run.replayJoinMs, run.replayMs,
                             run.replayMs - run.replayJoinMs, run.replayAlreadyApplied.get(), r.mismatch());
+                    // 마지막 레코드를 가장 늦게 처리한 worker 가 다시 읽기 끝을 정한다
+                    int crit = 0;
+                    for (int w = 1; w < PARTITIONS; w++) {
+                        if (run.splitLastMs.get(w) > run.splitLastMs.get(crit)) {
+                            crit = w;
+                        }
+                    }
+                    long recs = run.splitRecords.get(crit);
+                    long commits = run.splitCommits.get(crit);
+                    System.out.printf("HOL-SPLIT | %d | %d | %d | %d | %d | %d | %.1f | %.1f | %.1f | %d | %d | %.0f | %.2f | %d | %d |%n",
+                            Long.parseLong(d.trim()), run.replayMs, run.replayJoinMs, crit, run.splitFirstMs.get(crit),
+                            run.splitLastMs.get(crit), run.splitApplyNs.get(crit) / 1e6, run.splitCommitNs.get(crit) / 1e6,
+                            run.splitPollNs.get(crit) / 1e6, recs, commits,
+                            recs == 0 ? 0 : run.splitApplyNs.get(crit) / 1e3 / recs,
+                            commits == 0 ? 0 : run.splitCommitNs.get(crit) / 1e6 / commits, run.dbRttP50Us, run.dbRttP90Us);
                 }
                 results.add(r);
             }
         }
         if (OOO_CRASH) {
             System.out.println("| 지연(s) | 끊은 시점(ms, 송신 시작 기준) | 끊은 순간 뒤처짐 | 다시 읽을 건수(끝 − 커밋) | 재배정(ms) | 다시 읽기 끝(ms) | 재배정 뒤 읽기(ms) | 다시 읽은 것 중 이미 반영 | 정지 상태 불일치 |");
+            System.out.println("HOL-SPLIT 열: 지연(s) | 다시 읽기 끝(ms) | 재배정(ms) | 마지막 worker | 그 worker 첫 레코드(ms) | 마지막 레코드(ms) | DB 처리 합(ms) | 커밋 합(ms) | poll 합(ms) | 건수 | 커밋 수 | 건당 DB(µs) | 커밋당(ms) | DB 왕복 p50(µs) | p90(µs)");
         }
         System.out.printf("HOL 조건: 주문 %d, 초당 %d, 파티션 %d, 늦은 승인 %.1f%%, 경합 주문 %d, 재시도 토픽 %s ms%n",
                 ORDERS, RATE, PARTITIONS, DELAYED_PCT, RACE_ORDERS, java.util.Arrays.toString(RETRY_STAGES_MS));

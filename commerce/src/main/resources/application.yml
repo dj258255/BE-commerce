@@ -453,6 +453,23 @@ app:
     # 대형 판매자가 하루에 받는 몫이 줄고 소형 판매자가 안 밀리는 맞바꿈이라, 실측(ADR-027)을
     # 보고 운영이 명시적으로 켠다. 꺼져 있으면 기존 동작 그대로다.
     fairness-policy: ${APP_SETTLEMENT_FAIRNESS_POLICY:id}
+    # 지급 지시(#559, ADR-094). admin(기본) = 지금처럼 어드민 확정 · 거래내역 대사만.
+    # share-group = 지급일이 된 정산을 Kafka 로 내보내 share group consumer 가 은행에 지시를 보낸다. kafka 프로파일과 함께 켠다.
+    # 은행 어댑터는 메모리 가짜(fake)만 있다. 지급 확정은 어느 쪽이든 거래내역 대사가 한다.
+    payout:
+      dispatch:
+        mode: ${APP_SETTLEMENT_PAYOUT_DISPATCH:admin}
+        group-id: settlement-payout-dispatch
+        consumers: ${APP_SETTLEMENT_PAYOUT_CONSUMERS:2}
+        topic-partitions: 1
+        # 레코드 lock(브로커 share.record.lock.duration.ms, 기본 30초)보다 짧게 둔다
+        lease-ms: 15000
+        poll-ms: 1000
+        # 브로커가 빈 ShareFetch 를 붙잡는 시간. 준비 신호(첫 ShareFetch 응답)가 assignment 보다 이만큼 늦다(#559)
+        fetch-max-wait-ms: 500
+        interval-ms: 60000
+        bank: fake
+        fake-latency-ms: 50
   # API 유입 제어(rate limit) — "감당 못 할 요청은 바깥 층에서 싸게 거절한다(429)".
   # 대상: POST /api/v1/orders, POST /api/v1/payments/confirm (RateLimitFilter, 시큐리티 체인 내
   # Bearer 인증 뒤). 고정 윈도우(1초) INCR — 경계 순간 최대 2배 통과는 단순성의 대가로 수용.

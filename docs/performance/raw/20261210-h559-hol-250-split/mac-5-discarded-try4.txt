@@ -1,0 +1,8 @@
+HOL | OUT_OF_ORDER | 5 | 71 | 7 | 40 | 618 | 37 | 0 | 0 | 0 | 0 | 613 | 0 | 271 | 14 | 수렴 |
+HOL-CRASH | 5 | 10463 | 250 | 251 | 37 | 388 | 351 | 239 | 0 |
+HOL-SPLIT | 5 | 388 | 37 | 2 | 49 | 386 | 337.7 | 1.6 | 32.8 | 77 | 1 | 4386 | 1.65 | 394 | 480 |
+HOL | OUT_OF_ORDER | 60 | 67 | 6 | 34 | 58 | 44 | 0 | 0 | 0 | 0 | 204 | 1 | 1135 | 47 | 수렴 [ooo-1 RebalanceInProgressException: Offset commit cannot be completed since the consumer is undergoing a rebalance for auto partition assignment. You can try completing the rebalance by calling poll() and then retry the operation.] |
+HOL-CRASH | 60 | 17922 | 1000 | 1000 | 23 | 687 | 664 | 961 | 0 |
+HOL-SPLIT | 60 | 687 | 23 | 0 | 28 | 684 | 649.5 | 5.5 | 16.8 | 273 | 6 | 2379 | 0.91 | 409 | 502 |
+HOL-SPLIT 열: 지연(s) | 다시 읽기 끝(ms) | 재배정(ms) | 마지막 worker | 그 worker 첫 레코드(ms) | 마지막 레코드(ms) | DB 처리 합(ms) | 커밋 합(ms) | poll 합(ms) | 건수 | 커밋 수 | 건당 DB(µs) | 커밋당(ms) | DB 왕복 p50(µs) | p90(µs)
+HOL 조건: 주문 2000, 초당 100, 파티션 4, 늦은 승인 2.0%, 경합 주문 20, 재시도 토픽 [1000, 5000, 30000] ms

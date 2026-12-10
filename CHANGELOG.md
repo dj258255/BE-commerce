@@ -7,6 +7,21 @@
 > 이 파일은 2026-09-20에 만들었다. 그 이전 릴리스는 GitHub Releases에만 있고 여기로 옮기지 않았다
 > (커밋 로그와 ADR이 그 시기의 기록이다). 여기서부터는 릴리스마다 아래에 한 절씩 더한다.
 
+## Unreleased — 정산 지급 지시를 share group consumer로 보낼 수 있다 (#559)
+
+### 변경
+
+- kafka 프로파일에서 `APP_SETTLEMENT_PAYOUT_DISPATCH=share-group` 이면 지급일이 된 정산의 지급 지시를 Kafka share group consumer가 은행 포트로 보낸다. 은행 어댑터는 메모리 가짜만 있다. 기본값(`admin`)은 지금처럼 어드민 확정 · 거래내역 대사만 한다
+- 지급 확정은 어느 쪽이든 거래내역 대사가 한다
+- 새 표 `settlement_payout_dispatch`(V86). 지시 선점 token과 진행 상태를 둔다
+- 새 health `payoutConsumer`: share consumer가 assignment를 받은 뒤 UP. readiness 그룹에는 넣지 않았다
+- kafka-clients 3.8.1 → 4.4.0(spring-kafka 3.3.2 그대로), lz4는 포크판 `at.yawk.lz4:lz4-java` 1.11.2
+- compose 브로커 `apache/kafka` 3.8.0 → 4.4.0. 공유 그룹 상태 토픽 복제 수를 1로 둔다. 로컬 kafka 컨테이너는 다시 만들어야 한다
+
+### 왜
+
+[ADR-094](docs/adr/ADR-094-payout-on-share-group.md) · [실측](docs/performance/payout-zombie.md)
+
 ## Unreleased — 추천 과부하 게이트가 관측한 처리량으로 판단한다 (#264)
 
 ### 변경

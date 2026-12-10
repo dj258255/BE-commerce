@@ -1,0 +1,326 @@
+ACKMODE SYNC1 implicit=false maxRecords=1 fetchMaxWait=null
+09:43:38.504 [main] INFO org.apache.kafka.common.config.AbstractConfig - ShareConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = latest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [localhost:32780]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = consumer-zb-ss-share-sync1-fixed3s-r2-1
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = true
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = zb-ss-share-sync1-fixed3s-r2
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 1
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = explicit
+	share.acquire.mode = record_limit
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+09:43:38.531 [main] INFO org.apache.kafka.common.telemetry.internals.KafkaMetricsCollector - initializing Kafka metrics collector
+09:43:38.679 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka version: 4.4.0
+09:43:38.679 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+09:43:38.679 [main] INFO org.apache.kafka.common.utils.internals.AppInfoParser - Kafka startTimeMs: 1796863418678
+09:43:38.806 [main] INFO org.apache.kafka.clients.consumer.internals.ShareConsumerImpl - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Subscribed to topics: zb.share.ss-share-sync1-fixed3s-r2
+09:43:38.841 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ with epoch 0 transitioned from UNSUBSCRIBED to JOINING.
+09:43:38.848 [consumer_background_thread] INFO org.apache.kafka.clients.Metadata - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+09:43:38.849 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.CoordinatorRequestManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Discovered group coordinator Coordinator(key='zb-ss-share-sync1-fixed3s-r2', nodeId=1, host='localhost', port=32780, errorCode=0, errorMessage='')
+09:43:38.860 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareHeartbeatRequestManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ received heartbeat interval 5000ms from the group coordinator
+09:43:38.861 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ with epoch 2 transitioned from JOINING to RECONCILING.
+09:43:38.862 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Reconciling assignment with local epoch 0
+	Member:                                    YanPAkqkQsucUiaTRiWvGQ
+	Assigned partitions:                       []
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       []
+	Revoked partitions (owned - assigned):     []
+
+09:43:38.863 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ with epoch 2 transitioned from RECONCILING to ACKNOWLEDGING.
+09:43:39.020 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ with epoch 2 transitioned from ACKNOWLEDGING to STABLE.
+09:43:44.026 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ with epoch 5 transitioned from STABLE to RECONCILING.
+09:43:44.029 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Reconciling assignment with local epoch 1
+	Member:                                    YanPAkqkQsucUiaTRiWvGQ
+	Assigned partitions:                       [zb.share.ss-share-sync1-fixed3s-r2-0]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [zb.share.ss-share-sync1-fixed3s-r2-0]
+	Revoked partitions (owned - assigned):     []
+
+09:43:44.031 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ with epoch 5 transitioned from RECONCILING to ACKNOWLEDGING.
+09:43:44.036 [consumer_background_thread] INFO org.apache.kafka.clients.consumer.internals.ShareMembershipManager - [ShareConsumer clientId=consumer-zb-ss-share-sync1-fixed3s-r2-1, groupId=zb-ss-share-sync1-fixed3s-r2] Member YanPAkqkQsucUiaTRiWvGQ with epoch 5 transitioned from ACKNOWLEDGING to STABLE.
+PROC t=1796863424056 ss-share-sync1-fixed3s-r2-p1 part=0 off=1 deliveryCount=1
+ACKRES t=1796863424197 ss-share-sync1-fixed3s-r2-p1 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=145155 db=22707 bank=103220 hooks=1932 ack=8177 batch=143545 idle=-1
+PROC t=1796863424206 ss-share-sync1-fixed3s-r2-p5 part=0 off=5 deliveryCount=1
+ACKRES t=1796863424329 ss-share-sync1-fixed3s-r2-p5 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=4157 db=12586 bank=105487 hooks=1858 ack=2621 batch=122851 idle=0
+PROC t=1796863424332 ss-share-sync1-fixed3s-r2-p9 part=0 off=9 deliveryCount=1
+ACKRES t=1796863424451 ss-share-sync1-fixed3s-r2-p9 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2378 db=12063 bank=102442 hooks=1509 ack=2728 batch=119052 idle=0
+PROC t=1796863424453 ss-share-sync1-fixed3s-r2-p14 part=0 off=14 deliveryCount=1
+ACKRES t=1796863424569 ss-share-sync1-fixed3s-r2-p14 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2221 db=9789 bank=100925 hooks=1268 ack=3572 batch=115914 idle=0
+PROC t=1796863424571 ss-share-sync1-fixed3s-r2-p17 part=0 off=17 deliveryCount=1
+ACKRES t=1796863424691 ss-share-sync1-fixed3s-r2-p17 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2383 db=10857 bank=104688 hooks=1268 ack=2531 batch=119663 idle=0
+PROC t=1796863424693 ss-share-sync1-fixed3s-r2-p23 part=0 off=23 deliveryCount=1
+ACKRES t=1796863424809 ss-share-sync1-fixed3s-r2-p23 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1744 db=8322 bank=102900 hooks=1153 ack=3617 batch=116272 idle=0
+PROC t=1796863424812 ss-share-sync1-fixed3s-r2-p26 part=0 off=26 deliveryCount=1
+ACKRES t=1796863424931 ss-share-sync1-fixed3s-r2-p26 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2446 db=8613 bank=105247 hooks=1537 ack=3427 batch=119228 idle=0
+PROC t=1796863424933 ss-share-sync1-fixed3s-r2-p29 part=0 off=29 deliveryCount=1
+ACKRES t=1796863425055 ss-share-sync1-fixed3s-r2-p29 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2145 db=11882 bank=104970 hooks=1410 ack=3198 batch=121785 idle=0
+PROC t=1796863425057 ss-share-sync1-fixed3s-r2-p35 part=0 off=35 deliveryCount=1
+ACKRES t=1796863425176 ss-share-sync1-fixed3s-r2-p35 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1849 db=8833 bank=105456 hooks=1489 ack=3825 batch=119919 idle=0
+PROC t=1796863425179 ss-share-sync1-fixed3s-r2-p39 part=0 off=39 deliveryCount=1
+ACKRES t=1796863425299 ss-share-sync1-fixed3s-r2-p39 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2788 db=9329 bank=105355 hooks=1458 ack=3410 batch=120010 idle=0
+CMETRIC batches=10 fetch-latency-max=4.0 fetch-total=10.0 fetch-latency-avg=2.0 records-per-request-avg=1.0
+PROC t=1796863425303 ss-share-sync1-fixed3s-r2-p41 part=0 off=41 deliveryCount=1
+ACKRES t=1796863425419 ss-share-sync1-fixed3s-r2-p41 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2232 db=9804 bank=101197 hooks=1356 ack=3600 batch=116312 idle=821
+PROC t=1796863425421 ss-share-sync1-fixed3s-r2-p46 part=0 off=46 deliveryCount=1
+ACKRES t=1796863425539 ss-share-sync1-fixed3s-r2-p46 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2088 db=10844 bank=102794 hooks=1307 ack=2799 batch=118155 idle=0
+PROC t=1796863425542 ss-share-sync1-fixed3s-r2-p50 part=0 off=50 deliveryCount=1
+ACKRES t=1796863425659 ss-share-sync1-fixed3s-r2-p50 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2357 db=9496 bank=102784 hooks=1459 ack=3370 batch=117434 idle=0
+PROC t=1796863425662 ss-share-sync1-fixed3s-r2-p52 part=0 off=52 deliveryCount=1
+ACKRES t=1796863425784 ss-share-sync1-fixed3s-r2-p52 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2852 db=11088 bank=105555 hooks=1846 ack=3314 batch=122155 idle=0
+PROC t=1796863425787 ss-share-sync1-fixed3s-r2-p59 part=0 off=59 deliveryCount=1
+ACKRES t=1796863425911 ss-share-sync1-fixed3s-r2-p59 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=3297 db=11489 bank=105549 hooks=1354 ack=4928 batch=123653 idle=0
+PROC t=1796863425914 ss-share-sync1-fixed3s-r2-p61 part=0 off=61 deliveryCount=1
+ACKRES t=1796863426036 ss-share-sync1-fixed3s-r2-p61 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2385 db=12433 bank=105408 hooks=1367 ack=3188 batch=122731 idle=0
+PROC t=1796863426038 ss-share-sync1-fixed3s-r2-p65 part=0 off=65 deliveryCount=1
+ACKRES t=1796863426156 ss-share-sync1-fixed3s-r2-p65 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1960 db=10341 bank=101846 hooks=1665 ack=3711 batch=117892 idle=0
+PROC t=1796863426159 ss-share-sync1-fixed3s-r2-p69 part=0 off=69 deliveryCount=1
+ACKRES t=1796863426277 ss-share-sync1-fixed3s-r2-p69 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2421 db=10694 bank=102501 hooks=1222 ack=3509 batch=118205 idle=0
+PROC t=1796863426279 ss-share-sync1-fixed3s-r2-p75 part=0 off=75 deliveryCount=1
+ACKRES t=1796863426396 ss-share-sync1-fixed3s-r2-p75 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2426 db=8675 bank=101605 hooks=1149 ack=4771 batch=116557 idle=0
+PROC t=1796863426399 ss-share-sync1-fixed3s-r2-p77 part=0 off=77 deliveryCount=1
+ACKRES t=1796863426519 ss-share-sync1-fixed3s-r2-p77 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2742 db=11072 bank=104278 hooks=1432 ack=2954 batch=120063 idle=0
+CMETRIC batches=20 fetch-latency-max=4.0 fetch-total=20.0 fetch-latency-avg=2.0 records-per-request-avg=1.0
+PROC t=1796863426521 ss-share-sync1-fixed3s-r2-p82 part=0 off=82 deliveryCount=1
+ACKRES t=1796863426637 ss-share-sync1-fixed3s-r2-p82 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1716 db=8380 bank=104433 hooks=1077 ack=2726 batch=116886 idle=123
+PROC t=1796863426640 ss-share-sync1-fixed3s-r2-p86 part=0 off=86 deliveryCount=1
+ACKRES t=1796863426755 ss-share-sync1-fixed3s-r2-p86 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2237 db=9704 bank=101315 hooks=1816 ack=2446 batch=115546 idle=0
+PROC t=1796863426757 ss-share-sync1-fixed3s-r2-p89 part=0 off=89 deliveryCount=1
+ACKRES t=1796863426876 ss-share-sync1-fixed3s-r2-p89 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2032 db=10168 bank=103559 hooks=1221 ack=3075 batch=118308 idle=0
+PROC t=1796863426878 ss-share-sync1-fixed3s-r2-p93 part=0 off=93 deliveryCount=1
+ACKRES t=1796863426992 ss-share-sync1-fixed3s-r2-p93 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2125 db=7994 bank=101557 hooks=1127 ack=2932 batch=113885 idle=0
+PROC t=1796863426994 ss-share-sync1-fixed3s-r2-p96 part=0 off=96 deliveryCount=1
+ACKRES t=1796863427107 ss-share-sync1-fixed3s-r2-p96 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2606 db=7041 bank=102096 hooks=1043 ack=2720 batch=113182 idle=0
+PROC t=1796863427110 ss-share-sync1-fixed3s-r2-p100 part=0 off=100 deliveryCount=1
+ACKRES t=1796863427225 ss-share-sync1-fixed3s-r2-p100 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2359 db=9399 bank=101117 hooks=1181 ack=3424 batch=115376 idle=0
+PROC t=1796863427228 ss-share-sync1-fixed3s-r2-p104 part=0 off=104 deliveryCount=1
+ACKRES t=1796863427351 ss-share-sync1-fixed3s-r2-p104 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2419 db=9816 bank=104927 hooks=4833 ack=3231 batch=123122 idle=0
+PROC t=1796863427353 ss-share-sync1-fixed3s-r2-p111 part=0 off=111 deliveryCount=1
+ACKRES t=1796863427467 ss-share-sync1-fixed3s-r2-p111 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2226 db=9646 bank=100627 hooks=878 ack=2300 batch=113779 idle=0
+PROC t=1796863427469 ss-share-sync1-fixed3s-r2-p114 part=0 off=114 deliveryCount=1
+ACKRES t=1796863427584 ss-share-sync1-fixed3s-r2-p114 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2022 db=8308 bank=102335 hooks=1006 ack=2851 batch=114734 idle=0
+PROC t=1796863427585 ss-share-sync1-fixed3s-r2-p118 part=0 off=118 deliveryCount=1
+ACKRES t=1796863427705 ss-share-sync1-fixed3s-r2-p118 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1721 db=11117 bank=103188 hooks=1009 ack=3723 batch=119385 idle=0
+CMETRIC batches=30 fetch-latency-max=4.0 fetch-total=30.0 fetch-latency-avg=1.8333333333333333 records-per-request-avg=1.0
+PROC t=1796863427708 ss-share-sync1-fixed3s-r2-p122 part=0 off=122 deliveryCount=1
+ACKRES t=1796863427827 ss-share-sync1-fixed3s-r2-p122 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2690 db=12551 bank=101392 hooks=1307 ack=3410 batch=118924 idle=229
+PROC t=1796863427829 ss-share-sync1-fixed3s-r2-p125 part=0 off=125 deliveryCount=1
+ACKRES t=1796863427948 ss-share-sync1-fixed3s-r2-p125 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2180 db=9403 bank=105493 hooks=1451 ack=2409 batch=119099 idle=0
+PROC t=1796863427950 ss-share-sync1-fixed3s-r2-p130 part=0 off=130 deliveryCount=1
+ACKRES t=1796863428065 ss-share-sync1-fixed3s-r2-p130 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2186 db=9308 bank=100814 hooks=1142 ack=3669 batch=115217 idle=0
+PROC t=1796863428068 ss-share-sync1-fixed3s-r2-p134 part=0 off=134 deliveryCount=1
+ACKRES t=1796863428185 ss-share-sync1-fixed3s-r2-p134 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2199 db=9935 bank=102154 hooks=1095 ack=4148 batch=117625 idle=0
+PROC t=1796863428188 ss-share-sync1-fixed3s-r2-p138 part=0 off=138 deliveryCount=1
+ACKRES t=1796863428308 ss-share-sync1-fixed3s-r2-p138 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2458 db=10604 bank=104243 hooks=1127 ack=3752 batch=119988 idle=0
+PROC t=1796863428310 ss-share-sync1-fixed3s-r2-p142 part=0 off=142 deliveryCount=1
+ACKRES t=1796863428428 ss-share-sync1-fixed3s-r2-p142 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2452 db=12321 bank=100447 hooks=1121 ack=3644 batch=117801 idle=0
+PROC t=1796863428430 ss-share-sync1-fixed3s-r2-p146 part=0 off=146 deliveryCount=1
+ACKRES t=1796863428554 ss-share-sync1-fixed3s-r2-p146 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2328 db=13000 bank=104545 hooks=1239 ack=4378 batch=123446 idle=0
+PROC t=1796863428557 ss-share-sync1-fixed3s-r2-p149 part=0 off=149 deliveryCount=1
+ACKRES t=1796863428682 ss-share-sync1-fixed3s-r2-p149 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=3038 db=15869 bank=105064 hooks=1345 ack=2620 batch=125153 idle=0
+PROC t=1796863428684 ss-share-sync1-fixed3s-r2-p155 part=0 off=155 deliveryCount=1
+ACKRES t=1796863428800 ss-share-sync1-fixed3s-r2-p155 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2136 db=9398 bank=103000 hooks=1105 ack=2195 batch=115974 idle=0
+PROC t=1796863428802 ss-share-sync1-fixed3s-r2-p157 part=0 off=157 deliveryCount=1
+ACKRES t=1796863428920 ss-share-sync1-fixed3s-r2-p157 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1678 db=8651 bank=104393 hooks=1060 ack=4273 batch=118727 idle=0
+CMETRIC batches=40 fetch-latency-max=4.0 fetch-total=40.0 fetch-latency-avg=1.85 records-per-request-avg=1.0
+PROC t=1796863428924 ss-share-sync1-fixed3s-r2-p160 part=0 off=160 deliveryCount=1
+ACKRES t=1796863429044 ss-share-sync1-fixed3s-r2-p160 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2771 db=11795 bank=102652 hooks=1287 ack=3899 batch=119972 idle=243
+PROC t=1796863429046 ss-share-sync1-fixed3s-r2-p166 part=0 off=166 deliveryCount=1
+ACKRES t=1796863429163 ss-share-sync1-fixed3s-r2-p166 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2656 db=10078 bank=101473 hooks=1071 ack=3434 batch=116343 idle=0
+PROC t=1796863429165 ss-share-sync1-fixed3s-r2-p170 part=0 off=170 deliveryCount=1
+ACKRES t=1796863429281 ss-share-sync1-fixed3s-r2-p170 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2054 db=11301 bank=100917 hooks=1024 ack=2590 batch=116118 idle=0
+PROC t=1796863429283 ss-share-sync1-fixed3s-r2-p172 part=0 off=172 deliveryCount=1
+ACKRES t=1796863429400 ss-share-sync1-fixed3s-r2-p172 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2238 db=8397 bank=104108 hooks=981 ack=3527 batch=117238 idle=0
+PROC t=1796863429403 ss-share-sync1-fixed3s-r2-p178 part=0 off=178 deliveryCount=1
+ACKRES t=1796863429520 ss-share-sync1-fixed3s-r2-p178 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2104 db=9054 bank=103630 hooks=991 ack=3200 batch=119750 idle=0
+PROC t=1796863429526 ss-share-sync1-fixed3s-r2-p183 part=0 off=183 deliveryCount=1
+ACKRES t=1796863429647 ss-share-sync1-fixed3s-r2-p183 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=3327 db=10627 bank=105406 hooks=1579 ack=3526 batch=121500 idle=0
+PROC t=1796863429650 ss-share-sync1-fixed3s-r2-p185 part=0 off=185 deliveryCount=1
+ACKRES t=1796863429767 ss-share-sync1-fixed3s-r2-p185 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2257 db=9286 bank=104019 hooks=1047 ack=2591 batch=117264 idle=0
+PROC t=1796863429769 ss-share-sync1-fixed3s-r2-p190 part=0 off=190 deliveryCount=1
+ACKRES t=1796863429888 ss-share-sync1-fixed3s-r2-p190 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1875 db=11664 bank=103801 hooks=1164 ack=2690 batch=119625 idle=0
+PROC t=1796863429890 ss-share-sync1-fixed3s-r2-p193 part=0 off=193 deliveryCount=1
+ACKRES t=1796863430007 ss-share-sync1-fixed3s-r2-p193 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=2072 db=9174 bank=103231 hooks=1139 ack=2535 batch=116347 idle=0
+PROC t=1796863430009 ss-share-sync1-fixed3s-r2-p198 part=0 off=198 deliveryCount=1
+ACKRES t=1796863430126 ss-share-sync1-fixed3s-r2-p198 deliveryCount=1 partitions=1 errors=0
+TBATCH n=1 poll=1883 db=8211 bank=104937 hooks=981 ack=3308 batch=117703 idle=0
+CMETRIC batches=50 fetch-latency-max=4.0 fetch-total=50.0 fetch-latency-avg=1.8 records-per-request-avg=1.0
+EPOLL us=202329
+EPOLL us=203411
+EPOLL us=204430
+EPOLL us=204109
+EPOLL us=201404
+EPOLL us=204367
+EPOLL us=202292
+EPOLL us=203488
+EPOLL us=201047
+EPOLL us=202117
+EPOLL us=201541
+EPOLL us=203641
+EPOLL us=203972
+EPOLL us=202867
+EPOLL us=204618
+EPOLL us=205210
+EPOLL us=204666
+EPOLL us=202709
+EPOLL us=203632

@@ -10,7 +10,7 @@
 |---|---|
 | `share-idle.txt` | 미리 정한 칸. share SYNC1 · IMPLICIT1 × `fetch.max.wait.ms` 500 · 50 + group P4, 소비자 4, 3회. 소비자 빈 시간과 브로커 JMX 구간 차이 |
 | `share-start.txt` | 결과를 본 뒤 더한 칸. share 세 방식 × {3초만 기다림, assignment까지 기다림} + group P1 · P4, 소비자 4, 5회. 시작 지연 열 |
-| `consumer-log-sync1-{fixed3s,assigned}-r2-A.log` | 위 칸 2회차 소비자 A의 로그. 첫 heartbeat 빈 assignment와 5초 뒤 partition 수신 시각 |
+| `consumer-log-sync1-{fixed3s,assigned}-r2-A.txt` | 위 칸 2회차 소비자 A의 로그. 첫 heartbeat 빈 assignment와 5초 뒤 partition 수신 시각. 처음에는 `.log`로 넣어 저장소의 `*.log` 무시 규칙에 걸려 빠졌고 #559에서 `.txt`로 다시 넣었다 |
 | `share-grid.txt` | #555와 같은 장치(3초만 기다림)로 맥에서 돌린 격자 5회. 환경 비교용 |
 | `churn.txt` | 새 프로토콜 rebalance 연타 4회 |
 | `ooo-crash-{1,2,3}.txt` | 순서 밖 커밋 끊기, 회차마다 승인 지연 5초 · 60초 |
