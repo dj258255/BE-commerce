@@ -75,7 +75,14 @@ public final class PayoutShareConsumerMain {
                 "share.acknowledgement.mode", implicit ? "implicit" : "explicit",
                 "share.acquire.mode", "record_limit",
                 ConsumerConfig.MAX_POLL_RECORDS_CONFIG, maxRecords));
-        System.out.println("ACKMODE " + ackMode + " implicit=" + implicit + " maxRecords=" + maxRecords);
+        // 빈 시간 원인 실험: 브로커가 기다려 줄 수 있는 상한(ShareFetch MaxWaitMs). 주지 않으면 클라이언트 기본값 500
+        String fetchWait = System.getProperty("zb.fetch.max.wait.ms");
+        if (fetchWait != null) {
+            props.put(ConsumerConfig.FETCH_MAX_WAIT_MS_CONFIG, Integer.parseInt(fetchWait));
+        }
+        System.out.println("ACKMODE " + ackMode + " implicit=" + implicit + " maxRecords=" + maxRecords + " fetchMaxWait=" + fetchWait);
+        long lastEnd = -1; // 앞 배치가 끝난 시각. 첫 레코드 전(생산 전 대기)은 빈 시간에 넣지 않는다
+        int batches = 0;
         try (KafkaShareConsumer<String, String> consumer = new KafkaShareConsumer<>(props)) {
             consumer.subscribe(List.of(topic));
             event("subscribed", 1);
@@ -89,8 +96,12 @@ public final class PayoutShareConsumerMain {
                 }
                 long pollNs = System.nanoTime() - p0;
                 if (records.isEmpty()) {
+                    if (lastEnd >= 0) {
+                        System.out.println("EPOLL us=" + pollNs / 1000);
+                    }
                     continue;
                 }
+                long idleUs = lastEnd < 0 ? -1 : (p0 - lastEnd) / 1000;
                 tBank = 0;
                 tHooks = 0;
                 tDb = 0;
@@ -156,7 +167,20 @@ public final class PayoutShareConsumerMain {
                 long batchNs = System.nanoTime() - b0;
                 System.out.println("TBATCH n=" + records.count() + " poll=" + pollNs / 1000 + " db=" + tDb / 1000
                         + " bank=" + tBank / 1000 + " hooks=" + tHooks / 1000 + " ack=" + ackNs / 1000
-                        + " batch=" + batchNs / 1000);
+                        + " batch=" + batchNs / 1000 + " idle=" + idleUs);
+                lastEnd = System.nanoTime();
+                if (++batches % 10 == 0) {
+                    // 클라이언트가 본 ShareFetch 왕복. 브로커 대기열 시간과 맞춰 보기 위해
+                    StringBuilder sb = new StringBuilder("CMETRIC batches=" + batches);
+                    consumer.metrics().forEach((name, metric) -> {
+                        String n = name.name();
+                        if (name.group().contains("fetch-manager") && (n.equals("fetch-latency-avg") || n.equals("fetch-latency-max")
+                                || n.equals("fetch-total") || n.equals("records-per-request-avg"))) {
+                            sb.append(' ').append(n).append('=').append(metric.metricValue());
+                        }
+                    });
+                    System.out.println(sb);
+                }
             }
         }
     }

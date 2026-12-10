@@ -75,6 +75,59 @@ class PayoutShareGroupExperimentTest {
             .withEnv("KAFKA_GROUP_CONSUMER_MIN_SESSION_TIMEOUT_MS", "3000")
             .withEnv("KAFKA_GROUP_CONSUMER_MIN_HEARTBEAT_INTERVAL_MS", "500");
 
+    /** 빈 시간 원인 실험: 브로커 JMX 를 고정 포트로 열어 테스트 JVM 이 ms 안에 읽게 한다. 0 이면 열지 않는다 */
+    static final int JMX_PORT = Integer.getInteger("zb.jmx.port", 0);
+
+    static {
+        if (JMX_PORT > 0) {
+            KAFKA.withEnv("KAFKA_JMX_PORT", String.valueOf(JMX_PORT))
+                    .withEnv("KAFKA_JMX_HOSTNAME", "127.0.0.1")
+                    .withCreateContainerCmdModifier(cmd -> {
+                        com.github.dockerjava.api.model.ExposedPort ep = com.github.dockerjava.api.model.ExposedPort.tcp(JMX_PORT);
+                        List<com.github.dockerjava.api.model.ExposedPort> eps = new ArrayList<>(List.of(cmd.getExposedPorts()));
+                        eps.add(ep);
+                        cmd.withExposedPorts(eps);
+                        cmd.getHostConfig().getPortBindings().bind(ep, com.github.dockerjava.api.model.Ports.Binding.bindPort(JMX_PORT));
+                    });
+        }
+    }
+
+    static javax.management.MBeanServerConnection jmxConn;
+
+    /** 브로커 지표 한 장. 히스토그램은 Count 와 Mean, 미터는 Count. 이름이 여럿 잡히면(버전 태그 등) Count 는 더하고 Mean 은 Count 가중 */
+    static Map<String, double[]> jmx(String group) throws Exception {
+        if (jmxConn == null) {
+            jmxConn = javax.management.remote.JMXConnectorFactory.connect(new javax.management.remote.JMXServiceURL(
+                    "service:jmx:rmi:///jndi/rmi://127.0.0.1:" + JMX_PORT + "/jmxrmi")).getMBeanServerConnection();
+        }
+        Map<String, String> q = new java.util.LinkedHashMap<>();
+        q.put("fetchReq", "kafka.network:type=RequestMetrics,name=RequestsPerSec,request=ShareFetch,*");
+        q.put("fetchTotal", "kafka.network:type=RequestMetrics,name=TotalTimeMs,request=ShareFetch");
+        q.put("fetchRemote", "kafka.network:type=RequestMetrics,name=RemoteTimeMs,request=ShareFetch");
+        q.put("fetchLocal", "kafka.network:type=RequestMetrics,name=LocalTimeMs,request=ShareFetch");
+        q.put("ackTotal", "kafka.network:type=RequestMetrics,name=TotalTimeMs,request=ShareAcknowledge");
+        q.put("expires", "kafka.server:type=DelayedShareFetchMetrics,name=ExpiresPerSec");
+        q.put("fetchLock", "kafka.server:type=SharePartitionMetrics,name=FetchLockTimeMs,group=" + group + ",*");
+        q.put("acquire", "kafka.server:type=ShareGroupMetrics,name=TopicPartitionsAcquireTimeMs,group=" + group);
+        Map<String, double[]> out = new java.util.LinkedHashMap<>();
+        for (var e : q.entrySet()) {
+            double count = 0, sum = 0;
+            for (javax.management.ObjectName on : jmxConn.queryNames(new javax.management.ObjectName(e.getValue()), null)) {
+                double c = ((Number) jmxConn.getAttribute(on, "Count")).doubleValue();
+                double mean = 0;
+                try {
+                    mean = ((Number) jmxConn.getAttribute(on, "Mean")).doubleValue();
+                } catch (javax.management.AttributeNotFoundException ignored) {
+                    // 미터는 Mean 이 없다
+                }
+                count += c;
+                sum += c * mean;
+            }
+            out.put(e.getKey(), new double[]{count, sum});
+        }
+        return out;
+    }
+
     static final int PAYOUTS = Integer.getInteger("zb.payouts", 30);
     static final int ZOMBIES = Integer.getInteger("zb.zombies", 3);
     static final long LEASE_MS = Long.getLong("zb.lease-ms", 2_000);
@@ -188,6 +241,12 @@ class PayoutShareGroupExperimentTest {
         final String tag;
         final String topic;
         String ackMode = "SYNC1"; // 공유 그룹 확인 방식(#555)
+        String fetchWait; // null 이 아니면 소비자에 fetch.max.wait.ms 로 넘긴다
+        volatile Map<String, double[]> jmxPre;
+        boolean waitAssigned; // true 면 생산 전에 모든 공유 소비자 로그에 배정이 찍힐 때까지 기다린다(#557, 결과를 본 뒤 더함)
+        volatile long sentAt;
+        volatile long assignedAfterMs = -1; // 첫 소비자를 띄운 뒤 모두 배정받기까지
+        volatile Map<String, double[]> jmxPost;
         long churnEveryMs = 0; // 0이 아니면 소비자를 계속 띄웠다 죽인다(#555 리밸런스 연타)
         volatile boolean stopChurn;
         final AtomicInteger churnSpawned = new AtomicInteger();
@@ -277,7 +336,12 @@ class PayoutShareGroupExperimentTest {
             String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
             File log = new File("build/zb-share-logs/" + tag + "-" + me + ".log");
             log.getParentFile().mkdirs();
-            List<String> cmd = new ArrayList<>(List.of(java, "-Xmx256m", "-cp", k4Classpath()));
+            List<String> cmd = new ArrayList<>(List.of(java, "-Xmx256m", "-Dorg.slf4j.simpleLogger.showDateTime=true",
+                    "-Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS"));
+            if (fetchWait != null) {
+                cmd.add("-Dzb.fetch.max.wait.ms=" + fetchWait);
+            }
+            cmd.addAll(List.of("-cp", k4Classpath()));
             String group = "zb-" + tag;
             String url = env.getProperty("spring.datasource.url");
             String user = env.getProperty("spring.datasource.username");
@@ -356,7 +420,33 @@ class PayoutShareGroupExperimentTest {
                     }
                     Thread.sleep(100);
                 }
-                Thread.sleep(3_000); // 합류가 가라앉을 때까지(공유 그룹은 배정 콜백이 없다)
+                long spawnedAt = System.currentTimeMillis();
+                // 합류가 가라앉을 때까지(공유 그룹은 배정 콜백이 없다).
+                // 주의(#557): 공유 소비자는 첫 heartbeat에서 빈 배정을 받고 5초 뒤 heartbeat에서 파티션을 받는다.
+                // 3초만 기다리면 생산 뒤 약 2초가 처리량에 들어간다. 처리량을 비교할 때는 waitAssigned 를 켠다(shareStart)
+                Thread.sleep(3_000);
+                if (waitAssigned && "share".equals(mode)) {
+                    // 공유 소비자에는 배정 콜백이 없어 소비자 로그의 재조정 줄로 본다
+                    java.util.regex.Pattern assigned = java.util.regex.Pattern.compile("Assigned partitions:\\s+\\[" + java.util.regex.Pattern.quote(topic));
+                    long deadline = System.currentTimeMillis() + 60_000;
+                    while (true) {
+                        int ok = 0;
+                        for (int c = 0; c < consumers; c++) {
+                            Path log = Path.of("build/zb-share-logs/" + tag + "-" + (char) ('A' + c) + ".log");
+                            if (Files.exists(log) && assigned.matcher(Files.readString(log)).find()) {
+                                ok++;
+                            }
+                        }
+                        if (ok == consumers) {
+                            assignedAfterMs = System.currentTimeMillis() - spawnedAt + 3_000;
+                            break;
+                        }
+                        if (System.currentTimeMillis() > deadline) {
+                            throw new IllegalStateException(tag + " 배정 안 됨 " + ok + "/" + consumers);
+                        }
+                        Thread.sleep(100);
+                    }
+                }
                 Thread churner = null;
                 if (churnEveryMs > 0) {
                     churner = new Thread(() -> {
@@ -401,6 +491,10 @@ class PayoutShareGroupExperimentTest {
                         }
                         producer.flush();
                         long sent = System.currentTimeMillis();
+                        sentAt = sent;
+                        if (JMX_PORT > 0 && "share".equals(mode)) {
+                            jmxPre = jmx("zb-" + tag);
+                        }
                         long allPaidAt = -1;
                         String zid = id(from + 1);
                         long deadline = sent + pauseMs + 120_000;
@@ -414,6 +508,9 @@ class PayoutShareGroupExperimentTest {
                             }
                             if (paid && allPaidAt < 0) {
                                 allPaidAt = System.currentTimeMillis();
+                                if (JMX_PORT > 0 && "share".equals(mode)) {
+                                    jmxPost = jmx("zb-" + tag);
+                                }
                                 stopChurn = true;
                             }
                             boolean zombieDone = position == null || zombieWoke.contains(zid);
@@ -574,6 +671,185 @@ class PayoutShareGroupExperimentTest {
         // other = 배치 처리 시간에서 db · bank · hooks · ack 를 뺀 나머지(로그 출력 · 직렬화 등)
         return String.format("| %.1f | %.1f | %.1f | %.1f | %.1f | %.1f | %s |", poll / d, db / d, bank / d, hooks / d, ack / d,
                 (batch - db - bank - hooks - ack) / d, perConsumer);
+    }
+
+    /** 빈 시간 쪼개기: 소비자 로그의 TBATCH idle · EPOLL · 마지막 CMETRIC 을 모은다 */
+    static String idleStats(String tag, int consumers) throws IOException {
+        long n = 0, busyUs = 0, idleUs = 0, idleBatches = 0;
+        List<Long> empties = new ArrayList<>();
+        double fetchLatAvg = 0;
+        int latCount = 0;
+        for (int c = 0; c < consumers; c++) {
+            Path log = Path.of("build/zb-share-logs/" + tag + "-" + (char) ('A' + c) + ".log");
+            if (!Files.exists(log)) {
+                continue;
+            }
+            String lastMetric = null;
+            for (String line : Files.readAllLines(log)) {
+                if (line.startsWith("EPOLL us=")) {
+                    empties.add(Long.parseLong(line.substring(9).trim()));
+                } else if (line.startsWith("CMETRIC ")) {
+                    lastMetric = line;
+                } else if (line.startsWith("TBATCH ")) {
+                    Map<String, Long> kv = new HashMap<>();
+                    for (String part : line.substring(7).split(" ")) {
+                        String[] x = part.split("=");
+                        kv.put(x[0], Long.parseLong(x[1]));
+                    }
+                    n += kv.get("n");
+                    busyUs += kv.get("poll") + kv.get("batch");
+                    if (kv.get("idle") >= 0) {
+                        idleUs += kv.get("idle");
+                        idleBatches++;
+                    }
+                }
+            }
+            if (lastMetric != null) {
+                for (String part : lastMetric.split(" ")) {
+                    if (part.startsWith("fetch-latency-avg=")) {
+                        double v = Double.parseDouble(part.substring(18));
+                        if (!Double.isNaN(v)) {
+                            fetchLatAvg += v;
+                            latCount++;
+                        }
+                    }
+                }
+            }
+        }
+        java.util.Collections.sort(empties);
+        long emptySum = empties.stream().mapToLong(Long::longValue).sum();
+        String p50 = empties.isEmpty() ? "-" : String.format("%.1f", empties.get(empties.size() / 2) / 1000.0);
+        String p95 = empties.isEmpty() ? "-" : String.format("%.1f", empties.get(Math.min(empties.size() - 1, (int) (empties.size() * 0.95))) / 1000.0);
+        // 건당 값: 일한 시간(poll + 배치), 배치 사이 빈 시간, 그중 빈 poll 이 차지한 시간, 빈 poll 수
+        return String.format("| %.1f | %.1f | %.1f | %.2f | %s | %s | %s |", busyUs / (n * 1000.0), idleUs / (n * 1000.0),
+                emptySum / (n * 1000.0), empties.size() / (double) n, p50, p95,
+                latCount == 0 ? "-" : String.format("%.1f", fetchLatAvg / latCount));
+    }
+
+    /** 생산이 끝난 순간부터 가장 먼저 처리를 시작한 소비자까지(ms). 소비자 로그 PROC t= 기준 */
+    static long startDelay(String tag, int consumers, long sentAt) throws IOException {
+        long first = Long.MAX_VALUE;
+        for (int c = 0; c < consumers; c++) {
+            Path log = Path.of("build/zb-share-logs/" + tag + "-" + (char) ('A' + c) + ".log");
+            if (!Files.exists(log)) {
+                continue;
+            }
+            for (String line : Files.readAllLines(log)) {
+                if (line.startsWith("PROC t=")) {
+                    first = Math.min(first, Long.parseLong(line.substring(7, line.indexOf(' ', 7))));
+                    break;
+                }
+            }
+        }
+        return first == Long.MAX_VALUE ? -1 : first - sentAt;
+    }
+
+    @Test
+    @DisplayName("공유 그룹 시작 지연(#557, 결과를 본 뒤 더함): 생산 전 배정을 기다릴 때와 3초만 기다릴 때")
+    void shareStart() throws Exception {
+        int rounds = Integer.getInteger("zb.ss.rounds", 3);
+        int n = Integer.getInteger("zb.ss.consumers", 4);
+        String modes = System.getProperty("zb.ss.ackmodes", "SYNC1,IMPLICIT1,BATCH10");
+        System.out.println("SS 조건: 브로커 " + KAFKA.getDockerImageName() + ", 지급 " + TP_PAYOUTS + ", 은행 API " + TP_BANK_MS
+                + "ms, 소비자 " + n + ", 회차 " + rounds + ", 확인 방식 " + modes);
+        System.out.println("SS | 회차 | 칸 | 생산 시작 기준 | 전부 지급까지(ms) | 건/s | 시작 지연 ms | 배정까지 ms | 첫 처리 뒤 건/s | 이중 지급 | 누락 "
+                + "| poll | db | bank | hooks | ack | other | 소비자별 건수 | t0 | t1 |");
+        for (int round = 1; round <= rounds; round++) {
+            List<String[]> plan = new ArrayList<>();
+            plan.add(new String[]{"group", "1", "-", "assigned"});
+            plan.add(new String[]{"group", String.valueOf(n), "-", "assigned"});
+            for (String settle : new String[]{"fixed3s", "assigned"}) {
+                for (String m : modes.split(",")) {
+                    plan.add(new String[]{"share", "1", m.trim(), settle});
+                }
+            }
+            for (String[] pl : plan) {
+                String mode = pl[0];
+                int parts = Integer.parseInt(pl[1]);
+                String label = "group".equals(mode) ? "group-P" + parts : "share-" + pl[2];
+                String tag = "ss-" + label.toLowerCase() + "-" + pl[3] + "-r" + round;
+                Run run = new Run(mode, "share".equals(mode) ? "S7" : "L7", null, 0, 30_000, TP_BANK_MS, parts, tag);
+                if ("share".equals(mode)) {
+                    run.ackMode = pl[2];
+                    run.waitAssigned = "assigned".equals(pl[3]);
+                }
+                long t0 = System.currentTimeMillis() / 1000;
+                Result r = run.execute(n, TP_PAYOUTS);
+                long t1 = System.currentTimeMillis() / 1000;
+                long ms = r.waveMs().get(0);
+                long delay = startDelay(tag, n, run.sentAt);
+                System.out.printf("SS | %d | %s | %s | %d | %.1f | %d | %d | %.1f | %d | %d %s %d | %d |%n", round, label, pl[3], ms,
+                        ms > 0 ? TP_PAYOUTS * 1000.0 / ms : -1, delay, run.assignedAfterMs,
+                        ms > delay && delay >= 0 ? TP_PAYOUTS * 1000.0 / (ms - delay) : -1, r.doubled(), r.missing(), timing(tag, n), t0, t1);
+                assertThat(r.missing()).as(tag + " 누락").isZero();
+                assertThat(r.doubled()).as(tag + " 이중 지급").isZero();
+            }
+        }
+    }
+
+    /** 앞뒤 두 장의 차이. 히스토그램은 구간 평균(합의 차 / 개수의 차) */
+    static String brokerDelta(Map<String, double[]> a, Map<String, double[]> b, int payouts) {
+        if (a == null || b == null) {
+            return "| - | - | - | - | - | - | - | - |";
+        }
+        java.util.function.Function<String, Double> cnt = k -> b.get(k)[0] - a.get(k)[0];
+        java.util.function.Function<String, String> mean = k -> {
+            double c = b.get(k)[0] - a.get(k)[0];
+            return c <= 0 ? "-" : String.format("%.1f", (b.get(k)[1] - a.get(k)[1]) / c);
+        };
+        // 구간 안 ShareFetch 수(건당), 평균 총 시간, 대기열(remote) 시간, 로컬 처리 시간, 만료, ShareAcknowledge 평균, fetch lock 평균, 획득 평균
+        return String.format("| %.0f (%.2f/건) | %s | %s | %s | %.0f | %s | %s | %s |", cnt.apply("fetchReq"), cnt.apply("fetchReq") / payouts,
+                mean.apply("fetchTotal"), mean.apply("fetchRemote"), mean.apply("fetchLocal"), cnt.apply("expires"),
+                mean.apply("ackTotal"), mean.apply("fetchLock"), mean.apply("acquire"));
+    }
+
+    @Test
+    @DisplayName("공유 그룹 빈 시간 원인: 소비자 빈 poll 과 브로커 ShareFetch 대기열 시간을 같은 구간에서 잰다, fetch.max.wait.ms 바꿔 보기")
+    void shareIdle() throws Exception {
+        if (JMX_PORT <= 0) {
+            throw new IllegalStateException("-Dzb.jmx.port 가 필요하다");
+        }
+        int rounds = Integer.getInteger("zb.si.rounds", 3);
+        int n = Integer.getInteger("zb.si.consumers", 4);
+        String waits = System.getProperty("zb.si.waits", "500,50");
+        String modes = System.getProperty("zb.si.ackmodes", "SYNC1,IMPLICIT1");
+        System.out.println("SI 조건: 브로커 " + KAFKA.getDockerImageName() + ", 지급 " + TP_PAYOUTS + ", 은행 API " + TP_BANK_MS
+                + "ms, 소비자 " + n + ", 회차 " + rounds + ", fetch.max.wait.ms " + waits + ", 확인 방식 " + modes);
+        System.out.println("SI | 회차 | 칸 | 전부 지급까지(ms) | 건/s | 이중 지급 | 누락 | 시작 지연 ms | 건당 일한 ms | 건당 빈 ms | 그중 빈 poll ms | 빈 poll/건 "
+                + "| 빈 poll p50 | 빈 poll p95 | 클라 fetch 왕복 평균 | ShareFetch 수 | 브로커 총 ms | 대기열 ms | 로컬 ms | 만료 | ack ms "
+                + "| fetch lock ms | 획득 ms | 소비자별 건수 | t0 | t1 |");
+        for (int round = 1; round <= rounds; round++) {
+            List<String[]> plan = new ArrayList<>();
+            plan.add(new String[]{"group", String.valueOf(n), "-", "-"});
+            for (String w : waits.split(",")) {
+                for (String m : modes.split(",")) {
+                    plan.add(new String[]{"share", "1", m.trim(), w.trim()});
+                }
+            }
+            for (String[] pl : plan) {
+                String mode = pl[0];
+                int parts = Integer.parseInt(pl[1]);
+                String label = "group".equals(mode) ? "group-P" + parts : "share-" + pl[2] + "-w" + pl[3];
+                String tag = "si-" + label.toLowerCase() + "-r" + round;
+                Run run = new Run(mode, "share".equals(mode) ? "S7" : "L7", null, 0, 30_000, TP_BANK_MS, parts, tag);
+                if ("share".equals(mode)) {
+                    run.ackMode = pl[2];
+                    run.fetchWait = pl[3];
+                }
+                long t0 = System.currentTimeMillis() / 1000;
+                Result r = run.execute(n, TP_PAYOUTS);
+                long t1 = System.currentTimeMillis() / 1000;
+                long ms = r.waveMs().get(0);
+                String counts = timing(tag, n);
+                counts = counts.substring(counts.lastIndexOf('['), counts.lastIndexOf(']') + 1);
+                System.out.printf("SI | %d | %s | %d | %.1f | %d | %d | %d %s %s %s | %d | %d |%n", round, label, ms,
+                        ms > 0 ? TP_PAYOUTS * 1000.0 / ms : -1, r.doubled(), r.missing(), startDelay(tag, n, run.sentAt),
+                        "share".equals(mode) ? idleStats(tag, n) : "| - | - | - | - | - | - | - |",
+                        brokerDelta(run.jmxPre, run.jmxPost, TP_PAYOUTS).substring(2), counts, t0, t1);
+                assertThat(r.missing()).as(tag + " 누락").isZero();
+                assertThat(r.doubled()).as(tag + " 이중 지급").isZero();
+            }
+        }
     }
 
     @Test
