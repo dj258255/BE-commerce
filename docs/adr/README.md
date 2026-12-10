@@ -61,7 +61,7 @@ PG 장애 격리, 결과 모르는 결제의 확정, 결제 정합성
 | [091](ADR-091-settlement-kafka-hold-in-park-table.md) | 정산을 Kafka로 소비하면 미도착 보류는 파티션이 아니라 보류 표에 두고, 넣은 뒤 다시 본다 | 채택 |
 | [092](ADR-092-payout-consumer-fencing-and-lookup.md) | 정산 지급 소비자는 세대 번호를 펜싱 토큰으로 지급 API에 넘기고, 남의 선점을 넘겨받을 때는 먼저 조회한다 | 개정(ADR-094) |
 | [093](ADR-093-settlement-topic-replication.md) | 정산 토픽은 min.insync.replicas 2와 unclean 선출 끔으로 두고, 소비 쪽은 오프셋 대신 업무 키로 중복을 가린다 | 채택 |
-| [094](ADR-094-payout-on-share-group.md) | 정산 지급은 share group으로 소비하고, fencing token은 우리 DB 선점 행에서 만든다 | 채택 |
+| [094](ADR-094-payout-on-share-group.md) | 정산 지급은 share group으로 소비하고, fencing token은 우리 DB 선점 행에서 만든다 | 채택(kafka 프로파일 구현 #559) |
 | [027](ADR-027-settlement-fairness-policy.md) | 큰 가맹점 하나가 전체를 늦출 때 (정산 공정성 정책) | 채택 안 함 |
 | [029](ADR-029-deployment-unit-vs-service-boundary.md) | 실행 단위만 분리하는 것과 저장소까지 분리하는 것 | 채택 |
 | [073](ADR-073-settlement-batch-partition-strategy.md) | 정산 배치 병렬화: 나누는 키(모듈러 대 항목 id 범위 대 판매자 크기 묶음) | 비교 실험 |

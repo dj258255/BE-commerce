@@ -1,0 +1,46 @@
+== 15:19 #559 끊기 250건 분해. 커밋 2112dd09(kafka-clients 3.8.1) + 계측. 브로커 · MySQL 은 colima k6 VM, 맥과 컨테이너(같은 VM 안 eclipse-temurin:21) 번갈아
+== mac-1 시도1 시작 15:27:27 | load averages: 4.28 7.74 7.62
+== mac-1 시도1 끝 15:30:19 종료코드 0 바깥빌드표본 17 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-1.txt | load averages: 8.03 7.54 7.51
+== mac-1 시도2 시작 15:31:51 | load averages: 6.02 7.25 7.42
+== mac-1 시도2 끝 15:34:11 종료코드 0 바깥빌드표본 2 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-1.txt | load averages: 7.88 7.69 7.58
+== mac-1 시도3 시작 15:35:28 | load averages: 7.63 7.90 7.68
+== mac-1 시도3 끝 15:37:47 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-1.txt | load averages: 7.71 8.51 8.00
+== cont-1 시도1 시작 15:54:19 | load averages: 4.60 5.54 6.70
+== cont-1 시도1 끝 15:58:23 종료코드 0 바깥빌드표본 17 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-1.txt | load averages: 6.76 6.72 6.96
+== cont-1 시도2 시작 16:05:40 | load averages: 7.53 7.56 7.24
+== cont-1 시도2 끝 16:08:06 종료코드 0 바깥빌드표본 10 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-1.txt | load averages: 9.52 8.98 7.89
+== cont-1 시도3 시작 16:15:13 | load averages: 4.98 5.91 6.64
+== cont-1 시도3 끝 16:17:36 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-1.txt | load averages: 3.47 4.92 6.12
+== mac-2 시도1 시작 16:18:39 | load averages: 2.20 4.31 5.80
+== mac-2 시도1 끝 16:20:54 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-2.txt | load averages: 2.93 3.88 5.42
+== cont-2 시도1 시작 16:21:57 | load averages: 2.67 3.58 5.19
+== cont-2 시도1 끝 16:24:20 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-2.txt | load averages: 3.58 3.86 5.07
+== mac-3 시도1 시작 16:25:22 | load averages: 3.68 3.89 5.00
+== mac-3 시도1 끝 16:27:37 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-3.txt | load averages: 2.43 3.52 4.70
+== cont-3 시도1 시작 16:28:39 | load averages: 2.52 3.34 4.54
+== cont-3 시도1 끝 16:31:03 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-3.txt | load averages: 3.41 3.30 4.34
+== mac-4 시도1 시작 16:32:06 | load averages: 2.57 3.08 4.18
+== mac-4 시도1 끝 16:34:22 종료코드 0 바깥빌드표본 10 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-4.txt | load averages: 7.68 5.19 4.88
+== mac-4 시도2 시작 16:35:24 | load averages: 5.14 4.94 4.80
+== mac-4 시도2 끝 16:37:39 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-4.txt | load averages: 4.38 5.04 4.89
+== cont-4 시도1 시작 16:38:42 | load averages: 3.68 4.83 4.83
+== cont-4 시도1 끝 16:41:06 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-4.txt | load averages: 6.62 5.32 5.00
+== mac-5 시도1 시작 16:43:21 | load averages: 9.05 6.33 5.42
+== mac-5 시도1 끝 16:45:38 종료코드 0 바깥빌드표본 12 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-5.txt | load averages: 8.61 7.33 5.96
+== mac-5 시도2 시작 16:59:52 | load averages: 5.91 8.13 7.74
+== mac-5 시도2 끝 17:02:08 종료코드 0 바깥빌드표본 14 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-5.txt | load averages: 6.55 7.24 7.41
+== mac-5 시도3 시작 17:03:42 | load averages: 7.48 7.48 7.49
+== mac-5 시도3 끝 17:05:59 종료코드 0 바깥빌드표본 4 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-5.txt | load averages: 3.65 6.11 6.94
+== mac-5 시도4 시작 17:09:48 | load averages: 6.63 8.78 8.10
+== mac-5 시도4 끝 17:12:05 종료코드 0 바깥빌드표본 17 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-5.txt | load averages: 4.61 7.45 7.68
+== mac-5 시도5 시작 17:17:05 | load averages: 8.04 7.19 7.46
+== mac-5 시도5 끝 17:19:22 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/mac-5.txt | load averages: 5.25 6.73 7.27
+== cont-5 시도1 시작 17:23:40 | load averages: 5.78 5.91 6.73
+== cont-5 시도1 끝 17:26:06 종료코드 0 바깥빌드표본 17 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-5.txt | load averages: 4.36 5.46 6.42
+== cont-5 시도2 시작 17:27:09 | load averages: 7.74 6.15 6.60
+== cont-5 시도2 끝 17:29:42 종료코드 0 바깥빌드표본 32 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-5.txt | load averages: 6.61 7.59 7.22
+== cont-5 시도3 시작 17:30:57 | load averages: 4.78 6.83 6.96
+== cont-5 시도3 끝 17:33:22 종료코드 0 바깥빌드표본 20 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-5.txt | load averages: 5.48 6.68 6.89
+== cont-5 시도4 시작 17:34:25 | load averages: 3.90 6.02 6.63
+== cont-5 시도4 끝 17:36:55 종료코드 0 바깥빌드표본 0 | 8 lines -> ~/Desktop/pay-k6h/docs/performance/raw/20261210-h559-hol-250-split/cont-5.txt | load averages: 4.54 5.43 6.29
+== 모두끝 17:36:55

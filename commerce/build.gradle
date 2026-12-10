@@ -37,6 +37,10 @@ ext {
 // 1.21.4 릴리스 노트: "This release makes version 1.21.x works with recent Docker Engine changes."
 ext['testcontainers.version'] = '1.21.4'
 
+// share group consumer(KafkaShareConsumer, KIP-932)는 kafka-clients 4.x에만 있다. Boot 3.4.2는 3.8.1을 고정하므로
+// 여기서 올린다(ADR-094). spring-kafka 3.3은 그대로 두고 기존 @KafkaListener 경로가 4.x 위에서 도는지는 테스트로 본다
+ext['kafka.version'] = '4.4.0'
+
 dependencies {
     // --- media(R32, ADR-080) — 숏폼 등 미디어 기능. 같은 jar로 포함하되(별도 서비스로 안 나눈다)
     // media는 commerce에 의존하지 않는다(ShortsProductLookupAdapter만 commerce 쪽에 physically
@@ -73,7 +77,9 @@ dependencies {
     // 캐시 값이 커지면 전송·메모리가 문제가 되고, 그때 압축이 이득인 지점을 잰다.
     // 두 코덱을 함께 두는 이유는 "무엇을 쓸까"가 아니라 "몇 KB부터 쓸까"를 정하는 것이 목적이라
     // 코덱별 교차점을 같은 하네스로 비교해야 하기 때문이다(E6).
-    implementation 'org.lz4:lz4-java:1.8.0'
+    // kafka-clients 4.4.0 이 lz4 를 포크판(at.yawk.lz4, 같은 net.jpountz 패키지)으로 가져온다. 원판 org.lz4 1.8.0 과
+    // capability 가 같아 둘을 함께 둘 수 없어 포크판 하나로 맞춘다. E6 의 교차점 수치는 1.8.0 으로 잰 것이다
+    implementation 'at.yawk.lz4:lz4-java:1.11.2'
     implementation 'org.xerial.snappy:snappy-java:1.1.10.7'
     // 앱 안 검색(ADR-051 비교 대상). ES 8.15 · OpenSearch 2.19 와 같은 Lucene 9 계열이라 점수 함수(BM25)가 같다
     implementation 'org.apache.lucene:lucene-core:9.12.0'
@@ -234,7 +240,8 @@ tasks.register('integrationTest', Test) {
     // 닫힌 컨텍스트를 붙잡는 곳은 아직 못 찾았다. 그동안 상한을 1GB로 두고, 다시 넘치면 덤프를 남겨 원인을 본다.
     maxHeapSize = '1g'
     jvmArgs '-XX:+HeapDumpOnOutOfMemoryError', "-XX:HeapDumpPath=${layout.buildDirectory.get().asFile}/heapdump"
-    ['spring.modulith.test.reference-commit', 'spring.modulith.test.skip-optimizations'].each { key ->
+    // psd.fetch-max-wait-ms: 지급 지시 준비 신호가 fetch.max.wait 때문에 늦는지 확인할 때 낮춰 돌린다(#559)
+    ['spring.modulith.test.reference-commit', 'spring.modulith.test.skip-optimizations', 'psd.fetch-max-wait-ms'].each { key ->
         def value = System.getProperty(key)
         if (value) {
             systemProperty key, value     // Gradle 은 -D 를 테스트 JVM 에 넘기지 않는다

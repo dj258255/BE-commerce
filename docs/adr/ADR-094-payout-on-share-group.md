@@ -1,8 +1,9 @@
 # ADR-094. 정산 지급은 share group으로 소비하고, fencing token은 우리 DB 선점 행에서 만든다
 
-- 상태: **채택**(정산을 떼어 지급을 Kafka 소비로 할 때 적용. 지금 main은 인프로세스라 바뀌는 코드 없음)
+- 상태: **채택**. #559에서 kafka 프로파일 경로로 구현(`app.settlement.payout.dispatch.mode=share-group`). 기본 경로는 어드민 확정 그대로
+  - 원래: 채택(정산을 떼어 지급을 Kafka 소비로 할 때 적용. 지금 main은 인프로세스라 바뀌는 코드 없음)
 - 날짜: 2026-12-10
-- 관련: 이슈 #553 · #555 · #557, [ADR-092](ADR-092-payout-consumer-fencing-and-lookup.md)(소비 방식과 토큰 출처를 이 ADR이 바꿈. 넘겨받을 때 조회는 그대로),
+- 관련: 이슈 #553 · #555 · #557 · #559, [ADR-092](ADR-092-payout-consumer-fencing-and-lookup.md)(소비 방식과 토큰 출처를 이 ADR이 바꿈. 넘겨받을 때 조회는 그대로),
   `PayoutShareGroupExperimentTest`, [결과](../performance/payout-zombie.md)
 
 ## 맥락
@@ -64,22 +65,67 @@
 - 넘겨받기는 consumer가 partition보다 많을 때만 생긴다. 배치 조건으로 적는다(#553)
 - consumer를 "일할 준비가 됨"으로 세는 기준은 `subscribe()`가 아닌 assignment 수신이다. 배포 · 확장 뒤 처리량을 볼 때도 같다
 
+## #559 구현
+
+main의 지급은 "지급 지시 reference → 은행 거래내역 대사 MATCHED → 지급 확정" 순서다. share consumer는 그 앞의 **은행에 지급 지시를 보내는 일**만 맡는다. 지급 확정은 지금처럼 거래내역 대사가 한다.
+
+- 지급일이 된 CREATED 정산을 `settlement_payout_dispatch` 표에 올리고 같은 트랜잭션에서 `PayoutDispatchRequested`를 낸다. Modulith Outbox가 `settlement.payout-dispatch` 토픽으로 나른다
+  - 표를 따로 둔 이유: `settlements.status`는 MySQL ENUM이고(V52) 지시 진행은 지급 확정과 다른 축이다
+- `PayoutShareConsumer`: 위 결정의 설정 그대로 한 건씩 받는다. 처리가 끝나면 ACCEPT, lease를 남이 쥐었거나 결과를 모르면 RELEASE
+- `PayoutDispatcher`: 행을 잠그고 token을 1 올린다 → CLAIMED로 남은 행을 넘겨받았으면 은행에 reference로 조회 → 호출 직전 token 재확인 → 지시 → SENT
+- 은행은 포트(`PayoutBank`) 뒤 메모리 가짜(`FakePayoutBank`)만 있다. 작은 token을 거절하고 reference로 조회된다. reference를 영구 멱등 키로 쓰지 않아 이중 지시가 보인다
+- consumer가 뜰 때 토픽을 만들고 group 설정 `share.auto.offset.reset=earliest`를 건다
+  - 토픽이 없으면 assignment가 오지 않는다
+  - share group 기본값(latest)이면 첫 합류 전에 나간 요청을 건너뛴다
+
+### 잰 것(기준은 측정 전 #559)
+
+통합 테스트 `PayoutShareDispatchIntegrationTest`: 브로커 apache/kafka:4.4.0, 정산 200건, partition 1, consumer 3, 가짜 은행 20ms. 은행이 지시를 받고 응답만 잃는 건 20건이다.
+
+| 기준 | 결과 | 판정 |
+|---|---|---|
+| 이중 지시 0 · 누락 0 | SENT 200, 은행 지급 200, 두 번 넘게 0, 은행 중복 0(3회) | 통과 |
+| 응답 유실 20건은 다시 배달된 시도가 조회로 막음 | 조회 20, 두 번 넘게 시도한 행 20 | 통과 |
+| 늦게 깨어난 앞 주인의 작은 token을 은행이 거절 | `PayoutDispatcherMySqlTest`에서 거절 1, 지급 1 | 통과 |
+| 4.4.0 위 Modulith 외부화 발행과 `@KafkaListener` 소비 | 지시 요청 200건 발행, 개인화 `@KafkaListener` 커밋 확인 | 통과 |
+| 준비 신호가 로그의 assignment 시각과 500ms 안 | 첫 측정 1,005~1,014ms, 신호를 다시 고른 뒤 565~570ms | 두 번 다 틀림 |
+
+- 세 consumer가 partition 하나를 64~69건씩 나눠 처리했고 200건에 3.1~3.2초 걸렸다
+- 준비 신호
+  - share consumer에는 assignment를 묻는 API도 배정 partition 수 지표도 없다. assignment를 받아야 ShareFetch를 보내므로 fetch 지표 `fetch-total`이 0보다 커진 때를 준비로 본다
+  - 첫 측정은 지표를 `poll()` 뒤에 읽었다. 레코드가 없으면 poll이 1초를 채우고 돌아와 그만큼 늦었다
+  - 같은 지표 객체를 `MetricsReporter`로 받아 50ms마다 읽게 바꿨다. 그래도 565~570ms였다
+  - 원인은 신호의 정의였다. 첫 ShareFetch는 빈 토픽에서 `fetch.max.wait.ms`(기본 500ms)를 채우고 응답한다. 100ms로 내리면 174ms였다
+  - 그래서 준비 신호는 assignment보다 `fetch.max.wait.ms` + 약 70ms 늦다. 테스트의 상한은 결과를 본 뒤 정한 회귀 가드다(`fetch.max.wait` + 150ms)
+
 ## 선행 조건과 대가
 
-- kafka-clients를 4.x로 올려야 한다. 지금 앱은 Spring Boot 3.4.2가 고정한 3.8.1이고 실험의 share consumer는 따로 붙인 4.4.0이다. 브로커는 4.2.0 이상(share group production-ready)
+- kafka-clients 4.x: #559에서 4.4.0으로 올렸다
+  - spring-kafka는 Boot 3.4.2가 고른 3.3.2 그대로다. Boot가 고정한 조합이 아니므로 기존 Kafka 경로는 위 통합 테스트(외부화 발행 · `@KafkaListener` 커밋)와 단위 테스트 1,462개로 확인했다
+  - kafka-clients 4.4.0은 lz4를 포크판(`at.yawk.lz4:lz4-java` 1.11.2)으로 가져와 앱이 직접 고정한 `org.lz4` 1.8.0과 충돌했다. 포크판 하나로 맞췄다
+  - compose 브로커도 3.8.0에서 4.4.0으로 올렸다(share group은 4.2.0부터 production-ready)
+- token과 조회로도 남는 틈이 하나 있다. 앞 주인이 검사와 호출 사이에서 멈췄다가, 넘겨받은 쪽이 조회(없음)를 마치고 보내기 전에 깨어나 보내는 경우다
+  - 은행은 아직 큰 token을 본 적이 없어 앞 주인의 지시를 받고, 이어 온 큰 token도 받는다. 틈의 길이는 넘겨받은 쪽의 조회에서 호출까지(DB token 재확인 한 번)다
+  - 가짜 은행은 reference로 중복을 거르지 않게 만들어 이 틈을 그대로 둔다. 실제 은행이 reference를 멱등 키로 받으면 닫힌다. 이 순서는 테스트로 재지 않았다
 - 새 consumer는 합류 뒤 heartbeat 한 번(`group.share.heartbeat.interval.ms` 기본 5,000ms)이 지나야 partition을 받았다. 배포 · 확장 직후 몇 초는 새 consumer가 일하지 않는다
+  - 준비 상태(`payoutConsumer` health)는 그 뒤 `fetch.max.wait.ms`만큼 더 늦게 UP이 된다
+  - 지금은 웹과 한 프로세스라 readiness 그룹에 넣지 않았다. 지급 지시를 따로 배포할 때 넣는다
 - 단일 브로커 환경에서는 공유 상태 토픽 복제 수(기본 3)를 1로 내려야 레코드를 받는다. 안 내리면 consumer는 STABLE인 채 빈 poll만 하고 오류는 브로커 로그에만 남는다(#553)
 - 쫓겨나는 시간을 session이 아닌 레코드 lock(`share.record.lock.duration.ms`)이 정한다. lock이 짧으면 느린 은행 호출 중에 재배달이 생기고 길면 죽은 consumer의 건이 늦게 돈다
 
 ## 다시 볼 조건
 
 - 판매자별 지급 순서가 필요해지면 share group은 쓸 수 없다(순서를 보장하지 않음)
-- kafka-clients 4.x 승격이 막히면 그동안은 consumer group과 partition 늘리기로 둔다
+- Spring Boot를 올리면 spring-kafka 4.x와 kafka-clients 4.x 조합으로 기존 Kafka 경로를 다시 본다(지금은 3.3.2 + 4.4.0)
+- 실제 은행이 reference를 영구 멱등 키로 받으면 token과 조회 없이도 이중 지시가 막힌다. 그때는 선점 표를 다시 본다
 - 브로커가 첫 heartbeat에서 바로 assignment를 주게 바뀌면 배포 직후 지연을 다시 잰다
 
 ## 재현
 
 ```bash
+# #559 구현 확인(통합 테스트 태그, Docker 필요). -Dpsd.fetch-max-wait-ms=100 이면 준비 신호의 늦음이 줄어드는 것을 본다
+./gradlew -p commerce integrationTest --tests '*PayoutDispatcherMySqlTest' --tests '*PayoutShareDispatchIntegrationTest' \
+  -Dspring.modulith.test.skip-optimizations=true
 ./gradlew -p commerce experimentTest --tests '*PayoutShareGroupExperimentTest.shareIdle' --rerun \
   -Dspring.modulith.test.skip-optimizations=true -Dzb.jmx.port=19999 -Dzb.si.rounds=3
 ./gradlew -p commerce experimentTest --tests '*PayoutShareGroupExperimentTest.shareStart' --rerun \

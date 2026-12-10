@@ -1,0 +1,15 @@
+# 실행 1: fetch.max.wait.ms 500 (준비 신호를 MetricsReporter 로 본 첫 통과 실행)
+PSD 준비 신호 − assignment | c0 570ms | c1 570ms | c2 570ms
+PSD | 정산 200 | consumer 3 | 응답 유실 20 | SENT 200 | 은행 지급 200 | 누락 0 | 두 번 넘게 0 | 은행 중복 0 | 조회 20 | 작은 token 거절 0 | 두 번 넘게 시도한 행 20 | 걸린 시간 3130ms | consumer별 마지막 주인 {payout-afcc9dc4-0=67, payout-afcc9dc4-1=68, payout-afcc9dc4-2=65}
+PSD 준비 신호 | c0 570ms | c1 570ms | c2 570ms
+PSD @KafkaListener | user.activity 커밋 확인(spring-kafka 3.3.2 + kafka-clients 4.4.0)
+
+# 실행 2: -Dpsd.fetch-max-wait-ms=100
+PSD 준비 신호 − assignment | c0 174ms | c1 174ms | c2 174ms
+PSD | 정산 200 | consumer 3 | 응답 유실 20 | SENT 200 | 은행 지급 200 | 누락 0 | 두 번 넘게 0 | 은행 중복 0 | 조회 20 | 작은 token 거절 0 | 두 번 넘게 시도한 행 20 | 걸린 시간 3224ms | consumer별 마지막 주인 {payout-d790e9ba-0=66, payout-d790e9ba-1=65, payout-d790e9ba-2=69}
+PSD @KafkaListener | user.activity 커밋 확인(spring-kafka 3.3.2 + kafka-clients 4.4.0)
+
+# 실행 3: -Dpsd.fetch-max-wait-ms=500
+PSD 준비 신호 − assignment | c0 565ms | c1 565ms | c2 566ms
+PSD | 정산 200 | consumer 3 | 응답 유실 20 | SENT 200 | 은행 지급 200 | 누락 0 | 두 번 넘게 0 | 은행 중복 0 | 조회 20 | 작은 token 거절 0 | 두 번 넘게 시도한 행 20 | 걸린 시간 3124ms | consumer별 마지막 주인 {payout-c176c477-1=67, payout-c176c477-0=64, payout-c176c477-2=69}
+PSD @KafkaListener | user.activity 커밋 확인(spring-kafka 3.3.2 + kafka-clients 4.4.0)
