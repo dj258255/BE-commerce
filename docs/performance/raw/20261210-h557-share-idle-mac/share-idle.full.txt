@@ -1,0 +1,3059 @@
+09:18:58.603 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.beomsu.becommerce.settlement.internal.PayoutShareGroupExperimentTest]: PayoutShareGroupExperimentTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+09:18:58.726 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.beomsu.becommerce.BeCommerceApplication for test class com.beomsu.becommerce.settlement.internal.PayoutShareGroupExperimentTest
+09:18:58.760 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+09:18:58.762 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+09:18:58.767 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+09:18:58.873 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+09:18:59.009 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with Environment variables, system properties and defaults. Resolved dockerHost=unix://~/.colima/k5/docker.sock
+09:18:59.010 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+09:18:59.022 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.5.2
+  API Version: 1.54
+  Operating System: Ubuntu 24.04.4 LTS
+  Total Memory: 5910 MB
+09:18:59.023 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+09:18:59.025 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+09:18:59.026 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+09:18:59.077 [Test worker] INFO tc.apache/kafka:4.4.0 -- Creating container for image: apache/kafka:4.4.0
+09:18:59.189 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+09:18:59.260 [Test worker] INFO tc.apache/kafka:4.4.0 -- Container apache/kafka:4.4.0 is starting: a0cfeb20608e9d1c9221328423be06583713fa6bc7024099ca00bf47c8f3e289
+09:19:01.446 [Test worker] INFO tc.apache/kafka:4.4.0 -- Container apache/kafka:4.4.0 started in PT2.368819S
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.2)
+
+2026-12-10T09:19:02.745+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-10T09:19:02.793+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Container mysql:8.4 is starting: c72ac6487b37ee959d6c4053ad6b06d23bc4cd9f9abeb640d183e9d318cd8863
+2026-12-10T09:19:02.887+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:32778/becommerce using query 'SELECT 1'
+2026-12-10T09:19:10.003+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Container mysql:8.4 started in PT7.258429S
+2026-12-10T09:19:10.004+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:32778/becommerce)
+2026-12-10T09:19:10.135+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.redis:7.4-alpine                      : Creating container for image: redis:7.4-alpine
+2026-12-10T09:19:10.172+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.redis:7.4-alpine                      : Container redis:7.4-alpine is starting: 1515490a441a7bdddb36633c2498871616274b37956d3d2839fc6af82edf9824
+2026-12-10T09:19:10.302+09:00  INFO 51887 --- [be-commerce] [    Test worker] tc.redis:7.4-alpine                      : Container redis:7.4-alpine started in PT0.167597S
+2026-12-10T09:19:10.341+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.s.i.PayoutShareGroupExperimentTest : Starting PayoutShareGroupExperimentTest using Java 21.0.9 with PID 51887 (started by beomsu in ~/Desktop/pay-k5/commerce)
+2026-12-10T09:19:10.342+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.s.i.PayoutShareGroupExperimentTest : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T09:19:11.178+09:00  INFO 51887 --- [be-commerce] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-10T09:19:11.179+09:00  INFO 51887 --- [be-commerce] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-10T09:19:11.337+09:00  INFO 51887 --- [be-commerce] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 151 ms. Found 52 JPA repository interfaces.
+2026-12-10T09:19:11.862+09:00  INFO 51887 --- [be-commerce] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T09:19:11.881+09:00  INFO 51887 --- [be-commerce] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2b1818d1
+2026-12-10T09:19:11.882+09:00  INFO 51887 --- [be-commerce] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T09:19:11.904+09:00  INFO 51887 --- [be-commerce] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:32778/payoutsharegroup_1?serverTimezone=UTC&characterEncoding=UTF-8 (MySQL 8.4)
+2026-12-10T09:19:12.369+09:00  WARN 51887 --- [be-commerce] [    Test worker] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-10T09:19:12.406+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `payoutsharegroup_1`.`flyway_schema_history` does not exist yet
+2026-12-10T09:19:12.409+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 84 migrations (execution time 00:00.033s)
+2026-12-10T09:19:12.425+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `payoutsharegroup_1`.`flyway_schema_history` ...
+2026-12-10T09:19:12.469+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema `payoutsharegroup_1`: << Empty Schema >>
+2026-12-10T09:19:12.483+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "1 - init"
+2026-12-10T09:19:12.817+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "2 - seed dev data"
+2026-12-10T09:19:12.838+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "3 - extensions"
+2026-12-10T09:19:12.937+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "4 - compensation tasks"
+2026-12-10T09:19:12.969+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "5 - escrow holds"
+2026-12-10T09:19:13.001+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "6 - reconciliation manual resolve"
+2026-12-10T09:19:13.022+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "7 - force cancel requests"
+2026-12-10T09:19:13.052+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "8 - fraud reviews"
+2026-12-10T09:19:13.083+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "9 - settlement item lifecycle"
+2026-12-10T09:19:13.126+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "10 - encrypt sensitive fields"
+2026-12-10T09:19:13.202+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "11 - settlement payout"
+2026-12-10T09:19:13.250+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "12 - wallet order idempotency"
+2026-12-10T09:19:13.282+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "13 - point earn type"
+2026-12-10T09:19:13.300+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "14 - members"
+2026-12-10T09:19:13.335+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "15 - disputes"
+2026-12-10T09:19:13.365+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "16 - dispute version"
+2026-12-10T09:19:13.392+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "17 - wallet restore type"
+2026-12-10T09:19:13.431+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "18 - point earn reversal type"
+2026-12-10T09:19:13.448+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "19 - payment cancel seq"
+2026-12-10T09:19:13.477+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "20 - ledger source seq"
+2026-12-10T09:19:13.517+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "21 - reconciliation trade date"
+2026-12-10T09:19:13.594+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "22 - recon resolve reason"
+2026-12-10T09:19:13.628+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "23 - password hash length for argon2"
+2026-12-10T09:19:13.650+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "24 - event publication archive and index"
+2026-12-10T09:19:13.691+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "25 - internal record cancellation rows"
+2026-12-10T09:19:13.729+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "26 - blind review"
+2026-12-10T09:19:13.751+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "27 - settlement item last cancel seq"
+2026-12-10T09:19:13.780+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "28 - settlement adjustments"
+2026-12-10T09:19:13.819+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "29 - subscription anchor day"
+2026-12-10T09:19:13.852+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "30 - settlement currency"
+2026-12-10T09:19:13.897+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "31 - webhook pending payment"
+2026-12-10T09:19:13.934+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "32 - payment installment"
+2026-12-10T09:19:13.966+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "33 - narrative audits"
+2026-12-10T09:19:13.998+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "34 - billing key lifecycle"
+2026-12-10T09:19:14.026+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "35 - suggestion outcomes"
+2026-12-10T09:19:14.051+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "36 - sellers"
+2026-12-10T09:19:14.085+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "37 - settlement by seller"
+2026-12-10T09:19:14.138+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "38 - lookup indexes"
+2026-12-10T09:19:14.273+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "39 - seller secondary identifiers"
+2026-12-10T09:19:14.302+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "40 - settlement payout hold"
+2026-12-10T09:19:14.330+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "41 - blind review paired"
+2026-12-10T09:19:14.358+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "42 - settlement null seller uniqueness"
+2026-12-10T09:19:14.400+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "43 - card transactions"
+2026-12-10T09:19:14.425+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "44 - fraud draft reviews"
+2026-12-10T09:19:14.448+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "45 - fraud review model risk"
+2026-12-10T09:19:14.482+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "46 - payment card fingerprint"
+2026-12-10T09:19:14.525+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "47 - fraud draft review evaluator kind"
+2026-12-10T09:19:14.564+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "48 - evaluator kind ai assisted"
+2026-12-10T09:19:14.582+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "49 - platform seller not null"
+2026-12-10T09:19:14.680+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "50 - ledger account enum and balance index"
+2026-12-10T09:19:14.704+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "51 - fraud review order unique"
+2026-12-10T09:19:14.723+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "52 - settlement payout held status"
+2026-12-10T09:19:14.757+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "53 - storefront catalog"
+2026-12-10T09:19:14.770+09:00  WARN 51887 --- [be-commerce] [    Test worker] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-10T09:19:14.803+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "54 - storefront catalog seed"
+2026-12-10T09:19:14.823+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "55 - retire demo catalog"
+2026-12-10T09:19:14.840+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "56 - category two level"
+2026-12-10T09:19:14.887+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "57 - product facets"
+2026-12-10T09:19:14.926+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "58 - wishlist"
+2026-12-10T09:19:14.946+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "59 - user activities"
+2026-12-10T09:19:14.970+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "60 - recommendation experiment stock"
+2026-12-10T09:19:14.983+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "61 - home impressions"
+2026-12-10T09:19:15.013+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "62 - home impressions retention index"
+2026-12-10T09:19:15.033+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "63 - product popularity"
+2026-12-10T09:19:15.056+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "64 - product reviews"
+2026-12-10T09:19:15.078+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "65 - settlement payout reconciliation"
+2026-12-10T09:19:15.118+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "66 - personalization user map"
+2026-12-10T09:19:15.141+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "67 - payment recovery attempts"
+2026-12-10T09:19:15.173+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "68 - home impression experiment"
+2026-12-10T09:19:15.213+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "69 - idempotency processing lease"
+2026-12-10T09:19:15.257+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "70 - stock reservations"
+2026-12-10T09:19:15.281+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "71 - compensation task outcome"
+2026-12-10T09:19:15.310+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "72 - settlement item version"
+2026-12-10T09:19:15.343+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "74 - short videos"
+2026-12-10T09:19:15.370+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "75 - short video upload meta"
+2026-12-10T09:19:15.402+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "76 - short video product links"
+2026-12-10T09:19:15.431+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "77 - short video transcode output"
+2026-12-10T09:19:15.459+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "78 - live broadcasts"
+2026-12-10T09:19:15.499+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "79 - short view events"
+2026-12-10T09:19:15.538+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "80 - live pins"
+2026-12-10T09:19:15.561+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "81 - live pins generation"
+2026-12-10T09:19:15.587+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "82 - seed live demo broadcast"
+2026-12-10T09:19:15.602+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "83 - settlement item clawback baseline"
+2026-12-10T09:19:15.637+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "84 - coupon funding and line cancel"
+2026-12-10T09:19:15.721+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema `payoutsharegroup_1` to version "85 - settlement platform subsidy"
+2026-12-10T09:19:15.770+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 84 migrations to schema `payoutsharegroup_1`, now at version v85 (execution time 00:02.233s)
+2026-12-10T09:19:15.853+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-10T09:19:15.886+09:00  INFO 51887 --- [be-commerce] [    Test worker] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.5.Final
+2026-12-10T09:19:15.904+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-10T09:19:16.075+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-10T09:19:16.121+09:00  INFO 51887 --- [be-commerce] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.4.13
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-10T09:19:17.053+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-10T09:19:17.084+09:00  INFO 51887 --- [be-commerce] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-10T09:19:17.280+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-10T09:19:18.461+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.auth.HashConcurrencyLimiter        : 비밀번호 해싱 동시 실행 상한 8건 (해시당 약 19.84MB)
+2026-12-10T09:19:19.080+09:00  INFO 51887 --- [be-commerce] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-12-10T09:19:19.312+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.payment.pg.ResilientPgClient       : PG 동시 호출 상한 40 (워커 보호 40, PG 계약 한도 0, 대수 1), 승인 재전송 최대 1회, 재전송 예산(빈 자리) 4
+2026-12-10T09:19:19.544+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.becommerce.order.catalog.FacetCache  : 패싯 사전 집계=켜짐 TTL=PT1M 상한=200개
+2026-12-10T09:19:19.635+09:00  WARN 51887 --- [be-commerce] [    Test worker] o.a.l.i.v.VectorizationProvider          : Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+2026-12-10T09:19:19.731+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.o.c.search.RefreshingLuceneSearch  : Lucene 색인 3건 · 146ms · 3KB
+2026-12-10T09:19:19.734+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.o.c.s.ProductSearchConfiguration   : 상품 검색 엔진=lucene 필터·패싯=엔진 안
+2026-12-10T09:19:19.743+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.r.internal.ItemPoolSource          : 추천 후보 집합=CATALOG (CATALOG=실제 상품 · EXPERIMENT=실험용 합성 풀) · 인기 신호=AUTO 창=recent_7d
+2026-12-10T09:19:19.744+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.r.internal.StubModelClient         : 모델 스텁=RANKING 직렬 0항목 → 지연 50ms (기준 50ms, 항목당 15ms) 용량 4동시
+2026-12-10T09:19:19.747+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.r.internal.OverloadGate            : 과부하 정책=ADMISSION maxInFlight=24 admissionBudget=100ms 모델용량=4동시/50ms(범위 RANKING) 대기 추정=OBSERVED 관측 창=2000ms
+2026-12-10T09:19:19.757+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.r.internal.RecommendationService   : 제약 확인 정책=AFTER_GENERATION 생성 범위=RANKING (E4·E5) 이력=activity 재구매 우선=false
+2026-12-10T09:19:19.777+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.home.internal.ImpressionRecorder   : 홈 노출 기록=켜짐 (요청당 한 행)
+2026-12-10T09:19:19.779+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.beomsu.becommerce.home.HomeComposer    : 홈 조립 규칙=FULL 행상한=5 항목상한=8 최소항목=3 카테고리상한=3 후보깊이=24 재고확인=POST
+2026-12-10T09:19:20.173+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.payment.web.TossWebhookController  : 토스 웹훅 발신 IP 검사 off — payment.webhook.toss-allowed-ips 미설정
+2026-12-10T09:19:20.592+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.p.internal.CacheValueCodec         : 캐시 코덱 LZ4 구현=LZ4Factory:JNI
+2026-12-10T09:19:20.940+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-10T09:19:21.014+09:00  WARN 51887 --- [be-commerce] [    Test worker] o.s.w.s.resource.ResourceHandlerUtils    : Appended trailing slash to static resource location: file://~/Desktop/pay-k5/commerce/personalization/data/hm/images/
+2026-12-10T09:19:21.086+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-12-10T09:19:21.590+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.s.i.PayoutShareGroupExperimentTest : Started PayoutShareGroupExperimentTest in 18.964 seconds (process running for 24.602)
+2026-12-10T09:19:21.637+09:00  WARN 51887 --- [be-commerce] [    Test worker] c.b.b.a.i.PasswordHashingCapacityCheck   : 비밀번호 해싱 메모리가 힙을 넘을 수 있습니다 (최악 1984MB = 스레드 100개 × 19.8MB, 힙 상한 512MB). 로그인이 몰리면 OutOfMemoryError로 실패하며, 실패 경로가 성공보다 느립니다. 힙을 늘리거나(-Xmx), server.tomcat.threads.max를 낮추거나, app.ratelimit.global-per-sec로 로그인 유입을 줄이십시오. ADR-009 참고.
+2026-12-10T09:19:21.661+09:00  INFO 51887 --- [be-commerce] [    Test worker] c.b.b.f.internal.FraudBlacklistReloader  : FDS 블랙리스트 재적재 count=0
+SI 조건: 브로커 apache/kafka:4.4.0, 지급 200, 은행 API 100ms, 소비자 4, 회차 3, fetch.max.wait.ms 500,50, 확인 방식 SYNC1,IMPLICIT1
+SI | 회차 | 칸 | 전부 지급까지(ms) | 건/s | 이중 지급 | 누락 | 시작 지연 ms | 건당 일한 ms | 건당 빈 ms | 그중 빈 poll ms | 빈 poll/건 | 빈 poll p50 | 빈 poll p95 | 클라 fetch 왕복 평균 | ShareFetch 수 | 브로커 총 ms | 대기열 ms | 로컬 ms | 만료 | ack ms | fetch lock ms | 획득 ms | 소비자별 건수 | t0 | t1 |
+2026-12-10T09:19:22.022+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:19:22.055+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:19:22.055+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:19:22.055+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796861962054
+2026-12-10T09:19:22.245+09:00  INFO 51887 --- [be-commerce] [| adminclient-1] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-1 unregistered
+2026-12-10T09:19:22.248+09:00  INFO 51887 --- [be-commerce] [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:19:22.248+09:00  INFO 51887 --- [be-commerce] [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:19:22.248+09:00  INFO 51887 --- [be-commerce] [| adminclient-1] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:19:36.526+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-1
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:19:36.545+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:19:36.551+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-1] Instantiated an idempotent producer.
+2026-12-10T09:19:36.561+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:19:36.561+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:19:36.561+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796861976561
+2026-12-10T09:19:36.569+09:00  INFO 51887 --- [be-commerce] [ad | producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-1] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:19:36.674+09:00  INFO 51887 --- [be-commerce] [ad | producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-1] ProducerId set to 0 with epoch 0
+2026-12-10T09:19:47.997+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-1] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:19:48.009+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:19:48.009+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:19:48.009+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:19:48.009+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:19:48.010+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-1 unregistered
+SI | 1 | group-P4 | 7286 | 27.4 | 0 | 0 | -1 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | [49, 45, 45, 61] | 1796861962 | 1796861988 |
+2026-12-10T09:19:49.033+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:19:49.034+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:19:49.034+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:19:49.034+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796861989034
+2026-12-10T09:19:49.071+09:00  INFO 51887 --- [be-commerce] [| adminclient-2] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-2 unregistered
+2026-12-10T09:19:49.073+09:00  INFO 51887 --- [be-commerce] [| adminclient-2] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:19:49.073+09:00  INFO 51887 --- [be-commerce] [| adminclient-2] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:19:49.073+09:00  INFO 51887 --- [be-commerce] [| adminclient-2] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:19:55.222+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-2
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:19:55.223+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:19:55.224+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-2] Instantiated an idempotent producer.
+2026-12-10T09:19:55.226+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:19:55.226+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:19:55.227+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796861995226
+2026-12-10T09:19:55.232+09:00  INFO 51887 --- [be-commerce] [ad | producer-2] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-2] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:19:55.233+09:00  INFO 51887 --- [be-commerce] [ad | producer-2] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-2] ProducerId set to 1 with epoch 0
+2026-12-10T09:20:07.739+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-2] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:20:07.747+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:20:07.747+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:20:07.747+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:20:07.747+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:20:07.748+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-2 unregistered
+SI | 1 | share-SYNC1-w500 | 8461 | 23.6 | 0 | 0 | 2156 | 129.2 | 0.0 | 83.8 | 0.41 | 204.6 | 206.3 | 3.0 | 200 (1.00/건) | 1.7 | 0.4 | 1.0 | 0 | 3.9 | 0.5 | 0.4 | [50, 50, 50, 50] | 1796861989 | 1796862008 |
+2026-12-10T09:20:08.692+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:20:08.694+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:20:08.694+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:20:08.694+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862008694
+2026-12-10T09:20:08.732+09:00  INFO 51887 --- [be-commerce] [| adminclient-3] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-3 unregistered
+2026-12-10T09:20:08.733+09:00  INFO 51887 --- [be-commerce] [| adminclient-3] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:20:08.733+09:00  INFO 51887 --- [be-commerce] [| adminclient-3] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:20:08.733+09:00  INFO 51887 --- [be-commerce] [| adminclient-3] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:20:14.831+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-3
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:20:14.832+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:20:14.833+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-3] Instantiated an idempotent producer.
+2026-12-10T09:20:14.836+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:20:14.836+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:20:14.836+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862014836
+2026-12-10T09:20:14.841+09:00  INFO 51887 --- [be-commerce] [ad | producer-3] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-3] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:20:14.841+09:00  INFO 51887 --- [be-commerce] [ad | producer-3] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-3] ProducerId set to 2 with epoch 0
+2026-12-10T09:20:27.134+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-3] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:20:27.142+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:20:27.142+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:20:27.142+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:20:27.142+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:20:27.143+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-3 unregistered
+SI | 1 | share-IMPLICIT1-w500 | 8297 | 24.1 | 0 | 0 | 2223 | 123.8 | 0.0 | 84.4 | 0.42 | 203.4 | 205.4 | 4.5 | 200 (1.00/건) | 3.0 | 1.8 | 1.0 | 0 | - | 0.2 | 0.2 | [50, 50, 50, 50] | 1796862008 | 1796862028 |
+2026-12-10T09:20:28.093+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:20:28.094+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:20:28.094+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:20:28.094+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862028094
+2026-12-10T09:20:28.134+09:00  INFO 51887 --- [be-commerce] [| adminclient-4] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-4 unregistered
+2026-12-10T09:20:28.135+09:00  INFO 51887 --- [be-commerce] [| adminclient-4] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:20:28.136+09:00  INFO 51887 --- [be-commerce] [| adminclient-4] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:20:28.136+09:00  INFO 51887 --- [be-commerce] [| adminclient-4] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:20:34.170+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-4
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:20:34.171+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:20:34.172+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-4] Instantiated an idempotent producer.
+2026-12-10T09:20:34.174+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:20:34.174+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:20:34.174+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862034174
+2026-12-10T09:20:34.179+09:00  INFO 51887 --- [be-commerce] [ad | producer-4] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-4] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:20:34.179+09:00  INFO 51887 --- [be-commerce] [ad | producer-4] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-4] ProducerId set to 3 with epoch 0
+2026-12-10T09:20:46.540+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-4] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:20:46.544+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:20:46.544+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:20:46.544+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:20:46.545+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:20:46.545+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-4 unregistered
+SI | 1 | share-SYNC1-w50 | 8357 | 23.9 | 0 | 0 | 2208 | 125.4 | 0.0 | 80.3 | 0.40 | 203.6 | 205.3 | 1.9 | 200 (1.00/건) | 0.9 | 0.1 | 0.4 | 0 | 2.0 | 0.2 | 0.1 | [50, 50, 50, 50] | 1796862028 | 1796862046 |
+2026-12-10T09:20:46.768+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:20:46.770+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:20:46.770+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:20:46.770+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862046770
+2026-12-10T09:20:46.804+09:00  INFO 51887 --- [be-commerce] [| adminclient-5] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-5 unregistered
+2026-12-10T09:20:46.805+09:00  INFO 51887 --- [be-commerce] [| adminclient-5] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:20:46.805+09:00  INFO 51887 --- [be-commerce] [| adminclient-5] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:20:46.805+09:00  INFO 51887 --- [be-commerce] [| adminclient-5] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:20:52.885+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-5
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:20:52.886+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:20:52.888+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-5] Instantiated an idempotent producer.
+2026-12-10T09:20:52.892+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:20:52.892+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:20:52.892+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862052892
+2026-12-10T09:20:52.900+09:00  INFO 51887 --- [be-commerce] [ad | producer-5] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-5] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:20:52.900+09:00  INFO 51887 --- [be-commerce] [ad | producer-5] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-5] ProducerId set to 4 with epoch 0
+2026-12-10T09:21:05.130+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-5] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:21:05.134+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:21:05.135+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:21:05.135+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:21:05.135+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:21:05.135+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-5 unregistered
+SI | 1 | share-IMPLICIT1-w50 | 8219 | 24.3 | 0 | 0 | 2157 | 123.3 | 0.0 | 79.4 | 0.39 | 204.0 | 205.3 | 3.8 | 200 (1.00/건) | 2.2 | 1.4 | 0.6 | 0 | - | 0.2 | 0.1 | [50, 50, 50, 50] | 1796862046 | 1796862065 |
+2026-12-10T09:21:05.328+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:21:05.329+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:21:05.329+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:21:05.329+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862065329
+2026-12-10T09:21:05.365+09:00  INFO 51887 --- [be-commerce] [| adminclient-6] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-6 unregistered
+2026-12-10T09:21:05.366+09:00  INFO 51887 --- [be-commerce] [| adminclient-6] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:21:05.366+09:00  INFO 51887 --- [be-commerce] [| adminclient-6] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:21:05.366+09:00  INFO 51887 --- [be-commerce] [| adminclient-6] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:21:19.449+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-6
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:21:19.450+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:21:19.451+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-6] Instantiated an idempotent producer.
+2026-12-10T09:21:19.454+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:21:19.454+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:21:19.454+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862079454
+2026-12-10T09:21:19.459+09:00  INFO 51887 --- [be-commerce] [ad | producer-6] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-6] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:21:19.459+09:00  INFO 51887 --- [be-commerce] [ad | producer-6] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-6] ProducerId set to 5 with epoch 0
+2026-12-10T09:21:30.364+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-6] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:21:30.371+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:21:30.371+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:21:30.371+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:21:30.371+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:21:30.372+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-6 unregistered
+SI | 2 | group-P4 | 6907 | 29.0 | 0 | 0 | -1 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | [53, 51, 58, 38] | 1796862065 | 1796862091 |
+2026-12-10T09:21:31.580+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:21:31.582+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:21:31.582+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:21:31.582+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862091582
+2026-12-10T09:21:31.598+09:00  INFO 51887 --- [be-commerce] [| adminclient-7] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-7 unregistered
+2026-12-10T09:21:31.599+09:00  INFO 51887 --- [be-commerce] [| adminclient-7] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:21:31.599+09:00  INFO 51887 --- [be-commerce] [| adminclient-7] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:21:31.599+09:00  INFO 51887 --- [be-commerce] [| adminclient-7] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:21:37.775+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-7
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:21:37.777+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:21:37.778+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-7] Instantiated an idempotent producer.
+2026-12-10T09:21:37.782+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:21:37.782+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:21:37.782+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862097782
+2026-12-10T09:21:37.788+09:00  INFO 51887 --- [be-commerce] [ad | producer-7] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-7] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:21:37.788+09:00  INFO 51887 --- [be-commerce] [ad | producer-7] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-7] ProducerId set to 6 with epoch 0
+2026-12-10T09:21:50.175+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-7] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:21:50.178+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:21:50.178+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:21:50.178+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:21:50.178+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:21:50.178+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-7 unregistered
+SI | 2 | share-SYNC1-w500 | 8341 | 24.0 | 0 | 0 | 2142 | 127.0 | 0.0 | 83.4 | 0.41 | 203.9 | 205.4 | 2.1 | 200 (1.00/건) | 0.8 | 0.1 | 0.3 | 0 | 1.9 | 0.2 | 0.1 | [50, 50, 50, 50] | 1796862091 | 1796862111 |
+2026-12-10T09:21:51.096+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:21:51.098+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:21:51.098+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:21:51.098+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862111098
+2026-12-10T09:21:51.133+09:00  INFO 51887 --- [be-commerce] [| adminclient-8] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-8 unregistered
+2026-12-10T09:21:51.135+09:00  INFO 51887 --- [be-commerce] [| adminclient-8] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:21:51.135+09:00  INFO 51887 --- [be-commerce] [| adminclient-8] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:21:51.135+09:00  INFO 51887 --- [be-commerce] [| adminclient-8] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:21:57.507+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-8
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:21:57.507+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:21:57.508+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-8] Instantiated an idempotent producer.
+2026-12-10T09:21:57.511+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:21:57.511+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:21:57.511+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862117511
+2026-12-10T09:21:57.517+09:00  INFO 51887 --- [be-commerce] [ad | producer-8] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-8] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:21:57.517+09:00  INFO 51887 --- [be-commerce] [ad | producer-8] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-8] ProducerId set to 7 with epoch 0
+2026-12-10T09:22:09.919+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-8] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:22:09.922+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:22:09.922+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:22:09.922+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:22:09.922+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:22:09.922+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-8 unregistered
+SI | 2 | share-IMPLICIT1-w500 | 8410 | 23.8 | 0 | 0 | 2163 | 126.7 | 0.0 | 82.5 | 0.41 | 204.3 | 205.2 | 3.7 | 200 (1.00/건) | 2.0 | 1.2 | 0.5 | 0 | - | 0.2 | 0.2 | [50, 50, 50, 50] | 1796862111 | 1796862130 |
+2026-12-10T09:22:10.447+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:22:10.448+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:22:10.449+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:22:10.449+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862130448
+2026-12-10T09:22:10.488+09:00  INFO 51887 --- [be-commerce] [| adminclient-9] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-9 unregistered
+2026-12-10T09:22:10.489+09:00  INFO 51887 --- [be-commerce] [| adminclient-9] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:22:10.489+09:00  INFO 51887 --- [be-commerce] [| adminclient-9] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:22:10.490+09:00  INFO 51887 --- [be-commerce] [| adminclient-9] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:22:16.876+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-9
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:22:16.876+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:22:16.876+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-9] Instantiated an idempotent producer.
+2026-12-10T09:22:16.878+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:22:16.878+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:22:16.878+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862136878
+2026-12-10T09:22:16.885+09:00  INFO 51887 --- [be-commerce] [ad | producer-9] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-9] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:22:16.885+09:00  INFO 51887 --- [be-commerce] [ad | producer-9] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-9] ProducerId set to 8 with epoch 0
+2026-12-10T09:22:29.122+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-9] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:22:29.129+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:22:29.130+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:22:29.130+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:22:29.130+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:22:29.130+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-9 unregistered
+SI | 2 | share-SYNC1-w50 | 8252 | 24.2 | 0 | 0 | 2041 | 125.3 | 0.0 | 80.4 | 0.40 | 204.1 | 205.2 | 2.0 | 200 (1.00/건) | 0.8 | 0.0 | 0.2 | 4 | 1.6 | 0.2 | 1.0 | [50, 50, 50, 50] | 1796862130 | 1796862149 |
+2026-12-10T09:22:29.384+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:22:29.387+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:22:29.387+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:22:29.387+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862149387
+2026-12-10T09:22:29.439+09:00  INFO 51887 --- [be-commerce] [ adminclient-10] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-10 unregistered
+2026-12-10T09:22:29.441+09:00  INFO 51887 --- [be-commerce] [ adminclient-10] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:22:29.442+09:00  INFO 51887 --- [be-commerce] [ adminclient-10] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:22:29.442+09:00  INFO 51887 --- [be-commerce] [ adminclient-10] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:22:36.349+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-10
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:22:36.350+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:22:36.350+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-10] Instantiated an idempotent producer.
+2026-12-10T09:22:36.352+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:22:36.353+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:22:36.353+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862156352
+2026-12-10T09:22:36.357+09:00  INFO 51887 --- [be-commerce] [d | producer-10] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-10] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:22:36.360+09:00  INFO 51887 --- [be-commerce] [d | producer-10] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-10] ProducerId set to 9 with epoch 0
+2026-12-10T09:22:48.621+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-10] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:22:48.627+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:22:48.627+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:22:48.627+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:22:48.627+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:22:48.628+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-10 unregistered
+SI | 2 | share-IMPLICIT1-w50 | 8277 | 24.2 | 0 | 0 | 2171 | 123.6 | 0.0 | 79.4 | 0.39 | 204.2 | 205.4 | 3.3 | 204 (1.02/건) | 2.7 | 2.0 | 0.4 | 4 | - | 0.2 | 0.9 | [50, 50, 50, 50] | 1796862149 | 1796862168 |
+2026-12-10T09:22:48.826+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:22:48.828+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:22:48.828+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:22:48.828+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862168828
+2026-12-10T09:22:48.862+09:00  INFO 51887 --- [be-commerce] [ adminclient-11] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-11 unregistered
+2026-12-10T09:22:48.863+09:00  INFO 51887 --- [be-commerce] [ adminclient-11] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:22:48.863+09:00  INFO 51887 --- [be-commerce] [ adminclient-11] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:22:48.863+09:00  INFO 51887 --- [be-commerce] [ adminclient-11] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:23:02.842+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-11
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:23:02.843+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:23:02.844+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-11] Instantiated an idempotent producer.
+2026-12-10T09:23:02.850+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:23:02.850+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:23:02.850+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862182850
+2026-12-10T09:23:02.858+09:00  INFO 51887 --- [be-commerce] [d | producer-11] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-11] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:23:02.858+09:00  INFO 51887 --- [be-commerce] [d | producer-11] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-11] ProducerId set to 10 with epoch 0
+2026-12-10T09:23:13.230+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-11] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:23:13.232+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:23:13.232+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:23:13.232+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:23:13.232+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:23:13.232+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-11 unregistered
+SI | 3 | group-P4 | 6349 | 31.5 | 0 | 0 | -1 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | [54, 44, 52, 50] | 1796862168 | 1796862194 |
+2026-12-10T09:23:14.321+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:23:14.323+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:23:14.323+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:23:14.323+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862194323
+2026-12-10T09:23:14.338+09:00  INFO 51887 --- [be-commerce] [ adminclient-12] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-12 unregistered
+2026-12-10T09:23:14.339+09:00  INFO 51887 --- [be-commerce] [ adminclient-12] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:23:14.339+09:00  INFO 51887 --- [be-commerce] [ adminclient-12] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:23:14.339+09:00  INFO 51887 --- [be-commerce] [ adminclient-12] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:23:20.603+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-12
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:23:20.604+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:23:20.605+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-12] Instantiated an idempotent producer.
+2026-12-10T09:23:20.610+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:23:20.610+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:23:20.610+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862200610
+2026-12-10T09:23:20.617+09:00  INFO 51887 --- [be-commerce] [d | producer-12] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-12] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:23:20.618+09:00  INFO 51887 --- [be-commerce] [d | producer-12] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-12] ProducerId set to 11 with epoch 0
+2026-12-10T09:23:32.930+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-12] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:23:32.933+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:23:32.933+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:23:32.933+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:23:32.933+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:23:32.934+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-12 unregistered
+SI | 3 | share-SYNC1-w500 | 8295 | 24.1 | 0 | 0 | 2191 | 124.7 | 0.0 | 82.7 | 0.41 | 204.2 | 205.9 | 1.9 | 200 (1.00/건) | 0.7 | 0.1 | 0.2 | 0 | 1.5 | 0.1 | 0.1 | [50, 50, 50, 50] | 1796862194 | 1796862213 |
+2026-12-10T09:23:33.851+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:23:33.852+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:23:33.852+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:23:33.852+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862213852
+2026-12-10T09:23:33.884+09:00  INFO 51887 --- [be-commerce] [ adminclient-13] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-13 unregistered
+2026-12-10T09:23:33.885+09:00  INFO 51887 --- [be-commerce] [ adminclient-13] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:23:33.885+09:00  INFO 51887 --- [be-commerce] [ adminclient-13] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:23:33.885+09:00  INFO 51887 --- [be-commerce] [ adminclient-13] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:23:39.986+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-13
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:23:39.987+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:23:39.987+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-13] Instantiated an idempotent producer.
+2026-12-10T09:23:39.989+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:23:39.989+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:23:39.989+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862219989
+2026-12-10T09:23:39.993+09:00  INFO 51887 --- [be-commerce] [d | producer-13] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-13] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:23:39.993+09:00  INFO 51887 --- [be-commerce] [d | producer-13] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-13] ProducerId set to 12 with epoch 0
+2026-12-10T09:23:52.192+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-13] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:23:52.196+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:23:52.196+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:23:52.196+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:23:52.196+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:23:52.196+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-13 unregistered
+SI | 3 | share-IMPLICIT1-w500 | 8193 | 24.4 | 0 | 0 | 2135 | 123.1 | 0.0 | 83.4 | 0.41 | 203.7 | 205.4 | 3.1 | 200 (1.00/건) | 1.6 | 1.0 | 0.4 | 0 | - | 0.1 | 0.1 | [50, 50, 50, 50] | 1796862213 | 1796862233 |
+2026-12-10T09:23:53.122+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:23:53.124+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:23:53.124+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:23:53.124+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862233124
+2026-12-10T09:23:53.159+09:00  INFO 51887 --- [be-commerce] [ adminclient-14] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-14 unregistered
+2026-12-10T09:23:53.160+09:00  INFO 51887 --- [be-commerce] [ adminclient-14] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:23:53.160+09:00  INFO 51887 --- [be-commerce] [ adminclient-14] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:23:53.160+09:00  INFO 51887 --- [be-commerce] [ adminclient-14] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:23:59.260+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-14
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:23:59.261+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:23:59.262+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-14] Instantiated an idempotent producer.
+2026-12-10T09:23:59.266+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:23:59.266+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:23:59.266+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862239266
+2026-12-10T09:23:59.274+09:00  INFO 51887 --- [be-commerce] [d | producer-14] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-14] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:23:59.274+09:00  INFO 51887 --- [be-commerce] [d | producer-14] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-14] ProducerId set to 13 with epoch 0
+2026-12-10T09:24:11.496+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-14] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:24:11.498+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:24:11.498+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:24:11.498+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:24:11.498+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:24:11.498+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-14 unregistered
+SI | 3 | share-SYNC1-w50 | 8205 | 24.4 | 0 | 0 | 2122 | 125.0 | 0.0 | 79.3 | 0.39 | 203.7 | 205.2 | 1.9 | 200 (1.00/건) | 0.6 | 0.1 | 0.1 | 0 | 1.4 | 0.1 | 0.1 | [50, 50, 50, 50] | 1796862233 | 1796862251 |
+2026-12-10T09:24:11.712+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+	auto.include.jmx.reporter = true
+	bootstrap.controllers = []
+	bootstrap.servers = [localhost:32777]
+	client.dns.lookup = use_all_dns_ips
+	client.id = 
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-10T09:24:11.714+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:24:11.714+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:24:11.714+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862251714
+2026-12-10T09:24:11.747+09:00  INFO 51887 --- [be-commerce] [ adminclient-15] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for adminclient-15 unregistered
+2026-12-10T09:24:11.748+09:00  INFO 51887 --- [be-commerce] [ adminclient-15] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:24:11.748+09:00  INFO 51887 --- [be-commerce] [ adminclient-15] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:24:11.748+09:00  INFO 51887 --- [be-commerce] [ adminclient-15] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:24:17.879+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+	acks = -1
+	auto.include.jmx.reporter = true
+	batch.size = 16384
+	bootstrap.servers = [localhost:32777]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-15
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.strategy = none
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-10T09:24:17.879+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+2026-12-10T09:24:17.879+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-15] Instantiated an idempotent producer.
+2026-12-10T09:24:17.881+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.8.1
+2026-12-10T09:24:17.881+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 70d6ff42debf7e17
+2026-12-10T09:24:17.881+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1796862257881
+2026-12-10T09:24:17.884+09:00  INFO 51887 --- [be-commerce] [d | producer-15] org.apache.kafka.clients.Metadata        : [Producer clientId=producer-15] Cluster ID: 4L6g3nShT-eMCtK--X86sw
+2026-12-10T09:24:17.884+09:00  INFO 51887 --- [be-commerce] [d | producer-15] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=producer-15] ProducerId set to 14 with epoch 0
+2026-12-10T09:24:30.196+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=producer-15] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-10T09:24:30.199+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+2026-12-10T09:24:30.199+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-10T09:24:30.199+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-10T09:24:30.199+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+2026-12-10T09:24:30.199+09:00  INFO 51887 --- [be-commerce] [    Test worker] o.a.kafka.common.utils.AppInfoParser     : App info kafka.producer for producer-15 unregistered
+SI | 3 | share-IMPLICIT1-w50 | 8326 | 24.0 | 0 | 0 | 2227 | 124.0 | 0.0 | 79.2 | 0.39 | 203.2 | 205.2 | 3.2 | 201 (1.01/건) | 1.8 | 1.4 | 0.4 | 4 | - | 0.1 | 0.9 | [50, 50, 50, 50] | 1796862251 | 1796862270 |

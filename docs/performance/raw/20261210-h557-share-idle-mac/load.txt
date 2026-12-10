@@ -1,0 +1,22 @@
+== 08:20 #557 맥 측정 시작. 테스트 JVM · 소비자 JVM 은 맥, 브로커 · MySQL 은 colima k5 VM. 바깥 빌드 감시에 go 툴체인 경로 추가. 작은 시험 두 번(shareIdle 1칸, shareStart 1회)은 판정에 안 씀
+== share-idle 시도1 시작 08:18:52 | load averages: 2.83 5.29 5.58
+== share-idle 시도1 끝 08:30:30 종료코드 1 바깥빌드표본 0 | 12 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/share-idle.txt | load averages: 33.29 16.12 9.87
+== 09:17 share-idle 시도1은 2회차 IMPLICIT1-w50 준비 중 kafka-configs 조회 실패로 멈춤(08:30 부하 평균 33, 바깥 빌드 표본 0). share-idle-failed-try1 로 남김. 뒤이은 기다림이 부하 11~13(syspolicyd · XprotectService)에서 45분 못 넘어가 기다림 문턱만 8 → 12로 올리고 share-idle 부터 다시 돈다. 오염 판정은 그대로 바깥 빌드 표본
+== share-idle 시도1 시작 09:18:55 | load averages: 5.93 10.94 9.42
+== share-idle 시도1 끝 09:24:30 종료코드 0 바깥빌드표본 25 | 17 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/share-idle.txt | load averages: 6.55 7.48 8.13
+== share-start 시도1 시작 09:39:14 | load averages: 5.40 6.56 8.11
+== share-start 시도1 끝 09:54:20 종료코드 0 바깥빌드표본 7 | 42 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/share-start.txt | load averages: 3.45 3.47 5.12
+== share-grid 시도1 시작 09:55:23 | load averages: 2.50 3.19 4.90
+== 09:55 기록: 09:54~09:55 사이 내가 같은 맥에서 gradle dependencyInsight(가벼운 의존성 조회)를 한 번 돌림. share-grid 시작(09:55:23) 직전·직후와 겹쳤을 수 있음. 바깥 빌드 표본에는 안 잡히는 종류
+== share-grid 시도1 끝 10:27:11 종료코드 0 바깥빌드표본 195 | 93 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/share-grid.txt | load averages: 20.83 19.66 14.47
+== churn 시도1 시작 10:37:09 | load averages: 6.36 9.45 11.57
+== churn 시도1 끝 10:40:51 종료코드 0 바깥빌드표본 8 | 7 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/churn.txt | load averages: 6.12 8.26 10.60
+== ooo-crash-1 시도1 시작 10:43:30 | load averages: 7.27 9.17 10.68
+== ooo-crash-1 시도1 끝 10:45:47 종료코드 0 바깥빌드표본 0 | 5 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/ooo-crash-1.txt | load averages: 7.74 8.42 10.13
+== ooo-crash-2 시도1 시작 10:46:50 | load averages: 4.77 7.45 9.65
+== ooo-crash-2 시도1 끝 10:49:06 종료코드 0 바깥빌드표본 0 | 5 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/ooo-crash-2.txt | load averages: 5.07 6.82 9.09
+== ooo-crash-3 시도1 시작 10:50:08 | load averages: 4.70 6.39 8.76
+== ooo-crash-3 시도1 끝 10:52:24 종료코드 0 바깥빌드표본 1 | 5 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/ooo-crash-3.txt | load averages: 4.90 5.90 8.22
+== ooo-crash-3 시도2 시작 10:53:26 | load averages: 5.99 5.94 8.05
+== ooo-crash-3 시도2 끝 10:55:43 종료코드 0 바깥빌드표본 0 | 5 lines -> /Users/beomsu/Desktop/pay-k5/docs/performance/raw/20261210-h557-share-idle-mac/ooo-crash-3.txt | load averages: 7.75 6.47 7.94
+== 모두끝 10:55:43
